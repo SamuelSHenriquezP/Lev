@@ -1,4 +1,4 @@
-# Miscellaneous
+﻿# Miscellaneous
 *.class
 *.log
 *.pyc
@@ -50,3 +50,7 @@ app.*.map.json
 # Allow release APKs
 !release/
 !release/*.apk
+
+key.properties
+*.jks
+*.keystore
