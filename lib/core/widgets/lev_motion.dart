@@ -69,11 +69,16 @@ class _LevBounceTapState extends State<LevBounceTap> {
       onTapCancel: _handleTapCancel,
       onTap: widget.onTap != null ? _handleTap : null,
       onLongPress: widget.onLongPress,
-      child: AnimatedScale(
-        scale: _isPressed ? widget.pressedScale : 1.0,
-        duration: Duration(milliseconds: _isPressed ? 110 : 260),
-        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
-        child: widget.child,
+      child: AnimatedSlide(
+        offset: _isPressed ? const Offset(0, 0.04) : Offset.zero,
+        duration: Duration(milliseconds: _isPressed ? 90 : 220),
+        curve: Curves.easeOutCubic,
+        child: AnimatedScale(
+          scale: _isPressed ? widget.pressedScale : 1.0,
+          duration: Duration(milliseconds: _isPressed ? 90 : 260),
+          curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+          child: widget.child,
+        ),
       ),
     );
   }

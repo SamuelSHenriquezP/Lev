@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
@@ -27,7 +26,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
           children: [
             Text(
               'Accesorios botánicos para Lev:',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: LevTheme.levTextDark,
@@ -41,7 +40,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
               ),
               child: Text(
                 '${currentSanctuary.unlockedAccessories.length}/${LevAccessory.values.length} en armario',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levMatchaDark,
@@ -101,7 +100,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
                         else
                           Text(
                             '${acc.dropCost} 💧',
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: canAfford ? const Color(0xFF1976D2) : LevTheme.levTextMuted,
@@ -116,7 +115,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
                           acc.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                             color: LevTheme.levTextDark,
@@ -127,7 +126,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
                           acc.description,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 10,
                             color: LevTheme.levTextMuted,
                             height: 1.25,
@@ -161,7 +160,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
                               ),
                               child: Text(
                                 isEquipped ? 'Puesto 🌿' : (acc == LevAccessory.none ? 'Sin nada' : 'Poner'),
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: isEquipped ? LevTheme.levMatchaDark : LevTheme.levTextDark,
@@ -187,7 +186,7 @@ class WardrobeAccessoriesTab extends StatelessWidget {
                               ),
                               child: Text(
                                 'Desbloquear',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),

@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 
@@ -197,7 +196,7 @@ class _BubblePopMinigameState extends State<BubblePopMinigame>
                 child: Text(
                   'Tensión disuelta: $_poppedCount burbujas',
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: isDark ? const Color(0xFFB5DFB8) : LevTheme.levMatchaDark,
@@ -207,7 +206,7 @@ class _BubblePopMinigameState extends State<BubblePopMinigame>
               const SizedBox(width: 8),
               Text(
                 'Toca o desliza',
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 12,
                   color: isDark ? Colors.white60 : LevTheme.levTextMuted,
                 ),

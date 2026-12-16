@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/lev_theme.dart';
 import '../../domain/mood_entry.dart';
@@ -37,7 +36,7 @@ class EmotionalWaveChart extends StatelessWidget {
             children: [
               Text(
                 'Ondas de Bienestar',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levTextDark,
@@ -51,7 +50,7 @@ class EmotionalWaveChart extends StatelessWidget {
                 ),
                 child: Text(
                   'Fluctuación Compasiva',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: LevTheme.levMatchaDark,
@@ -63,7 +62,7 @@ class EmotionalWaveChart extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Tu estado no es una línea recta; fluye como las aguas del estanque.',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 12,
               color: LevTheme.levTextMuted,
             ),
@@ -88,7 +87,7 @@ class EmotionalWaveChart extends StatelessWidget {
               final label = DateFormat('E d', 'es').format(e.timestamp);
               return Text(
                 label,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 11,
                   color: LevTheme.levTextMuted,
                   fontWeight: FontWeight.w500,

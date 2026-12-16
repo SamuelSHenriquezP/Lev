@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
@@ -33,9 +32,20 @@ enum _ShopTab {
   const _ShopTab(this.label, this.icon);
 }
 
+enum _WardrobeFilter {
+  all('Ver todo'),
+  botanical('Botánico & Tierno'),
+  anime('Anime & Magia'),
+  gaming('Gaming & Pop');
+
+  final String label;
+  const _WardrobeFilter(this.label);
+}
+
 class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
     with SingleTickerProviderStateMixin {
   _ShopTab _selectedTab = _ShopTab.all;
+  _WardrobeFilter _wardrobeFilter = _WardrobeFilter.all;
   late final AnimationController _previewController;
 
   @override
@@ -61,6 +71,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
     final isDark = theme.brightness == Brightness.dark;
 
     final accessories = LevAccessory.values.where((a) => a != LevAccessory.none).toList();
+    final filteredAccessories = _filterAccessories(accessories, _wardrobeFilter);
     final decorItems = SanctuaryDecorItem.values;
     final filteredDecor = _filterDecorItems(decorItems, _selectedTab);
 
@@ -89,7 +100,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                         children: [
                           Text(
                             'Tienda & Armario',
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 26,
                               fontWeight: FontWeight.w700,
                               color: theme.colorScheme.onSurface,
@@ -99,7 +110,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                           const SizedBox(height: 2),
                           Text(
                             'Viste a Lev y personaliza tu santuario',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 13,
                               color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                             ),
@@ -122,6 +133,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                   index: 0,
                   child: _buildLivePreviewHero(
                     sanctuary: sanctuary,
+                    controller: controller,
                     unlockedCount: unlockedCount,
                     totalCollectibles: totalCollectibles,
                     isDark: isDark,
@@ -150,8 +162,9 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                   blendMode: BlendMode.dstIn,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                     child: Row(
                       children: _ShopTab.values.map((tab) {
                         final isSelected = _selectedTab == tab;
@@ -168,16 +181,19 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
-                                    : (isDark ? LevTheme.levDarkSurface : Colors.white),
-                                borderRadius: LevTheme.pillRadius,
+                                    : (isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9)),
+                                borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: isSelected
-                                      ? Colors.transparent
-                                      : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+                                      ? (isDark ? LevTheme.levMatchaNight : const Color(0xFF3E5B35))
+                                      : (isDark ? LevTheme.levDarkBorder : const Color(0xFFC5D8BE)),
+                                  width: 1.8,
                                 ),
                                 boxShadow: isSelected
-                                    ? LevTheme.glowShadow
-                                    : (isDark ? null : LevTheme.softShadow),
+                                    ? LevTheme.tactileColorShadow(
+                                        isDark ? const Color(0xFF285E4B) : const Color(0xFF3D5A34),
+                                      )
+                                    : (isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -187,14 +203,15 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                                     size: 15,
                                     color: isSelected
                                         ? (isDark ? LevTheme.levDarkBg : Colors.white)
-                                        : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted),
+                                        : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levMatchaDark),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     tab.label,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 12.5,
-                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                    style: TextStyle(
+                                      fontFamily: 'Quicksand',
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
                                       color: isSelected
                                           ? (isDark ? LevTheme.levDarkBg : Colors.white)
                                           : (isDark ? LevTheme.levDarkText : LevTheme.levTextDark),
@@ -222,9 +239,62 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                       : LevTheme.levPeach.withValues(alpha: 0.22),
                   iconColor: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
                   title: 'Armario de Lev (Accesorios)',
-                  countLabel: '${accessories.length} estilos',
+                  countLabel: '${filteredAccessories.length} estilos',
                   isDark: isDark,
                   theme: theme,
+                ),
+              ),
+              // Sub-filtros por colección para ordenar los 29 accesorios sin agobio
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+                    child: Row(
+                      children: _WardrobeFilter.values.map((wf) {
+                        final selected = _wardrobeFilter == wf;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: LevBounceTap(
+                            useSelectionHaptic: true,
+                            pressedScale: 0.94,
+                            onTap: () => setState(() => _wardrobeFilter = wf),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? (isDark ? LevTheme.levPeachNight : LevTheme.levPeach)
+                                    : (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFFFF8F2)),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: selected
+                                      ? (isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark)
+                                      : (isDark ? LevTheme.levDarkBorder : const Color(0xFFEAD4C8)),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Text(
+                                wf.label,
+                                style: TextStyle(
+                                  fontFamily: 'Quicksand',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: selected
+                                      ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                                      : (isDark ? LevTheme.levDarkText : LevTheme.levTextDark),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
               ),
               SliverPadding(
@@ -238,7 +308,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final item = accessories[index];
+                      final item = filteredAccessories[index];
                       final isUnlocked = sanctuary.unlockedAccessories.contains(item);
                       final isEquipped = sanctuary.activeAccessory == item;
                       final canAfford = sanctuary.careDrops >= item.dropCost;
@@ -294,7 +364,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                         ),
                       );
                     },
-                    childCount: accessories.length,
+                    childCount: filteredAccessories.length,
                   ),
                 ),
               ),
@@ -406,15 +476,11 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
           color: isDark
               ? const Color(0xFF3898EC).withValues(alpha: 0.45)
               : const Color(0xFF81D4FA),
-          width: 1.2,
+          width: 1.8,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0288D1).withValues(alpha: isDark ? 0.22 : 0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: isDark
+            ? LevTheme.darkTactileShadow
+            : LevTheme.tactileColorShadow(const Color(0xFFABD9EE)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -427,7 +493,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
           const SizedBox(width: 5),
           LevAnimatedNumber(
             value: careDrops,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: isDark ? const Color(0xFF64B5F6) : const Color(0xFF0277BD),
@@ -436,7 +502,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
           const SizedBox(width: 4),
           Text(
             'Gotas',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF0288D1),
@@ -449,6 +515,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
 
   Widget _buildLivePreviewHero({
     required SanctuaryState sanctuary,
+    required SanctuaryController controller,
     required int unlockedCount,
     required int totalCollectibles,
     required bool isDark,
@@ -465,29 +532,37 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
           end: Alignment.bottomRight,
           colors: isDark
               ? [const Color(0xFF1A2E28), const Color(0xFF13221D)]
-              : [const Color(0xFFF3F8F1), const Color(0xFFFCF9F2)],
+              : [const Color(0xFFF3F8F1), const Color(0xFFFFFDF8)],
         ),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
           color: isDark
-              ? LevTheme.levMatchaNight.withValues(alpha: 0.22)
-              : LevTheme.levMatcha.withValues(alpha: 0.24),
+              ? LevTheme.levMatchaNight.withValues(alpha: 0.28)
+              : const Color(0xFFC5D8BE),
+          width: 1.8,
         ),
-        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+        boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
       ),
       child: Row(
         children: [
-          // Vista previa viva de Lev con su accesorio actual
+          // Retrato en vivo de Lev con escala real (sizeScale: 1.0) para lucir su accesorio
           Container(
-            width: 88,
-            height: 88,
+            width: 96,
+            height: 96,
             decoration: BoxDecoration(
-              color: isDark
-                  ? LevTheme.levDarkBg.withValues(alpha: 0.65)
-                  : Colors.white.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(22),
+              gradient: RadialGradient(
+                center: const Alignment(0, -0.15),
+                radius: 0.95,
+                colors: isDark
+                    ? [const Color(0xFF233D34), const Color(0xFF14241E)]
+                    : [const Color(0xFFFFFCEB), const Color(0xFFEAF3E6)],
+              ),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? LevTheme.levDarkBorder : Colors.white,
+                color: isDark
+                    ? LevTheme.levMatchaNight.withValues(alpha: 0.28)
+                    : const Color(0xFFCDE0C6),
+                width: 1.6,
               ),
             ),
             child: AnimatedBuilder(
@@ -495,11 +570,11 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
               builder: (context, _) => CustomPaint(
                 painter: LivingSeedSpiritPainter(
                   animationValue: _previewController.value,
-                  emotion: LevEmotion.peaceful,
+                  emotion: LevEmotion.happy,
                   isPetting: false,
                   growthStage: sanctuary.growthStage,
                   activeAccessory: sanctuary.activeAccessory,
-                  sizeScale: 0.36,
+                  sizeScale: 1.05,
                 ),
               ),
             ),
@@ -521,7 +596,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                       ),
                       child: Text(
                         sanctuary.stageName,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
@@ -531,14 +606,47 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                     const SizedBox(width: 6),
                     if (sanctuary.activeAccessory != LevAccessory.none)
                       Flexible(
-                        child: Text(
-                          '· ${sanctuary.activeAccessory.name}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticsHelper.selection();
+                            controller.equipAccessory(LevAccessory.none);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? LevTheme.levPeachNight.withValues(alpha: 0.18)
+                                  : const Color(0xFFFDF0E9),
+                              borderRadius: LevTheme.pillRadius,
+                              border: Border.all(
+                                color: (isDark ? LevTheme.levPeachNight : LevTheme.levPeach)
+                                    .withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    sanctuary.activeAccessory.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: 'Quicksand',
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Icon(
+                                  Icons.close_rounded,
+                                  size: 12,
+                                  color: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -547,7 +655,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                 const SizedBox(height: 8),
                 Text(
                   'Tu Colección Botánica',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onSurface,
@@ -570,7 +678,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                 const SizedBox(height: 5),
                 Text(
                   '$unlockedCount de $totalCollectibles desbloqueados · ${sanctuary.activeDecors.length} en el santuario',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11,
                     color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                   ),
@@ -608,7 +716,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
           Expanded(
             child: Text(
               title,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: theme.colorScheme.onSurface,
@@ -623,7 +731,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
             ),
             child: Text(
               countLabel,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
@@ -663,17 +771,17 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          color: isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9),
           borderRadius: LevTheme.cardRadius,
           border: Border.all(
             color: isActive
                 ? activeBorderColor
-                : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-            width: isActive ? 1.8 : 1.0,
+                : (isDark ? LevTheme.levDarkBorder : const Color(0xFFCDE0C6)),
+            width: isActive ? 2.2 : 1.8,
           ),
           boxShadow: isActive
-              ? LevTheme.glowShadow
-              : (isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow),
+              ? LevTheme.tactileColorShadow(Color.lerp(activeBorderColor, Colors.black, 0.20)!)
+              : (isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -736,7 +844,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                             ),
                             child: Text(
                               activeBadgeText,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? LevTheme.levDarkBg : Colors.white,
@@ -763,7 +871,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                                     const SizedBox(width: 2),
                                     Text(
                                       '$dropCost',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                         fontSize: 11,
                                         fontWeight: FontWeight.w800,
                                         color: isDark
@@ -795,7 +903,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
             const SizedBox(height: 10),
             Text(
               name,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: theme.colorScheme.onSurface,
@@ -806,7 +914,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
             const SizedBox(height: 3),
             Text(
               description,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 11,
                 color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                 height: 1.3,
@@ -815,20 +923,31 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
               overflow: TextOverflow.ellipsis,
             ),
             const Spacer(),
-            // Botón de acción moderno en cápsula
+            // Botón de acción Storybook 3D armonizado con la paleta botánica
             Container(
               width: double.infinity,
-              height: 34,
+              height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isActive
-                    ? (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF0ECE6))
+                    ? (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF1ECE4))
                     : isUnlocked
                         ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
                         : canAfford
-                            ? const Color(0xFF0288D1)
-                            : (isDark ? Colors.white10 : const Color(0xFFECEFF1)),
-                borderRadius: LevTheme.pillRadius,
+                            ? (isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark)
+                            : (isDark ? Colors.white10 : const Color(0xFFEDEAE4)),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: isActive || !canAfford && !isUnlocked
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: isUnlocked
+                              ? (isDark ? const Color(0xFF285E4B) : const Color(0xFF537043))
+                              : (isDark ? const Color(0xFF8C4936) : const Color(0xFFB54D34)),
+                          blurRadius: 0,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
               ),
               child: Text(
                 isActive
@@ -838,15 +957,16 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                         : canAfford
                             ? 'Desbloquear'
                             : 'Faltan Gotas',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11.5,
+                style: TextStyle(
+                  fontFamily: 'Quicksand',
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: isActive
                       ? (isDark ? LevTheme.levDarkText : LevTheme.levTextDark)
                       : isUnlocked
                           ? (isDark ? LevTheme.levDarkBg : Colors.white)
                           : canAfford
-                              ? Colors.white
+                              ? (isDark ? LevTheme.levDarkBg : Colors.white)
                               : (isDark ? Colors.white38 : LevTheme.levTextMuted),
                 ),
               ),
@@ -855,6 +975,51 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
         ),
       ),
     );
+  }
+
+  List<LevAccessory> _filterAccessories(List<LevAccessory> items, _WardrobeFilter filter) {
+    switch (filter) {
+      case _WardrobeFilter.all:
+        return items;
+      case _WardrobeFilter.botanical:
+        return items.where((a) => const {
+              LevAccessory.sakuraFlower,
+              LevAccessory.cloverSprout,
+              LevAccessory.lavenderScarf,
+              LevAccessory.nightCap,
+              LevAccessory.goldenCrown,
+              LevAccessory.mushroomHat,
+              LevAccessory.cozyGlasses,
+              LevAccessory.leafCape,
+              LevAccessory.starlightHalo,
+              LevAccessory.flowerCrown,
+              LevAccessory.catEars,
+              LevAccessory.frogHood,
+            }.contains(a)).toList();
+      case _WardrobeFilter.anime:
+        return items.where((a) => const {
+              LevAccessory.strawHat,
+              LevAccessory.ninjaHeadband,
+              LevAccessory.forestLeafHat,
+              LevAccessory.trainerCap,
+              LevAccessory.wizardHat,
+              LevAccessory.witchBow,
+              LevAccessory.houseScarf,
+              LevAccessory.electricEars,
+              LevAccessory.spiritMask,
+            }.contains(a)).toList();
+      case _WardrobeFilter.gaming:
+        return items.where((a) => const {
+              LevAccessory.heroTunicCap,
+              LevAccessory.pixelShades,
+              LevAccessory.plumberCap,
+              LevAccessory.princessCrown,
+              LevAccessory.gamerHeadset,
+              LevAccessory.explorerBeret,
+              LevAccessory.astroHelmet,
+              LevAccessory.dapperBowtie,
+            }.contains(a)).toList();
+    }
   }
 
   List<SanctuaryDecorItem> _filterDecorItems(List<SanctuaryDecorItem> items, _ShopTab tab) {

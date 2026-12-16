@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/lev_theme.dart';
 import '../../../core/utils/haptics_helper.dart';
@@ -103,7 +102,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                       children: [
                         Text(
                           'Ayuda Emocional',
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                             color: LevTheme.levTextDark,
@@ -111,7 +110,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                         ),
                         Text(
                           'Estás a salvo aquí y ahora',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 13,
                             color: const Color(0xFFE76F51),
                             fontWeight: FontWeight.w600,
@@ -134,7 +133,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                 ),
                 child: Text(
                   'Si sientes que el aire no te alcanza, tu corazón late desbocado o el mundo te pesa demasiado, recuerda: esto es una ola y va a bajar. No estás en peligro real.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 13.5,
                     color: LevTheme.levTextDark,
                     height: 1.4,
@@ -146,7 +145,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
               // Regulación somática urgente
               Text(
                 'Regulación somática urgente:',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levTextDark,
@@ -185,7 +184,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                   Expanded(
                     child: Text(
                       'Otras líneas de apoyo (24/7):',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: LevTheme.levTextDark,
@@ -197,7 +196,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
               const SizedBox(height: 6),
               Text(
                 'Atendidas por psicólogos, totalmente confidenciales y gratuitas.',
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 12, color: LevTheme.levTextMuted),
               ),
               const SizedBox(height: 14),
@@ -228,7 +227,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(
                     'Cerrar',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       color: LevTheme.levTextMuted,
                       fontWeight: FontWeight.w600,
                     ),
@@ -297,7 +296,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                       children: [
                         Text(
                           'Colombia · Línea 106',
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 19,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -305,7 +304,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                         ),
                         Text(
                           'Salud mental · 24/7 · Gratuita y confidencial',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 12.5,
                             color: Colors.white.withValues(alpha: 0.85),
                           ),
@@ -322,7 +321,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                     ),
                     child: Text(
                       'LLAMAR',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -365,7 +364,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                     children: [
                       Text(
                         country,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levTextMuted,
@@ -374,7 +373,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                       const SizedBox(height: 2),
                       Text(
                         label,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levTextDark,
@@ -397,7 +396,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                       const SizedBox(width: 5),
                       Text(
                         'Llamar',
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levMatchaDark,
@@ -466,7 +465,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levTextDark,
@@ -475,7 +474,7 @@ class _CrisisSosModalState extends State<CrisisSosModal>
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 12,
                           color: LevTheme.levTextMuted,
                         ),

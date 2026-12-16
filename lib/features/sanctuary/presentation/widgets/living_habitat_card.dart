@@ -2,7 +2,6 @@ import 'dart:math';
 import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 import 'package:lev/features/sanctuary/presentation/controllers/sanctuary_controller.dart';
@@ -216,7 +215,7 @@ class _LivingHabitatCardState extends ConsumerState<LivingHabitatCard>
                         const SizedBox(width: 5),
                         Text(
                           timeInfo.label,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: LevTheme.levTextDark,
@@ -227,7 +226,7 @@ class _LivingHabitatCardState extends ConsumerState<LivingHabitatCard>
                         const SizedBox(width: 4),
                         Text(
                           sanctuary.sanctuaryLevelName,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: LevTheme.levMatchaDark,
@@ -258,7 +257,7 @@ class _LivingHabitatCardState extends ConsumerState<LivingHabitatCard>
                     const SizedBox(width: 5),
                     Text(
                       'En calma',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: LevTheme.levMatchaDark,
@@ -320,7 +319,7 @@ class _LivingHabitatCardState extends ConsumerState<LivingHabitatCard>
                         Expanded(
                           child: Text(
                             sanctuary.dialogue,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                               color: LevTheme.levTextDark,

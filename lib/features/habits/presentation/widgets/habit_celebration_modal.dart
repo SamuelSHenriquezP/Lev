@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -128,7 +127,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                       'Pausa Consciente Completada',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.quicksand(
+                                      style: TextStyle(fontFamily: 'Quicksand', 
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
                                         color: LevTheme.levMatchaDark,
@@ -208,7 +207,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                       Text(
                         '¡Lo lograste!',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 26,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levTextDark,
@@ -218,7 +217,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                       Text(
                         'Lev está saltando de alegría por tu pausa de cuidado.',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 13,
                           color: LevTheme.levTextMuted,
                           height: 1.35,
@@ -257,7 +256,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                             '+1 Gota 💧',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.quicksand(
+                                            style: TextStyle(fontFamily: 'Quicksand', 
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,
                                               color: const Color(0xFF1976D2),
@@ -267,7 +266,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                             'Santuario',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.plusJakartaSans(
+                                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                               fontSize: 10,
                                               color: LevTheme.levTextMuted,
                                             ),
@@ -303,7 +302,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                             '+25 XP 🌱',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.quicksand(
+                                            style: TextStyle(fontFamily: 'Quicksand', 
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,
                                               color: LevTheme.levMatchaDark,
@@ -313,7 +312,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                             'Evolución Lev',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.plusJakartaSans(
+                                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                               fontSize: 10,
                                               color: LevTheme.levTextMuted,
                                             ),
@@ -349,7 +348,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                     const SizedBox(width: 5),
                                     Text(
                                       sanctuary.stageName,
-                                      style: GoogleFonts.quicksand(
+                                      style: TextStyle(fontFamily: 'Quicksand', 
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
                                         color: LevTheme.levTextDark,
@@ -359,7 +358,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                 ),
                                 Text(
                                   '${sanctuary.experiencePoints} XP',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: LevTheme.levMatchaDark,
@@ -405,7 +404,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                     'Impacto en tu sistema nervioso:',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: LevTheme.levMatchaDark,
@@ -417,7 +416,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                             const SizedBox(height: 6),
                             Text(
                               widget.habit.psychologicalBasis,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 12.5,
                                 color: LevTheme.levTextDark,
                                 height: 1.35,
@@ -451,7 +450,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                 Expanded(
                                   child: Text(
                                     '¿Cómo siente tu cuerpo esta pausa?',
-                                    style: GoogleFonts.quicksand(
+                                    style: TextStyle(fontFamily: 'Quicksand', 
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: LevTheme.levTextDark,
@@ -477,7 +476,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                                 duration: const Duration(milliseconds: 300),
                                 child: Text(
                                   _reliefValidationMsg!,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: LevTheme.levMatchaDark,
@@ -508,7 +507,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                             Expanded(
                               child: Text(
                                 'Has regulado tu cuerpo. Ahora apaga tu pantalla y continúa tu momento en el mundo real.',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                   color: LevTheme.levMatchaDark,
@@ -542,7 +541,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
                           ),
                           child: Text(
                             'Listo, volver a la vida real 🌿',
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -594,7 +593,7 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? LevTheme.levMatchaDark : LevTheme.levTextDark,

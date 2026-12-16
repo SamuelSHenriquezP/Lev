@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 import 'package:lev/features/sanctuary/presentation/controllers/sanctuary_controller.dart';
@@ -61,7 +60,7 @@ void showSanctuaryGrowthDialog(
                   children: [
                     Text(
                       'Santuario Botánico',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
@@ -82,7 +81,7 @@ void showSanctuaryGrowthDialog(
                               const SizedBox(width: 4),
                               Text(
                                 '${currentSanctuary.experiencePoints} XP',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: LevTheme.levMatchaDark,
@@ -104,7 +103,7 @@ void showSanctuaryGrowthDialog(
                               const SizedBox(width: 4),
                               Text(
                                 '${currentSanctuary.careDrops} 💧',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: const Color(0xFF1976D2),
@@ -189,7 +188,7 @@ Widget _buildGrowthTabPill(String label, int index, int current, VoidCallback on
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
               color: isSelected ? LevTheme.levMatchaDark : LevTheme.levTextMuted,

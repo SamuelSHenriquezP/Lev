@@ -252,22 +252,20 @@ class LivingSeedSpiritPainter extends CustomPainter {
     final touchX = touchNormalizedOffset?.dx.clamp(-1.0, 1.0) ?? 0.0;
     final touchY = touchNormalizedOffset?.dy.clamp(-1.0, 1.0) ?? 0.0;
 
-    // Desplazamiento orgánico físico del cuerpo de Lev persiguiendo al dedo en la pantalla.
-    // Depende directamente de la posición continua suavizada (touchX, touchY) sin truncar a 0
-    // al levantar el dedo, permitiendo que Lev retorne con física elástica de muelle orgánico.
-    final touchTranslateX = (touchX * 36.0);
+    // Desplazamiento orgánico suave del cuerpo de Lev acompañando la caricia sin brusquedad
+    final touchTranslateX = (touchX * 16.0);
 
-    // Inclinación corporal elástica y expresiva orientada al dedo (hasta ~22°)
-    final touchSway = (touchX * 0.38 * stageTouchSwayMultiplier);
+    // Inclinación corporal elástica y tierna orientada al dedo
+    final touchSway = (touchX * 0.22 * stageTouchSwayMultiplier);
 
-    // Deformación somática viva: estiramiento al mirar hacia arriba, compresión al agacharse y caricia directa
+    // Deformación somática sutil al acariciar
     final touchStretchY = touchY < 0
-        ? -touchY * stageTouchStretchMultiplier * 1.6
-        : -touchY * stageTouchStretchMultiplier * 0.8;
-    final touchStretchX = -touchStretchY * 0.5;
-    final touchFloatY = touchY * (stageBaseFloatY.abs() > 10 ? 8.0 : 12.0);
-    final directTouchSquash = isTouchingLev ? 0.08 : 0.0;
-    final pettingSquash = effectiveIsPetting ? (sin(cycle * 8.0) * stagePetSquashMultiplier) : directTouchSquash;
+        ? -touchY * stageTouchStretchMultiplier * 0.85
+        : -touchY * stageTouchStretchMultiplier * 0.45;
+    final touchStretchX = -touchStretchY * 0.45;
+    final touchFloatY = touchY * (stageBaseFloatY.abs() > 10 ? 4.0 : 6.0);
+    final directTouchSquash = isTouchingLev ? 0.045 : 0.0;
+    final pettingSquash = effectiveIsPetting ? (sin(cycle * 4.0) * stagePetSquashMultiplier * 0.65) : directTouchSquash;
 
     // --- 4. ACCIONES SOMÁTICAS DE TAREAS ESPECÍFICAS ---
     double taskFloatY = 0.0;

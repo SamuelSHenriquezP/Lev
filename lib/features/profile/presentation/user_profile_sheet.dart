@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -89,7 +88,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
         SnackBar(
           content: Text(
             '¡Perfil actualizado! Lev ahora cuidará de ti como ${profile.stage.shortLabel.toLowerCase()}.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w600),
+            style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.white, fontWeight: FontWeight.w600),
           ),
           backgroundColor: LevTheme.levMatchaDark,
           duration: const Duration(seconds: 3),
@@ -164,7 +163,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                       children: [
                         Text(
                           'Tu Perfil en Lev',
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 19,
                             fontWeight: FontWeight.w700,
                             color: theme.colorScheme.onSurface,
@@ -173,7 +172,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                         const SizedBox(height: 2),
                         Text(
                           'Lev adapta su tono y pedagogía según tu edad.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 12.5,
                             color: LevTheme.levTextMuted,
                           ),
@@ -188,7 +187,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
               // Campo 1: Nombre o apodo
               Text(
                 '¿Cómo te gustaría que Lev te llame?',
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
@@ -200,7 +199,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   hintText: 'Tu nombre o apodo (ej. Samuel, Sofía)',
-                  hintStyle: GoogleFonts.plusJakartaSans(
+                  hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 13.5,
                     color: LevTheme.levTextMuted,
                   ),
@@ -229,7 +228,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
               // Campo 2: Edad
               Text(
                 '¿Cuántos años tienes?',
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
@@ -245,7 +244,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                 ],
                 decoration: InputDecoration(
                   hintText: 'Tu edad en años (ej. 16, 28, 65)',
-                  hintStyle: GoogleFonts.plusJakartaSans(
+                  hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 13.5,
                     color: LevTheme.levTextMuted,
                   ),
@@ -291,7 +290,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                         Expanded(
                           child: Text(
                             '${stage.emoji}  Modo activo: ${stage.label}',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: LevTheme.levMatchaDark,
@@ -303,7 +302,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                     const SizedBox(height: 6),
                     Text(
                       stage.description,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12.5,
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
                         height: 1.4,
@@ -323,7 +322,7 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                   icon: const Icon(Icons.check_rounded, size: 18),
                   label: Text(
                     'Guardar y adaptar a Lev',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),

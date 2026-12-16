@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/lev_theme.dart';
 import '../../../../core/utils/haptics_helper.dart';
 
@@ -146,7 +145,7 @@ class _BreathingCircleState extends State<BreathingCircle>
               child: Text(
                 _phaseLabel,
                 key: ValueKey(_phaseLabel),
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -156,7 +155,7 @@ class _BreathingCircleState extends State<BreathingCircle>
             const SizedBox(height: 4),
             Text(
               'Sigue el pulso suave · ${(scale * 100).round() > 95 ? "lleno" : "suelta"}',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 12,
                 color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
               ),

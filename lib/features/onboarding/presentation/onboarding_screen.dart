@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -118,7 +117,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       const SizedBox(width: 8),
                       Text(
                         'Lev',
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -132,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       onPressed: _completeOnboarding,
                       child: Text(
                         'Saltar',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: LevTheme.levTextMuted,
@@ -233,7 +232,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           children: [
                             Text(
                               _currentPage == 2 ? 'Comenzar' : 'Siguiente',
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? LevTheme.levDarkBg : Colors.white,
@@ -329,7 +328,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               const SizedBox(width: 4),
               Text(
                 'Toca a Lev para su latido • ¡Triple toque para SOS Ansiedad!',
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 11.5,
                   color: LevTheme.levMatchaDark,
                   fontWeight: FontWeight.w600,
@@ -342,7 +341,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             'Conoce a Lev',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 26,
               fontWeight: FontWeight.w700,
               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -352,7 +351,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             'Un espíritu botánico que habita en tu santuario personal. Acarícialo con calma o da un triple toque rápido si sientes ansiedad para recibir un rescate somático inmediato.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 14.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextMuted,
@@ -395,7 +394,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             'Tu Privacidad es Sagrada',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 24,
               fontWeight: FontWeight.w700,
               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -405,7 +404,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             'Todo lo que sientes, respiras y escribes permanece estrictamente en tu teléfono. Sin servidores, sin cuentas y sin miradas ajenas.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 14.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextMuted,
@@ -439,7 +438,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             'El Ritmo de la Calma',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 24,
               fontWeight: FontWeight.w700,
               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -449,7 +448,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             'Tres pilares sencillos para tu bienestar diario',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               color: isDark ? Colors.white70 : LevTheme.levTextMuted,
             ),
@@ -493,7 +492,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
       child: Text(
         text,
-        style: GoogleFonts.plusJakartaSans(
+        style: TextStyle(fontFamily: 'PlusJakartaSans', 
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: isDark ? const Color(0xFF80E2BF) : LevTheme.levMatchaDark,
@@ -546,7 +545,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -555,7 +554,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 const SizedBox(height: 3),
                 Text(
                   desc,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     height: 1.35,
                     color: isDark ? Colors.white70 : LevTheme.levTextMuted,

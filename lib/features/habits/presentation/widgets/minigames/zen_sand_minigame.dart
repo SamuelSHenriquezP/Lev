@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 
@@ -108,7 +107,7 @@ class _ZenSandMinigameState extends State<ZenSandMinigame>
                 style: TextButton.styleFrom(
                   foregroundColor: isDark ? const Color(0xFFB5DFB8) : LevTheme.levMatchaDark,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  textStyle: GoogleFonts.plusJakartaSans(
+                  textStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -205,7 +204,7 @@ class _ZenSandMinigameState extends State<ZenSandMinigame>
             const SizedBox(width: 5),
             Text(
               label,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 color: selected

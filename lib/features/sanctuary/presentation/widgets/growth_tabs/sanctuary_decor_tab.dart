@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
@@ -37,7 +36,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
           children: [
             Text(
               'Objetos para la casa de Lev:',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: LevTheme.levTextDark,
@@ -51,7 +50,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
               ),
               child: Text(
                 '${currentSanctuary.activeDecors.length}/${SanctuaryDecorItem.values.length} en casa',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levMatchaDark,
@@ -97,7 +96,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
                       const SizedBox(width: 4),
                       Text(
                         cat.label,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 11.5,
                           fontWeight: isCatSelected ? FontWeight.w700 : FontWeight.w600,
                           color: isCatSelected ? Colors.white : LevTheme.levTextDark,
@@ -171,7 +170,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
                             else
                               Text(
                                 '${item.dropCost} 💧',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: canAfford ? const Color(0xFF1976D2) : LevTheme.levTextMuted,
@@ -186,7 +185,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
                               item.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                                 color: LevTheme.levTextDark,
@@ -197,7 +196,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
                               item.description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 10,
                                 color: LevTheme.levTextMuted,
                                 height: 1.25,
@@ -227,7 +226,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
                                   ),
                                   child: Text(
                                     isActive ? 'Colocado 🌿' : 'Poner',
-                                    style: GoogleFonts.quicksand(
+                                    style: TextStyle(fontFamily: 'Quicksand', 
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                       color: isActive ? LevTheme.levMatchaDark : LevTheme.levTextDark,
@@ -253,7 +252,7 @@ class _SanctuaryDecorTabState extends State<SanctuaryDecorTab> {
                                   ),
                                   child: Text(
                                     'Desbloquear',
-                                    style: GoogleFonts.quicksand(
+                                    style: TextStyle(fontFamily: 'Quicksand', 
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),

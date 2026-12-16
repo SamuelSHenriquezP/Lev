@@ -53,7 +53,7 @@ class JournalScreen extends ConsumerWidget {
                           children: [
                             Text(
                               'Progreso',
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 28,
                                 fontWeight: FontWeight.w700,
                                 color: Theme.of(context).brightness == Brightness.dark
@@ -63,7 +63,7 @@ class JournalScreen extends ConsumerWidget {
                             ),
                             Text(
                               'Tu camino con Lev',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 14,
                                 color: Theme.of(context).brightness == Brightness.dark
                                     ? Colors.white70
@@ -193,7 +193,7 @@ class JournalScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'Pausas por emoción',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -279,7 +279,7 @@ class JournalScreen extends ConsumerWidget {
                             children: [
                               Text(
                                 'Reporte Clínico',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -287,7 +287,7 @@ class JournalScreen extends ConsumerWidget {
                               ),
                               Text(
                                 'Para tus sesiones de terapia o auto-observación',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 11.5,
                                   color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                                 ),
@@ -348,7 +348,7 @@ class JournalScreen extends ConsumerWidget {
                             SnackBar(
                               content: Text(
                                 '📋 Reporte copiado al portapapeles con éxito',
-                                style: GoogleFonts.quicksand(fontWeight: FontWeight.w600),
+                                style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w600),
                               ),
                               backgroundColor: LevTheme.levMatchaDark,
                               behavior: SnackBarBehavior.floating,
@@ -361,7 +361,7 @@ class JournalScreen extends ConsumerWidget {
                       icon: const Icon(Icons.copy_rounded, size: 18, color: Colors.white),
                       label: Text(
                         'Copiar Reporte Completo',
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -424,7 +424,7 @@ class JournalScreen extends ConsumerWidget {
                     children: [
                       Text(
                         'Copia de Seguridad',
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -432,7 +432,7 @@ class JournalScreen extends ConsumerWidget {
                       ),
                       Text(
                         'Exporta o restaura tus datos 100% offline',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 11.5,
                           color: isDark ? Colors.white70 : LevTheme.levTextMuted,
                         ),
@@ -456,7 +456,7 @@ class JournalScreen extends ConsumerWidget {
                 ),
                 title: Text(
                   'Exportar Respaldo (Copiar JSON)',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -464,7 +464,7 @@ class JournalScreen extends ConsumerWidget {
                 ),
                 subtitle: Text(
                   'Copia todos tus hábitos, diario y progreso al portapapeles',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     color: isDark ? Colors.white70 : LevTheme.levTextMuted,
                   ),
@@ -497,7 +497,7 @@ class JournalScreen extends ConsumerWidget {
                 ),
                 title: Text(
                   'Restaurar Respaldo (Pegar JSON)',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -505,7 +505,7 @@ class JournalScreen extends ConsumerWidget {
                 ),
                 subtitle: Text(
                   'Pega un respaldo exportado previamente para rehidratar tus datos',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     color: isDark ? Colors.white70 : LevTheme.levTextMuted,
                   ),
@@ -533,7 +533,7 @@ class JournalScreen extends ConsumerWidget {
           backgroundColor: isDark ? const Color(0xFF162420) : Colors.white,
           title: Text(
             'Restaurar Datos',
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontWeight: FontWeight.w700,
               color: isDark ? Colors.white : LevTheme.levTextDark,
             ),
@@ -543,7 +543,7 @@ class JournalScreen extends ConsumerWidget {
             children: [
               Text(
                 'Pega aquí el texto JSON de tu respaldo:',
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 12.5,
                   color: isDark ? Colors.white70 : LevTheme.levTextMuted,
                 ),

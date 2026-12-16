@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 
@@ -107,7 +106,7 @@ class DailyGreetingDialog extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -118,7 +117,7 @@ class DailyGreetingDialog extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13.5,
                   height: 1.45,
                   color: isDark ? Colors.white70 : LevTheme.levTextMuted,
@@ -144,7 +143,7 @@ class DailyGreetingDialog extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       '$rewardDrops Gota de Rocío de bienvenida',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: isDark ? const Color(0xFF80E2BF) : LevTheme.levMatchaDark,
@@ -174,7 +173,7 @@ class DailyGreetingDialog extends StatelessWidget {
                   ),
                   child: Text(
                     'Recibir con Calma',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),

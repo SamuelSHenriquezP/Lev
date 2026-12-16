@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
@@ -237,7 +236,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
         ),
         title: Text(
           widget.categoryName.split('/').first.trim(),
-          style: GoogleFonts.quicksand(
+          style: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
@@ -287,7 +286,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                             const SizedBox(width: 5),
                             Text(
                               'Lev está contigo',
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: accentColor,
@@ -340,7 +339,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                         _getDirectMessage(widget.categoryName, _intensityIndex),
                         key: ValueKey('msg_${_intensityIndex}_$_isLevTapped'),
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 14,
                           height: 1.45,
                           fontWeight: FontWeight.w500,
@@ -382,7 +381,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                                 child: Text(
                                   _intensityLabels[i],
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.quicksand(
+                                  style: TextStyle(fontFamily: 'Quicksand', 
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: selected
@@ -429,7 +428,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                                   '${featuredHabit.title} · 60s',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.quicksand(
+                                  style: TextStyle(fontFamily: 'Quicksand', 
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
                                     color: primaryOnAction,
@@ -486,7 +485,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                           children: [
                             Text(
                               altAction.title,
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: theme.colorScheme.onSurface,
@@ -494,7 +493,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                             ),
                             Text(
                               altAction.subtitle,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 12,
                                 color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                               ),
@@ -522,7 +521,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                       'Pausas de 60 segundos',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -537,7 +536,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                       },
                       child: Text(
                         _showAllHabits ? 'Ver menos' : 'Ver todas (${otherHabits.length})',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: accentColor,
@@ -600,7 +599,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
                 habit.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSurface,

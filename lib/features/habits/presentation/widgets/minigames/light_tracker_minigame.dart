@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 
@@ -97,7 +96,7 @@ class _LightTrackerMinigameState extends State<LightTrackerMinigame>
                           child: Text(
                             _slowPace ? 'Lento · 8s' : 'Sereno · 6s',
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -126,7 +125,7 @@ class _LightTrackerMinigameState extends State<LightTrackerMinigame>
                       const SizedBox(width: 4),
                       Text(
                         'En sintonía',
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levMatchaDark,
@@ -185,7 +184,7 @@ class _LightTrackerMinigameState extends State<LightTrackerMinigame>
                                         ? 'Inhala suave siguiendo la luz…'
                                         : 'Exhala largo soltando tensión…',
                                     key: ValueKey(isInhale),
-                                    style: GoogleFonts.quicksand(
+                                    style: TextStyle(fontFamily: 'Quicksand', 
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: 0.3,

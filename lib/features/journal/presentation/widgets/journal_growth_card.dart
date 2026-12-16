@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/lev_theme.dart';
 import '../../../sanctuary/domain/sanctuary_state.dart';
 
@@ -34,12 +33,16 @@ class LevGrowthCard extends StatelessWidget {
                   LevTheme.levMatchaDark.withValues(alpha: 0.08),
                 ],
               ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
         border: Border.all(
           color: theme.brightness == Brightness.dark
               ? LevTheme.levDarkBorder
-              : LevTheme.levMatcha.withValues(alpha: 0.3),
+              : const Color(0xFFC5D8BE),
+          width: 1.8,
         ),
+        boxShadow: theme.brightness == Brightness.dark
+            ? LevTheme.darkTactileShadow
+            : LevTheme.tactileShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +81,7 @@ class LevGrowthCard extends StatelessWidget {
                       sanctuary.stageName == 'Lev'
                           ? 'Lev · En Plenitud'
                           : 'Lev · ${sanctuary.stageName}',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
@@ -88,7 +91,7 @@ class LevGrowthCard extends StatelessWidget {
                       nextXp != null && nextXp > 0
                           ? 'Faltan $nextXp XP para la siguiente etapa'
                           : 'Ha alcanzado su forma final',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12.5,
                         color: theme.brightness == Brightness.dark
                             ? LevTheme.levDarkTextMuted
@@ -183,7 +186,7 @@ class StatChip extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -191,7 +194,7 @@ class StatChip extends StatelessWidget {
           ),
           Text(
             label,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 11,
               color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
             ),

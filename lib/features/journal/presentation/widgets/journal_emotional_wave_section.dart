@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/lev_theme.dart';
 
@@ -26,7 +25,7 @@ class EmotionalWaveSection extends StatelessWidget {
       children: [
         Text(
           'Onda emocional — últimos 7 días',
-          style: GoogleFonts.quicksand(
+          style: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: LevTheme.levTextDark,
@@ -56,7 +55,7 @@ class EmotionalWaveSection extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: days.map((d) => Text(
                     d,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 11,
                       color: LevTheme.levTextMuted,
                     ),

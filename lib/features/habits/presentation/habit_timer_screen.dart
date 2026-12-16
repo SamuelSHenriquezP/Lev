@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/audio/sanctuary_audio_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -210,7 +209,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
           ),
           title: Text(
             'Pausa Consciente',
-            style: GoogleFonts.quicksand(fontWeight: FontWeight.w700, fontSize: 18),
+            style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, fontSize: 18),
           ),
           centerTitle: true,
           actions: [
@@ -253,7 +252,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                       ),
                       child: Text(
                         widget.habit.category,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: accentColor,
@@ -264,7 +263,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                     Text(
                       widget.habit.title,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -296,7 +295,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                             const SizedBox(width: 6),
                             Text(
                               'Cerrar Ojos / Dejar Móvil 📵',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
@@ -341,7 +340,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                       child: Text(
                         '$_remainingSeconds s',
                         textAlign: TextAlign.right,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -453,7 +452,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
               const SizedBox(height: 24),
               Text(
                 'Ojos Cerrados',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -463,7 +462,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
               Text(
                 'Deja tu teléfono a un lado y respira.\nLev te avisará con una campanilla en cada cambio de paso.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13,
                   height: 1.45,
                   color: Colors.white70,
@@ -472,7 +471,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
               const SizedBox(height: 24),
               Text(
                 '$_remainingSeconds s',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 38,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levMatchaLight,
@@ -497,7 +496,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                       icon: const Icon(Icons.visibility_outlined, size: 18),
                       label: Text(
                         'Ver pantalla',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
@@ -514,7 +513,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                       icon: const Icon(Icons.check_rounded, size: 18),
                       label: Text(
                         'Completar',
-                        style: GoogleFonts.quicksand(fontSize: 13, fontWeight: FontWeight.w700),
+                        style: TextStyle(fontFamily: 'Quicksand', fontSize: 13, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -599,7 +598,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
         child: Text(
           widget.habit.levIntro,
           textAlign: TextAlign.center,
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 15,
             color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
             height: 1.5,
@@ -633,7 +632,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                 children: [
                   Text(
                     'Pasos Guiados',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
@@ -641,7 +640,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                   ),
                   Text(
                     _isCompleted ? '¡Completado!' : 'Paso ${safeIndex + 1} de ${steps.length}',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: accentColor,
@@ -693,7 +692,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                   currentText,
                   key: ValueKey<int>(safeIndex),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -725,7 +724,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                   const SizedBox(width: 6),
                   Text(
                     _showDetails ? 'Ocultar detalles' : '¿Por qué funciona?',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
@@ -756,7 +755,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                   if (widget.habit.psychologicalBasis.isNotEmpty)
                     Text(
                       widget.habit.psychologicalBasis,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12.5,
                         height: 1.45,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,

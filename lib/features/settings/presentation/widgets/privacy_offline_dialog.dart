@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -36,7 +35,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                 Expanded(
                   child: Text(
                     'Tu Espacio Seguro',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: LevTheme.levTextDark,
@@ -97,7 +96,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                             Expanded(
                               child: Text(
                                 'Bloqueo con PIN de 4 dígitos',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: LevTheme.levTextDark,
@@ -112,7 +111,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                               ),
                               child: Text(
                                 isPinActive ? 'Activo' : 'Inactivo',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
                                   color: isPinActive ? LevTheme.levMatchaDark : LevTheme.levTextMuted,
@@ -126,7 +125,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                           isPinActive
                               ? 'Tu diario íntimo y conversaciones con Lev requieren tu PIN para abrirse.'
                               : 'Añade una clave numérica para proteger tus registros si prestas tu teléfono.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 11,
                             color: LevTheme.levTextMuted,
                             height: 1.3,
@@ -147,7 +146,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                             ),
                             child: Text(
                               isPinActive ? 'Modificar o Quitar PIN' : 'Activar PIN de Seguridad',
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: LevTheme.levMatchaDark,
@@ -178,7 +177,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                             children: [
                               Text(
                                 'Pausas amables diarias',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: LevTheme.levTextDark,
@@ -186,7 +185,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                               ),
                               Text(
                                 'Recordatorios suaves sin culpa',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 10.5,
                                   color: LevTheme.levTextMuted,
                                 ),
@@ -225,7 +224,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                   ),
                   child: Text(
                     'Entendido',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -256,7 +255,7 @@ void showPinConfigDialog(BuildContext context, VoidCallback onDone) {
             const SizedBox(width: 8),
             Text(
               isCurrentlyActive ? 'Modificar PIN' : 'Nuevo PIN de 4 dígitos',
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: LevTheme.levTextDark,
@@ -269,7 +268,7 @@ void showPinConfigDialog(BuildContext context, VoidCallback onDone) {
           children: [
             Text(
               'Ingresa 4 dígitos numéricos para resguardar tu diario y chats íntimos con Lev:',
-              style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: LevTheme.levTextMuted),
+              style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: LevTheme.levTextMuted),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -278,7 +277,7 @@ void showPinConfigDialog(BuildContext context, VoidCallback onDone) {
               maxLength: 4,
               obscureText: true,
               textAlign: TextAlign.center,
-              style: GoogleFonts.quicksand(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 8),
+              style: TextStyle(fontFamily: 'Quicksand', fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 8),
               decoration: InputDecoration(
                 counterText: '',
                 hintText: '••••',
@@ -298,11 +297,11 @@ void showPinConfigDialog(BuildContext context, VoidCallback onDone) {
                 if (ctx.mounted) Navigator.pop(ctx);
                 onDone();
               },
-              child: Text('Quitar PIN', style: GoogleFonts.quicksand(color: Colors.redAccent, fontWeight: FontWeight.w700)),
+              child: Text('Quitar PIN', style: TextStyle(fontFamily: 'Quicksand', color: Colors.redAccent, fontWeight: FontWeight.w700)),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancelar', style: GoogleFonts.quicksand(color: LevTheme.levTextMuted)),
+            child: Text('Cancelar', style: TextStyle(fontFamily: 'Quicksand', color: LevTheme.levTextMuted)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -319,7 +318,7 @@ void showPinConfigDialog(BuildContext context, VoidCallback onDone) {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: LevTheme.pillRadius),
             ),
-            child: Text('Guardar', style: GoogleFonts.quicksand(fontWeight: FontWeight.w700)),
+            child: Text('Guardar', style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700)),
           ),
         ],
       );
@@ -343,7 +342,7 @@ Widget _buildPrivacyPoint({
           children: [
             Text(
               title,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
                 color: LevTheme.levTextDark,
@@ -352,7 +351,7 @@ Widget _buildPrivacyPoint({
             const SizedBox(height: 2),
             Text(
               desc,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 12,
                 color: LevTheme.levTextMuted,
                 height: 1.35,

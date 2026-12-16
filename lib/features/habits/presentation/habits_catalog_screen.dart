@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -88,7 +87,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
       appBar: AppBar(
         title: Text(
           'Microhábitos (60s)',
-          style: GoogleFonts.quicksand(
+          style: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
@@ -120,7 +119,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                     const SizedBox(width: 6),
                     Text(
                       'Sorpréndeme',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkBg : Colors.white,
@@ -140,26 +139,27 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- 1. BUSCADOR MINIMALISTA (Light + Dark Circadiano) ---
+              // --- 1. BUSCADOR MINIMALISTA STORYBOOK 3D ---
               Container(
                 decoration: BoxDecoration(
-                  color: isDark ? LevTheme.levDarkSurface : Colors.white,
+                  color: isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9),
                   borderRadius: LevTheme.pillRadius,
                   border: Border.all(
-                    color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                    color: isDark ? LevTheme.levDarkBorder : const Color(0xFFC5D8BE),
+                    width: 1.8,
                   ),
-                  boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+                  boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
                 ),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 14,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Buscar por síntoma (ojos, pecho, dormir...)',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 13.5,
                       color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                     ),
@@ -195,7 +195,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               if (_searchQuery.isNotEmpty) ...[
                 Text(
                   'Resultados (${searchResults.length})',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -209,7 +209,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                       child: Text(
                         'No encontramos pausas para "$_searchQuery".\nPrueba con "ansiedad", "cuello" o "soltar".',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 14,
                           color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                           height: 1.4,
@@ -244,7 +244,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   children: [
                     Text(
                       '¿Qué estás sintiendo ahora?',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 19,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -253,7 +253,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                     const SizedBox(height: 2),
                     Text(
                       'Elige un estado y respira 60 segundos con Lev',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12.5,
                         color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                       ),
@@ -354,13 +354,11 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                         ],
                       ),
                       borderRadius: LevTheme.cardRadius,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF233B32).withValues(alpha: 0.18),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+                      border: Border.all(
+                        color: const Color(0xFF3A5C4E),
+                        width: 1.8,
+                      ),
+                      boxShadow: LevTheme.tactileColorShadow(const Color(0xFF0E1D17)),
                     ),
                     child: Row(
                       children: [
@@ -386,7 +384,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                             children: [
                               Text(
                                 'Soltar el Teléfono',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
@@ -395,7 +393,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 'Desconexión consciente · 5 a 60 min',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 12,
                                   color: Colors.white70,
                                 ),
@@ -428,7 +426,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   children: [
                     Text(
                       'Herramientas Somáticas de Calma',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -437,7 +435,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                     const SizedBox(height: 2),
                     Text(
                       '4 espacios táctiles para bajar revoluciones sin pensar',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12.5,
                         color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                       ),
@@ -446,7 +444,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
-                  height: 118,
+                  height: 130,
                   child: ShaderMask(
                     shaderCallback: (bounds) => const LinearGradient(
                       begin: Alignment.centerLeft,
@@ -457,8 +455,9 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                     blendMode: BlendMode.dstIn,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
                       physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.only(right: 16),
+                      padding: const EdgeInsets.fromLTRB(0, 2, 16, 10),
                       children: [
                         _buildMinigameQuickCard(
                           icon: Icons.bubble_chart_rounded,
@@ -527,8 +526,10 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
         decoration: BoxDecoration(
           color: color,
           borderRadius: LevTheme.cardRadius,
-          border: Border.all(color: accent.withValues(alpha: 0.22)),
-          boxShadow: LevTheme.softShadow,
+          border: Border.all(color: accent.withValues(alpha: 0.34), width: 1.8),
+          boxShadow: LevTheme.tactileColorShadow(
+            isDark ? const Color(0xFF0E1B16) : accent.withValues(alpha: 0.24),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -553,7 +554,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -563,7 +564,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 11,
                 color: isDark ? Colors.white.withValues(alpha: 0.75) : LevTheme.levTextMuted,
               ),
@@ -592,12 +593,17 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          color: isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9),
           borderRadius: LevTheme.squareRadius,
           border: Border.all(
-            color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+            color: isDark
+                ? accentColor.withValues(alpha: 0.36)
+                : accentColor.withValues(alpha: 0.34),
+            width: 1.8,
           ),
-          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+          boxShadow: isDark
+              ? LevTheme.darkTactileShadow
+              : LevTheme.tactileColorShadow(accentColor.withValues(alpha: 0.24)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,7 +636,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   ),
                   child: Text(
                     '$count',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: isDark ? Color.lerp(accentColor, Colors.white, 0.45) : accentColor,
@@ -645,7 +651,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -656,7 +662,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                   ),
@@ -726,7 +732,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   ),
                   child: Text(
                     '$favCount',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: isDark ? const Color(0xFFFFD54F) : const Color(0xFFB88235),
@@ -740,7 +746,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               children: [
                 Text(
                   'Favoritos',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -749,7 +755,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                 const SizedBox(height: 2),
                 Text(
                   'Tus pausas clave',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                   ),
@@ -773,12 +779,17 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          color: isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9),
           borderRadius: LevTheme.squareRadius,
           border: Border.all(
-            color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+            color: isDark
+                ? accentColor.withValues(alpha: 0.36)
+                : accentColor.withValues(alpha: 0.34),
+            width: 1.8,
           ),
-          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+          boxShadow: isDark
+              ? LevTheme.darkTactileShadow
+              : LevTheme.tactileColorShadow(accentColor.withValues(alpha: 0.24)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,7 +821,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   ),
                   child: Text(
                     '60s',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: effectiveAccent,
@@ -823,7 +834,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               habit.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -833,7 +844,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
               children: [
                 Text(
                   'Iniciar',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: effectiveAccent,

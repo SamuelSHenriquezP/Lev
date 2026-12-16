@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
@@ -179,20 +178,26 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
               width: dialogWidth,
               padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF14211D) : Colors.white,
+                color: isDark ? const Color(0xFF14211D) : const Color(0xFFFFFDF8),
                 borderRadius: BorderRadius.circular(32),
                 border: Border.all(
-                  color: LevTheme.levMatcha.withValues(alpha: isDark ? 0.45 : 0.38),
-                  width: 1.8,
+                  color: isDark ? LevTheme.levMatchaNight.withValues(alpha: 0.45) : const Color(0xFFBDD4B5),
+                  width: 2.2,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: LevTheme.levMatcha.withValues(alpha: isDark ? 0.28 : 0.22),
-                    blurRadius: 40,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+                boxShadow: isDark
+                    ? LevTheme.darkTactileShadow
+                    : [
+                        const BoxShadow(
+                          color: Color(0xFFBDD4B5),
+                          blurRadius: 0,
+                          offset: Offset(0, 6),
+                        ),
+                        BoxShadow(
+                          color: LevTheme.levMatcha.withValues(alpha: 0.24),
+                          blurRadius: 36,
+                          offset: const Offset(0, 14),
+                        ),
+                      ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -222,7 +227,7 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
                           child: Text(
                             'NUEVA ETAPA · ${widget.stage.index + 1}/${LevGrowthStage.values.length}',
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.7,
@@ -321,7 +326,7 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
                           Text(
                             stageName,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -333,7 +338,7 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
                             child: Text(
                               stageDesc,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 13.5,
                                 height: 1.48,
                                 color: isDark ? Colors.white70 : LevTheme.levTextMuted,
@@ -388,7 +393,7 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
                               const SizedBox(width: 8),
                               Text(
                                 'Continuar Floreciendo',
-                                style: GoogleFonts.quicksand(
+                                style: TextStyle(fontFamily: 'Quicksand', 
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,

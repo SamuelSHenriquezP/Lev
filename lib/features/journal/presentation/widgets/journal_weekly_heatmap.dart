@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/lev_theme.dart';
 
@@ -29,7 +28,7 @@ class WeeklyHeatmap extends StatelessWidget {
       children: [
         Text(
           'Actividad de la semana',
-          style: GoogleFonts.quicksand(
+          style: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -39,10 +38,13 @@ class WeeklyHeatmap extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isDark ? LevTheme.levDarkSurface : Colors.white,
+            color: isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9),
             borderRadius: LevTheme.cardRadius,
-            border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-            boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+            border: Border.all(
+              color: isDark ? LevTheme.levDarkBorder : const Color(0xFFC5D8BE),
+              width: 1.8,
+            ),
+            boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
           ),
           child: Column(
             children: [
@@ -74,7 +76,7 @@ class WeeklyHeatmap extends StatelessWidget {
                             ? Center(
                                 child: Text(
                                   '$count',
-                                  style: GoogleFonts.quicksand(
+                                  style: TextStyle(fontFamily: 'Quicksand', 
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: isDark ? LevTheme.levDarkBg : LevTheme.levMatchaDark,
@@ -86,7 +88,7 @@ class WeeklyHeatmap extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         DateFormat('E', 'es').format(d).substring(0, 2),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 11,
                           color: isToday
                               ? activeAccent
@@ -113,7 +115,7 @@ class WeeklyHeatmap extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     'Sin pausas',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 11,
                       color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                     ),
@@ -130,7 +132,7 @@ class WeeklyHeatmap extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     'Con pausas',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 11,
                       color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                     ),
@@ -199,7 +201,7 @@ class CategoryAchievements extends StatelessWidget {
                   children: [
                     Text(
                       cat.name,
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: LevTheme.levTextDark,
@@ -207,7 +209,7 @@ class CategoryAchievements extends StatelessWidget {
                     ),
                     Text(
                       '${cat.count} pausas',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 11,
                         color: LevTheme.levTextMuted,
                       ),

@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 
@@ -128,7 +127,7 @@ class _WaterRippleMinigameState extends State<WaterRippleMinigame>
                 child: Text(
                   'Gotas de calma: $_dropsCount',
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: isDark ? const Color(0xFFB5DFB8) : LevTheme.levMatchaDark,
@@ -149,7 +148,7 @@ class _WaterRippleMinigameState extends State<WaterRippleMinigame>
                 ),
                 label: Text(
                   _isRainActive ? 'Pausar lluvia' : 'Lluvia serena',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: _isRainActive

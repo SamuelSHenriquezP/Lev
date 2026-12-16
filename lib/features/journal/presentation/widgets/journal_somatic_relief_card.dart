@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/storage/local_storage_service.dart';
 import '../../../../core/theme/lev_theme.dart';
 
@@ -24,10 +23,13 @@ class SomaticReliefCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isDark ? LevTheme.levDarkSurface : Colors.white,
+        color: isDark ? LevTheme.levDarkSurface : const Color(0xFFFFFDF9),
         borderRadius: LevTheme.cardRadius,
-        border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+        border: Border.all(
+          color: isDark ? LevTheme.levDarkBorder : const Color(0xFFC5D8BE),
+          width: 1.8,
+        ),
+        boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +57,7 @@ class SomaticReliefCard extends StatelessWidget {
                         children: [
                           Text(
                             'Alivio Somático',
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -63,7 +65,7 @@ class SomaticReliefCard extends StatelessWidget {
                           ),
                           Text(
                             'Eficacia en tu sistema nervioso',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 11.5,
                               color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                             ),
@@ -86,7 +88,7 @@ class SomaticReliefCard extends StatelessWidget {
                 ),
                 child: Text(
                   '$total registros',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -111,7 +113,7 @@ class SomaticReliefCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Al terminar tu próxima pausa, indica cómo siente tu cuerpo para construir tu mapa de regulación somática.',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                         height: 1.35,
@@ -187,7 +189,7 @@ class SomaticReliefCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               '💡 La intercepción consciente recurrente fortalece la resiliencia somática y reduce la fatiga acumulada.',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 11,
                 color: LevTheme.levTextMuted,
                 height: 1.3,
@@ -216,7 +218,7 @@ class SomaticReliefCard extends StatelessWidget {
         children: [
           Text(
             '$pct%',
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: color,
@@ -227,7 +229,7 @@ class SomaticReliefCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
               color: color,

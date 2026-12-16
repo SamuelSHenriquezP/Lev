@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../storage/local_storage_service.dart';
 import '../theme/lev_theme.dart';
 import '../utils/haptics_helper.dart';
@@ -55,7 +54,7 @@ class _PinProtectionGateState extends State<PinProtectionGate> {
 
               Text(
                 'Espacio Protegido',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levTextDark,
@@ -65,7 +64,7 @@ class _PinProtectionGateState extends State<PinProtectionGate> {
               Text(
                 'Ingresa tu PIN de 4 dígitos para acceder a tus registros íntimos con Lev.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13.5,
                   color: LevTheme.levTextMuted,
                   height: 1.4,
@@ -99,7 +98,7 @@ class _PinProtectionGateState extends State<PinProtectionGate> {
                 const SizedBox(height: 14),
                 Text(
                   _errorMessage!,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 12.5,
                     color: Colors.redAccent,
                     fontWeight: FontWeight.w600,
@@ -167,7 +166,7 @@ class _PinProtectionGateState extends State<PinProtectionGate> {
         ),
         child: Text(
           digit,
-          style: GoogleFonts.quicksand(
+          style: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 24,
             fontWeight: FontWeight.w700,
             color: LevTheme.levTextDark,

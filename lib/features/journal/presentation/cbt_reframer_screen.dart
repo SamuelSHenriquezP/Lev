@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/journal/domain/cbt_thought_card.dart';
@@ -84,7 +83,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
               Expanded(
                 child: Text(
                   'Tarjeta de afrontamiento guardada en tu santuario.',
-                  style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.white),
                 ),
               ),
             ],
@@ -116,7 +115,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
         ),
         title: Text(
           'Reestructuración TCC',
-          style: GoogleFonts.quicksand(fontWeight: FontWeight.w700, fontSize: 18),
+          style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, fontSize: 18),
         ),
         centerTitle: true,
       ),
@@ -192,7 +191,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
         child: Center(
           child: Text(
             title,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isActive
@@ -232,7 +231,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
                 Expanded(
                   child: Text(
                     'Paso 1: Ponle nombre a la voz crítica o catastrofista de tu mente.',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 13.5,
                       fontWeight: FontWeight.w500,
                       color: LevTheme.levTextDark,
@@ -245,7 +244,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
           const SizedBox(height: 24),
           Text(
             '¿Qué pensamiento automático apareció?',
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: LevTheme.levTextDark,
@@ -254,7 +253,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
           const SizedBox(height: 8),
           Text(
             'Escríbelo tal cual lo sientes, sin censurarte. Los pensamientos no son hechos.',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               color: LevTheme.levTextMuted,
             ),
@@ -281,7 +280,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
         children: [
           Text(
             '¿Qué trampa de la mente es?',
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: LevTheme.levTextDark,
@@ -290,7 +289,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
           const SizedBox(height: 8),
           Text(
             'Reconocer el sesgo cognitivo le quita poder al pensamiento automático.',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               color: LevTheme.levTextMuted,
             ),
@@ -342,7 +341,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
                           children: [
                             Text(
                               item.name,
-                              style: GoogleFonts.quicksand(
+                              style: TextStyle(fontFamily: 'Quicksand', 
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: LevTheme.levTextDark,
@@ -350,7 +349,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
                             ),
                             Text(
                               item.description,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                 fontSize: 12,
                                 color: LevTheme.levTextMuted,
                               ),
@@ -400,7 +399,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
                     children: [
                       Text(
                         'Lev te recuerda:',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: LevTheme.levMatchaDark,
@@ -409,7 +408,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Si un ser querido te dijera exactamente lo que tú te estás diciendo, ¿le hablarías con la misma dureza o con compasión?',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 13,
                           color: LevTheme.levTextDark,
                         ),
@@ -423,7 +422,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
           const SizedBox(height: 24),
           Text(
             'Tu Realidad Compasiva:',
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: LevTheme.levTextDark,
@@ -432,7 +431,7 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
           const SizedBox(height: 8),
           Text(
             'Escribe una perspectiva más amable, realista y basada en hechos:',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               color: LevTheme.levTextMuted,
             ),

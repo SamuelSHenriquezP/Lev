@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
@@ -35,7 +34,7 @@ class EvolutionStagesTab extends StatelessWidget {
       children: [
         Text(
           'Toca cualquier etapa para previsualizar su sprite o progresa ganando +25 XP por hábito.',
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 12.5,
             color: LevTheme.levTextMuted,
             height: 1.35,
@@ -91,7 +90,7 @@ class EvolutionStagesTab extends StatelessWidget {
                       const SizedBox(height: 5),
                       Text(
                         item['name'] as String,
-                        style: GoogleFonts.quicksand(
+                        style: TextStyle(fontFamily: 'Quicksand', 
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isSelected
@@ -105,7 +104,7 @@ class EvolutionStagesTab extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '${item['xp']}+ XP',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 10.5,
                           color: LevTheme.levTextMuted,
                         ),
@@ -121,7 +120,7 @@ class EvolutionStagesTab extends StatelessWidget {
         if (nextXp != null)
           Text(
             'Faltan $nextXp XP para la siguiente evolución botánica.',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: LevTheme.levMatchaDark,
@@ -130,7 +129,7 @@ class EvolutionStagesTab extends StatelessWidget {
         else
           Text(
             'Lev ha alcanzado su forma final suprema. Sigue nutriendo tu bienestar.',
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: LevTheme.levMatchaDark,
@@ -144,10 +143,10 @@ class EvolutionStagesTab extends StatelessWidget {
                 context: context,
                 builder: (ctx) => AlertDialog(
                   shape: RoundedRectangleBorder(borderRadius: LevTheme.cardRadius),
-                  title: Text('¿Comenzar de cero?', style: GoogleFonts.quicksand(fontWeight: FontWeight.w700)),
+                  title: Text('¿Comenzar de cero?', style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700)),
                   content: Text(
                     'Lev volverá a ser una pequeña semilla (0 Gotas, 0 XP) para iniciar tu camino desde cero.',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 13.5),
                   ),
                   actions: [
                     TextButton(
@@ -170,7 +169,7 @@ class EvolutionStagesTab extends StatelessWidget {
             icon: const Icon(Icons.restart_alt_rounded, size: 16, color: LevTheme.levTextMuted),
             label: Text(
               'Comenzar desde cero (Semilla, 0 Gotas)',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 11.5,
                 color: LevTheme.levTextMuted,
                 decoration: TextDecoration.underline,

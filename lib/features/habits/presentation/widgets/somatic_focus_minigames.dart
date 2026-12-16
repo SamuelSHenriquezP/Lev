@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
@@ -135,7 +134,7 @@ class _SomaticMinigamesContainerState extends State<SomaticMinigamesContainer> {
                 icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
                 label: Text(
                   'Ya me siento en calma, soltar teléfono 🌿',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -191,7 +190,7 @@ class _SomaticMinigamesContainerState extends State<SomaticMinigamesContainer> {
             const SizedBox(width: 6),
             Text(
               label,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 color: isSelected

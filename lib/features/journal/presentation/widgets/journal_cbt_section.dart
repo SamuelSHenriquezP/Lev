@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/lev_theme.dart';
 import '../cbt_reframer_screen.dart';
@@ -23,7 +22,7 @@ class JournalCbtSection extends StatelessWidget {
                 children: [
                   Text(
                     'Pensamientos & Compasión',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: LevTheme.levTextDark,
@@ -31,7 +30,7 @@ class JournalCbtSection extends StatelessWidget {
                   ),
                   Text(
                     'Reestructuración Cognitiva TCC',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 12,
                       color: LevTheme.levTextMuted,
                     ),
@@ -86,7 +85,7 @@ class JournalCbtSection extends StatelessWidget {
                   children: [
                     Text(
                       'Desactiva trampas mentales',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: LevTheme.levTextDark,
@@ -95,7 +94,7 @@ class JournalCbtSection extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'Cuestiona el catastrofismo y los juicios duros con un ejercicio de 3 pasos.',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12,
                         color: LevTheme.levTextMuted,
                         height: 1.3,
@@ -119,7 +118,7 @@ class JournalCbtSection extends StatelessWidget {
                 ),
                 child: Text(
                   'Iniciar',
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -165,7 +164,7 @@ class JournalCbtSection extends StatelessWidget {
                               ),
                               child: Text(
                                 card.distortionName,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
                                   color: LevTheme.levMatchaDark,
@@ -178,7 +177,7 @@ class JournalCbtSection extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             DateFormat('d MMM', 'es').format(card.createdAt),
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 10,
                               color: LevTheme.levTextMuted,
                             ),
@@ -187,7 +186,7 @@ class JournalCbtSection extends StatelessWidget {
                       ),
                       Text(
                         '"${card.compassionateReframe}"',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 12,
                           fontStyle: FontStyle.italic,
                           color: LevTheme.levTextDark,
@@ -202,7 +201,7 @@ class JournalCbtSection extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             'Realidad compasiva',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                               color: LevTheme.levMatchaDark,

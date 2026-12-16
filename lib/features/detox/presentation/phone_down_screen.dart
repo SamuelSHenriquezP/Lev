@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/audio/sanctuary_audio_service.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
@@ -277,7 +276,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                 Expanded(
                   child: Text(
                     '¿Sentiste el impulso automático?',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -289,7 +288,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
             const SizedBox(height: 14),
             Text(
               'Es completamente normal. Tu cerebro está habituado a buscar dopamina rápida cada vez que hay una pausa de estimulación.\n\nNo te juzgues. Respira hondo con Lev. ¿Te gustaría regalarte el resto de tu tiempo o necesitas parar por hoy?',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 13.5,
                 height: 1.45,
                 color: Colors.white70,
@@ -314,7 +313,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                     ),
                     child: Text(
                       'Terminar por hoy',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -338,7 +337,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                     ),
                     child: Text(
                       'Continuar descanso',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -403,7 +402,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
       appBar: AppBar(
         title: Text(
           'Soltar el Teléfono',
-          style: GoogleFonts.quicksand(
+          style: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
@@ -441,7 +440,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                         children: [
                           Text(
                             'Tu vida ocurre fuera de la pantalla',
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -450,7 +449,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                           const SizedBox(height: 4),
                           Text(
                             'Lev está aquí para ayudarte a alejarte, no para atraparte. Elige cuánto tiempo quieres regalarle a tu mente en el mundo real.',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 12.5,
                               height: 1.4,
                               color: isDark ? Colors.white70 : LevTheme.levTextMuted,
@@ -466,7 +465,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               const SizedBox(height: 22),
               Text(
                 'Elige tu pausa consciente:',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -534,7 +533,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                                         goal.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.quicksand(
+                                        style: TextStyle(fontFamily: 'Quicksand', 
                                           fontSize: 15.5,
                                           fontWeight: FontWeight.w700,
                                           color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -550,7 +549,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                                       ),
                                       child: Text(
                                         goal.subtitle,
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w600,
                                           color: isSelected ? Colors.white : (isDark ? Colors.white70 : LevTheme.levTextMuted),
@@ -564,7 +563,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                                   goal.psychologicalReason,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                     fontSize: 11.5,
                                     height: 1.35,
                                     color: isDark ? Colors.white60 : LevTheme.levTextMuted,
@@ -597,7 +596,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                   icon: const Icon(Icons.arrow_forward_rounded),
                   label: Text(
                     'Continuar hacia la desconexión',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -620,7 +619,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
       appBar: AppBar(
         title: Text(
           'Preparando tu Pausa',
-          style: GoogleFonts.quicksand(fontSize: 19, fontWeight: FontWeight.w700),
+          style: TextStyle(fontFamily: 'Quicksand', fontSize: 19, fontWeight: FontWeight.w700),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -656,7 +655,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               const SizedBox(height: 20),
               Text(
                 'El porqué neurológico:',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: LevTheme.levMatchaDark,
@@ -666,7 +665,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               Text(
                 _selectedGoal.psychologicalReason,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13.5,
                   height: 1.45,
                   color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -692,7 +691,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                         Flexible(
                           child: Text(
                             'Acción física antes de soltarlo:',
-                            style: GoogleFonts.quicksand(
+                            style: TextStyle(fontFamily: 'Quicksand', 
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -705,7 +704,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                     Text(
                       _selectedGoal.groundingPrompt,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 13,
                         height: 1.4,
                         color: isDark ? Colors.white70 : LevTheme.levTextMuted,
@@ -730,7 +729,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                   icon: const Icon(Icons.bedtime_rounded),
                   label: Text(
                     'Entrar en reposo (${_selectedGoal.minutes} min)',
-                    style: GoogleFonts.quicksand(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontFamily: 'Quicksand', fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -772,7 +771,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                         const SizedBox(width: 8),
                         Text(
                           'Desconexión Activa',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Colors.white38,
@@ -812,7 +811,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                     const SizedBox(height: 18),
                     Text(
                       _formatTime(_secondsRemaining),
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 48,
                         fontWeight: FontWeight.w300,
                         color: Colors.white70,
@@ -825,7 +824,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                       child: Text(
                         _peacefulQuotes[_quoteIndex],
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 12.5,
                           fontStyle: FontStyle.italic,
                           height: 1.45,
@@ -840,7 +839,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                 Text(
                   'Deja tu teléfono boca abajo. Lev te avisará con una campanilla suave.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     color: Colors.white24,
                   ),
@@ -878,7 +877,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               const SizedBox(height: 22),
               Text(
                 '¡Bienvenido de vuelta!',
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -888,7 +887,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               Text(
                 'Has regalado ${_selectedGoal.minutes} minutos de verdadera presencia a tu vida. Tu sistema nervioso te lo agradece.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 14,
                   height: 1.45,
                   color: Colors.white70,
@@ -913,7 +912,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                         const SizedBox(width: 8),
                         Text(
                           '+${_selectedGoal.dropsReward} Gotas',
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -928,7 +927,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                         const SizedBox(width: 8),
                         Text(
                           '+${_selectedGoal.xpReward} XP',
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -954,7 +953,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                   ),
                   child: Text(
                     'Volver al Santuario',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),

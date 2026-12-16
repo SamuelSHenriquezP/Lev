@@ -12,10 +12,10 @@ class LevTheme {
   static const Color levPeachDark = Color(0xFFE76F51); // Acento cálido intenso
   static const Color levSky = Color(0xFFD0E8F2); // Módulos cognitivos y calma
   static const Color levLavanda = Color(0xFFE2D9F3); // Diario TCC e introspección
-  static const Color levTextDark = Color(0xFF2D3748); // Texto principal (nunca negro puro)
-  static const Color levTextMuted = Color(0xFF718096); // Subtítulos y metadatos
+  static const Color levTextDark = Color(0xFF23332B); // Tinta bosque cálida (nunca negro ni gris frío)
+  static const Color levTextMuted = Color(0xFF5D7066); // Gris salvia cálido para subtítulos y metadatos
   static const Color levCardWhite = Color(0xD9FFFFFF); // Blanco 85% opacidad para glassmorphism
-  static const Color levBorder = Color(0x1A2D3748); // Borde sutil y orgánico
+  static const Color levBorder = Color(0x1F23332B); // Borde orgánico cálido
 
   // Paleta oficial nocturna (Circadiana / Dark Mode)
   static const Color levDarkBg = Color(0xFF0E1714); // Verde bosque profundo / obsidiana botánica
@@ -27,6 +27,46 @@ class LevTheme {
   static const Color levMatchaNight = Color(0xFF80E2BF); // Acento matcha luminoso
   static const Color levPeachNight = Color(0xFFFFAB91); // Acento cálido suave
   static const Color levSkyNight = Color(0xFF80CBC4); // Calma nocturna
+
+  // Sombras táctiles 3D "Storybook Botanical" (estilo único, divertido y presionable)
+  static List<BoxShadow> get tactileShadow => const [
+        BoxShadow(
+          color: Color(0xFFD6E2D1),
+          blurRadius: 0,
+          offset: Offset(0, 4),
+        ),
+        BoxShadow(
+          color: Color(0x0D2D3748),
+          blurRadius: 12,
+          offset: Offset(0, 8),
+        ),
+      ];
+
+  static List<BoxShadow> get darkTactileShadow => const [
+        BoxShadow(
+          color: Color(0xFF0A120F),
+          blurRadius: 0,
+          offset: Offset(0, 4),
+        ),
+        BoxShadow(
+          color: Color(0x33000000),
+          blurRadius: 14,
+          offset: Offset(0, 8),
+        ),
+      ];
+
+  static List<BoxShadow> tactileColorShadow(Color ledgeColor) => [
+        BoxShadow(
+          color: ledgeColor,
+          blurRadius: 0,
+          offset: const Offset(0, 4),
+        ),
+        BoxShadow(
+          color: ledgeColor.withValues(alpha: 0.22),
+          blurRadius: 12,
+          offset: const Offset(0, 7),
+        ),
+      ];
 
   // Sombras difuminadas suaves (sin sombras negras duras)
   static List<BoxShadow> get softShadow => [
@@ -92,60 +132,82 @@ class LevTheme {
     return levMatchaDark;
   }
 
-  // Tema global de la aplicación
+  // Tema global de la aplicación (fuentes locales Quicksand + PlusJakartaSans 100% offline)
   static ThemeData get lightTheme {
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme().copyWith(
-      displayLarge: GoogleFonts.quicksand(
+    const textTheme = TextTheme(
+      displayLarge: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 32,
-        fontWeight: FontWeight.bold,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        height: 1.18,
         color: levTextDark,
       ),
-      displayMedium: GoogleFonts.quicksand(
+      displayMedium: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 26,
-        fontWeight: FontWeight.bold,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        height: 1.20,
         color: levTextDark,
       ),
-      displaySmall: GoogleFonts.quicksand(
+      displaySmall: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 22,
         fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        height: 1.24,
         color: levTextDark,
       ),
-      headlineMedium: GoogleFonts.quicksand(
+      headlineMedium: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 20,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        height: 1.28,
         color: levTextDark,
       ),
-      titleLarge: GoogleFonts.quicksand(
+      titleLarge: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 18,
         fontWeight: FontWeight.w700,
+        letterSpacing: -0.1,
+        height: 1.30,
         color: levTextDark,
       ),
-      titleMedium: GoogleFonts.plusJakartaSans(
-        fontSize: 16,
+      titleMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 15.5,
         fontWeight: FontWeight.w600,
+        height: 1.38,
         color: levTextDark,
       ),
-      bodyLarge: GoogleFonts.plusJakartaSans(
+      bodyLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
         fontSize: 15,
         fontWeight: FontWeight.w500,
         color: levTextDark,
-        height: 1.45,
+        height: 1.48,
       ),
-      bodyMedium: GoogleFonts.plusJakartaSans(
-        fontSize: 13.5,
+      bodyMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 13.8,
         fontWeight: FontWeight.w400,
         color: levTextDark,
-        height: 1.4,
+        height: 1.44,
       ),
-      labelLarge: GoogleFonts.plusJakartaSans(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
+      labelLarge: TextStyle(
+        fontFamily: 'Quicksand',
+        fontSize: 14.5,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.15,
         color: levTextDark,
       ),
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'PlusJakartaSans',
       scaffoldBackgroundColor: levCream,
       colorScheme: const ColorScheme(
         brightness: Brightness.light,
@@ -162,46 +224,85 @@ class LevTheme {
       ),
       textTheme: textTheme,
       cardTheme: CardThemeData(
-        color: Colors.white.withValues(alpha: 0.90),
+        color: const Color(0xFFFFFDF9),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: cardRadius,
-          side: const BorderSide(color: levBorder, width: 1),
+          side: const BorderSide(color: Color(0xFFD2E0CC), width: 1.8),
         ),
       ),
-      appBarTheme: AppBarTheme(
+      dialogTheme: DialogThemeData(
+        backgroundColor: const Color(0xFFFFFDF8),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+          side: const BorderSide(color: Color(0xFFC4D7BC), width: 2.0),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Color(0xFFFFFDF8),
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          side: BorderSide(color: Color(0xFFC4D7BC), width: 2.0),
+        ),
+      ),
+      appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.quicksand(
-          fontSize: 20,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Quicksand',
+          fontSize: 22,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
           color: levTextDark,
         ),
-        iconTheme: const IconThemeData(color: levTextDark),
+        iconTheme: IconThemeData(color: levTextDark),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: levMatcha,
           foregroundColor: Colors.white,
           elevation: 0,
+          minimumSize: const Size(0, 50),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: pillRadius),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 15,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          textStyle: const TextStyle(
+            fontFamily: 'Quicksand',
+            fontSize: 15.5,
             fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: levMatchaDark,
-          side: const BorderSide(color: levMatcha, width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: pillRadius),
-          textStyle: GoogleFonts.plusJakartaSans(
+          backgroundColor: const Color(0xFFFFFDF9),
+          side: BorderSide(color: levMatcha.withValues(alpha: 0.55), width: 1.6),
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          textStyle: const TextStyle(
+            fontFamily: 'Quicksand',
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.15,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: levMatchaDark,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle: const TextStyle(
+            fontFamily: 'Quicksand',
             fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -221,7 +322,7 @@ class LevTheme {
           borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: levMatcha, width: 1.8),
         ),
-        hintStyle: GoogleFonts.plusJakartaSans(
+        hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
           color: levTextMuted,
           fontSize: 14,
         ),
@@ -231,58 +332,80 @@ class LevTheme {
 
   /// Tema oscuro oficial de "Lev" (Zen Botánico Nocturno / Circadiano)
   static ThemeData get darkTheme {
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme().copyWith(
-      displayLarge: GoogleFonts.quicksand(
+    const textTheme = TextTheme(
+      displayLarge: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 32,
-        fontWeight: FontWeight.bold,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        height: 1.18,
         color: levDarkText,
       ),
-      displayMedium: GoogleFonts.quicksand(
+      displayMedium: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 26,
-        fontWeight: FontWeight.bold,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        height: 1.20,
         color: levDarkText,
       ),
-      displaySmall: GoogleFonts.quicksand(
+      displaySmall: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 22,
         fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        height: 1.24,
         color: levDarkText,
       ),
-      headlineMedium: GoogleFonts.quicksand(
+      headlineMedium: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 20,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        height: 1.28,
         color: levDarkText,
       ),
-      titleLarge: GoogleFonts.quicksand(
+      titleLarge: TextStyle(
+        fontFamily: 'Quicksand',
         fontSize: 18,
         fontWeight: FontWeight.w700,
+        letterSpacing: -0.1,
+        height: 1.30,
         color: levDarkText,
       ),
-      titleMedium: GoogleFonts.plusJakartaSans(
-        fontSize: 16,
+      titleMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 15.5,
         fontWeight: FontWeight.w600,
+        height: 1.38,
         color: levDarkText,
       ),
-      bodyLarge: GoogleFonts.plusJakartaSans(
+      bodyLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
         fontSize: 15,
         fontWeight: FontWeight.w500,
         color: levDarkText,
-        height: 1.45,
+        height: 1.48,
       ),
-      bodyMedium: GoogleFonts.plusJakartaSans(
-        fontSize: 13.5,
+      bodyMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 13.8,
         fontWeight: FontWeight.w400,
         color: levDarkTextMuted,
-        height: 1.4,
+        height: 1.44,
       ),
-      labelLarge: GoogleFonts.plusJakartaSans(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
+      labelLarge: TextStyle(
+        fontFamily: 'Quicksand',
+        fontSize: 14.5,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.15,
         color: levDarkText,
       ),
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'PlusJakartaSans',
       brightness: Brightness.dark,
       scaffoldBackgroundColor: levDarkBg,
       colorScheme: const ColorScheme(
@@ -304,23 +427,32 @@ class LevTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: cardRadius,
-          side: const BorderSide(color: levDarkBorder, width: 1),
+          side: const BorderSide(color: levDarkBorder, width: 1.2),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: levDarkSurface,
         surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.22), width: 1.2),
+        ),
       ),
-      dialogTheme: const DialogThemeData(
+      dialogTheme: DialogThemeData(
         backgroundColor: levDarkSurface,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.28), width: 1.4),
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.quicksand(
-          fontSize: 20,
+        titleTextStyle: TextStyle(fontFamily: 'Quicksand', 
+          fontSize: 21,
           fontWeight: FontWeight.w700,
           color: levDarkText,
         ),
@@ -331,23 +463,38 @@ class LevTheme {
           backgroundColor: levMatchaNight,
           foregroundColor: levDarkBg,
           elevation: 0,
+          minimumSize: const Size(0, 50),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: pillRadius),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 15,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          textStyle: TextStyle(fontFamily: 'Quicksand', 
+            fontSize: 15.5,
             fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: levMatchaNight,
-          side: const BorderSide(color: levMatchaNight, width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: pillRadius),
-          textStyle: GoogleFonts.plusJakartaSans(
+          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.65), width: 1.4),
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          textStyle: TextStyle(fontFamily: 'Quicksand', 
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.15,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: levMatchaNight,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle: TextStyle(fontFamily: 'Quicksand', 
             fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -367,7 +514,7 @@ class LevTheme {
           borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: levMatchaNight, width: 1.8),
         ),
-        hintStyle: GoogleFonts.plusJakartaSans(
+        hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
           color: levDarkTextMuted,
           fontSize: 14,
         ),

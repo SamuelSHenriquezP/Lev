@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
@@ -40,7 +39,7 @@ void showSanctuaryWeatherSheet(
             ),
             Text(
               'Atmósfera del Santuario',
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -49,7 +48,7 @@ void showSanctuaryWeatherSheet(
             const SizedBox(height: 6),
             Text(
               'Elige el clima que acompañe tu momento presente',
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 12.5,
                 color: isDark ? Colors.white70 : LevTheme.levTextMuted,
               ),
@@ -90,7 +89,7 @@ void showSanctuaryWeatherSheet(
                         const SizedBox(height: 6),
                         Text(
                           w.label,
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: isSelected ? Colors.white : LevTheme.levMatchaDark,

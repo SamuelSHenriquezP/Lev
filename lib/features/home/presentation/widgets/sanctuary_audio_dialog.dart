@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/audio/sanctuary_audio_service.dart';
 import '../../../../core/theme/lev_theme.dart';
 import '../../../../core/utils/haptics_helper.dart';
@@ -60,7 +59,7 @@ class SanctuaryAudioDialog extends ConsumerWidget {
                 children: [
                   Text(
                     'Sonidos del Santuario',
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: LevTheme.levTextDark,
@@ -68,7 +67,7 @@ class SanctuaryAudioDialog extends ConsumerWidget {
                   ),
                   Text(
                     'Ambientes calmos para desconectar de las redes',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 12,
                       color: LevTheme.levTextMuted,
                     ),
@@ -101,7 +100,7 @@ class SanctuaryAudioDialog extends ConsumerWidget {
                   leading: Text(sound.emoji, style: const TextStyle(fontSize: 26)),
                   title: Text(
                     sound.title,
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: LevTheme.levTextDark,
@@ -109,7 +108,7 @@ class SanctuaryAudioDialog extends ConsumerWidget {
                   ),
                   subtitle: Text(
                     sound.description,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 11.5,
                       color: LevTheme.levTextMuted,
                     ),

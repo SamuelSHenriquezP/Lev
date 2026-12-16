@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
@@ -115,7 +114,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                   children: [
                     Text(
                       'Espacio de Diálogo',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -125,7 +124,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       _getStatusSubtitle(sanctuaryState.emotion),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 11.5,
                         color: activeAccent,
                         fontWeight: FontWeight.w600,
@@ -171,7 +170,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                     const SizedBox(width: 10),
                     Text(
                       'Lev está sintiendo tus palabras...',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12,
                         fontStyle: FontStyle.italic,
                         color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
@@ -213,7 +212,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                         ),
                         child: Text(
                           reply,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -241,13 +240,13 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                   Expanded(
                     child: TextField(
                       controller: _textController,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 14,
                         color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Cuéntale a Lev cómo estás...',
-                        hintStyle: GoogleFonts.plusJakartaSans(
+                        hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 14,
                           color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                         ),
@@ -364,7 +363,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       ),
                       child: Text(
                         msg.text,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
                           fontSize: 14,
                           color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                           height: 1.48,
@@ -415,7 +414,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                   ),
                   child: Text(
                     msg.text,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: isDark ? LevTheme.levDarkBg : Colors.white,
@@ -466,7 +465,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
               Expanded(
                 child: Text(
                   habit.title,
-                  style: GoogleFonts.quicksand(
+                  style: TextStyle(fontFamily: 'Quicksand', 
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -481,7 +480,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                 ),
                 child: Text(
                   '60s',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: activeAccent,
@@ -493,7 +492,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
           const SizedBox(height: 8),
           Text(
             habit.psychologicalBasis,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 12,
               height: 1.38,
               color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,

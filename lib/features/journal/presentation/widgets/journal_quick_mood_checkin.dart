@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/lev_theme.dart';
 import '../../../../core/utils/haptics_helper.dart';
 import '../../../../core/widgets/lev_motion.dart';
@@ -67,7 +66,7 @@ class _QuickMoodCheckInSectionState
                 'Check-in emocional',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.quicksand(
+                style: TextStyle(fontFamily: 'Quicksand', 
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -94,7 +93,7 @@ class _QuickMoodCheckInSectionState
                           const SizedBox(width: 4),
                           Text(
                             'Registrado',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: activeAccent,
@@ -110,7 +109,7 @@ class _QuickMoodCheckInSectionState
         const SizedBox(height: 6),
         Text(
           '¿Cómo te encuentras en este momento?',
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 13,
             color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
           ),
@@ -168,7 +167,7 @@ class _QuickMoodCheckInSectionState
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 10,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected

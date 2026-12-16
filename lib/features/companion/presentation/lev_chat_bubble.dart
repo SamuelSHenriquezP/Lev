@@ -2,7 +2,6 @@ import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
@@ -379,7 +378,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                       children: [
                         Text(
                           'Lev',
-                          style: GoogleFonts.quicksand(
+                          style: TextStyle(fontFamily: 'Quicksand', 
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -387,7 +386,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                         ),
                         Text(
                           sanctuary.stageName,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
                             fontSize: 11.5,
                             color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                           ),
@@ -405,7 +404,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                     ),
                     child: Text(
                       '${sanctuary.careDrops} gotas',
-                      style: GoogleFonts.quicksand(
+                      style: TextStyle(fontFamily: 'Quicksand', 
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
@@ -541,7 +540,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
               child: Text(
                 sanctuary.dialogue,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13.5,
                   fontStyle: FontStyle.italic,
                   color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
@@ -599,7 +598,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                     const SizedBox(width: 6),
                     Text(
                       item.label,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
@@ -649,7 +648,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
           ),
           child: Text(
             msg.text,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               color: msg.isUser
                   ? (isDark ? LevTheme.levDarkBg : Colors.white)
@@ -686,13 +685,13 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                 maxLines: null,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _sendMessage(),
-                style: GoogleFonts.plusJakartaSans(
+                style: TextStyle(fontFamily: 'PlusJakartaSans', 
                   fontSize: 13.5,
                   color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Cuéntame cómo te sientes...',
-                  hintStyle: GoogleFonts.plusJakartaSans(
+                  hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 13.5,
                     color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                   ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/sanctuary/presentation/widgets/living_seed_spirit_painter.dart';
@@ -258,7 +257,7 @@ class _BreathGuideWidgetState extends State<BreathGuideWidget>
                 children: [
                   Text(
                     phase,
-                    style: GoogleFonts.quicksand(
+                    style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: phaseColor,
@@ -273,7 +272,7 @@ class _BreathGuideWidgetState extends State<BreathGuideWidget>
                     ),
                     child: Text(
                       '${remainingSecInPhase}s',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: phaseColor,
@@ -293,7 +292,7 @@ class _BreathGuideWidgetState extends State<BreathGuideWidget>
                 const SizedBox(width: 6),
                 Text(
                   'Puedes cerrar tus ojos y seguir el pulso suave',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white60 : LevTheme.levTextMuted,
@@ -351,7 +350,7 @@ class AudioGroundingCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Acción Fuera de Pantalla',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: LevTheme.levMatchaDark,
@@ -364,7 +363,7 @@ class AudioGroundingCard extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: isDark ? Colors.white : LevTheme.levTextDark,
@@ -374,7 +373,7 @@ class AudioGroundingCard extends StatelessWidget {
           Text(
             actionPrompt,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -390,7 +389,7 @@ class AudioGroundingCard extends StatelessWidget {
             child: Text(
               physiologicalNote,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: TextStyle(fontFamily: 'PlusJakartaSans', 
                 fontSize: 11.5,
                 color: isDark ? Colors.white60 : LevTheme.levTextMuted,
               ),
@@ -443,7 +442,7 @@ class PostureReleaseCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Liberación Física: $focusArea',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF8C5824),
@@ -456,7 +455,7 @@ class PostureReleaseCard extends StatelessWidget {
           Text(
             instructions,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -466,7 +465,7 @@ class PostureReleaseCard extends StatelessWidget {
           Text(
             'Aleja el teléfono de tus ojos. Suelta la tensión muscular.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white54 : LevTheme.levTextMuted,
@@ -517,7 +516,7 @@ class SensoryAnchorCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Conexión con el Entorno Real',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF2B5B7E),
@@ -530,7 +529,7 @@ class SensoryAnchorCard extends StatelessWidget {
           Text(
             sensoryPrompt,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -540,7 +539,7 @@ class SensoryAnchorCard extends StatelessWidget {
           Text(
             'Despega la mirada de la pantalla hacia tu alrededor físico.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white54 : LevTheme.levTextMuted,
@@ -617,7 +616,7 @@ class _BilateralTapWidgetState extends State<BilateralTapWidget>
                 const SizedBox(width: 6),
                 Text(
                   'Abrazo de la Mariposa (EMDR)',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: LevTheme.levMatchaDark,
@@ -630,7 +629,7 @@ class _BilateralTapWidgetState extends State<BilateralTapWidget>
           Text(
             'Cruza tus brazos sobre el pecho, apoyando tus manos sobre tus hombros.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -650,7 +649,7 @@ class _BilateralTapWidgetState extends State<BilateralTapWidget>
           Text(
             'Da toquecitos alternados en tu cuerpo. Cierra los ojos si lo deseas.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white54 : LevTheme.levTextMuted,
@@ -677,7 +676,7 @@ class _BilateralTapWidgetState extends State<BilateralTapWidget>
       ),
       child: Text(
         label,
-        style: GoogleFonts.quicksand(
+        style: TextStyle(fontFamily: 'Quicksand', 
           fontSize: 12.5,
           fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
           color: isActive ? LevTheme.levMatchaDark : (isDark ? Colors.white54 : LevTheme.levTextMuted),
@@ -721,7 +720,7 @@ class HoldPressureWidget extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Tacto Calmante (Liberación de Oxitocina)',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFFD65A31),
@@ -734,7 +733,7 @@ class HoldPressureWidget extends StatelessWidget {
           Text(
             'Coloca una o ambas manos sobre el centro de tu pecho o sobre tus mejillas.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -744,7 +743,7 @@ class HoldPressureWidget extends StatelessWidget {
           Text(
             'Siente el calor de tus manos y el latido tranquilo de tu corazón. Deja el teléfono a tu lado.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white60 : LevTheme.levTextMuted,
@@ -790,7 +789,7 @@ class SlideReleaseWidget extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Soltar Tensión Muscular',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFFB08924),
@@ -803,7 +802,7 @@ class SlideReleaseWidget extends StatelessWidget {
           Text(
             'Inhala profundo tensando tus hombros hacia las orejas... y al exhalar, suéltalos de golpe con un suspiro sonoro.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -813,7 +812,7 @@ class SlideReleaseWidget extends StatelessWidget {
           Text(
             'Repite 3 veces en tu cuerpo real sin tocar la pantalla.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white54 : LevTheme.levTextMuted,
@@ -859,7 +858,7 @@ class EyeTrackerWidget extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Regla 20-20-20 (Descanso Lejano)',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF1B6A60),
@@ -872,7 +871,7 @@ class EyeTrackerWidget extends StatelessWidget {
           Text(
             'Despega la mirada de tu teléfono. Mira hacia una ventana o hacia el objeto más lejano que veas.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 13.5,
               height: 1.45,
               color: isDark ? Colors.white70 : LevTheme.levTextDark,
@@ -882,7 +881,7 @@ class EyeTrackerWidget extends StatelessWidget {
           Text(
             'Parpadea suavemente para hidratar tus ojos cansados de la pantalla.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white54 : LevTheme.levTextMuted,
@@ -960,7 +959,7 @@ class _CountingBreathWidgetState extends State<CountingBreathWidget>
           ),
           child: Text(
             _isInhaling ? 'Inhala suavemente...' : 'Exhala y suelta...',
-            style: GoogleFonts.quicksand(
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: _isInhaling ? const Color(0xFF6A994E) : const Color(0xFF5C85A0),
@@ -990,7 +989,7 @@ class _CountingBreathWidgetState extends State<CountingBreathWidget>
         const SizedBox(height: 10),
         Text(
           '$_completedCycles / ${widget.targetCycles} respiraciones conscientes',
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 12.5,
             color: isDark ? Colors.white60 : LevTheme.levTextMuted,
           ),

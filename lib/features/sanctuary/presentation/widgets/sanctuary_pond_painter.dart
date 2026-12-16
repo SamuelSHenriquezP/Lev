@@ -327,6 +327,105 @@ class SanctuaryPondPainter extends CustomPainter {
     if (nightWeight > 0.01) {
       _drawNightStarsAndMoon(canvas, rect, nightWeight);
     }
+
+    // Paisaje storybook botánico sutil: nubecitas flotando y pradera suave bajo Lev
+    _drawStorybookLandscape(canvas, rect, nightWeight);
+  }
+
+  /// Mundo ilustrado sutil estilo libro de cuentos: nubecitas suaves y colina botánica
+  void _drawStorybookLandscape(Canvas canvas, Rect rect, double nightWeight) {
+    final cycle = animationValue * 2 * pi;
+
+    // 1. Dos nubecitas tiernas flotando lentamente en el cielo (bucle C∞)
+    final cloudColor = Color.lerp(
+      Colors.white.withValues(alpha: 0.72),
+      const Color(0xFF284239).withValues(alpha: 0.40),
+      nightWeight,
+    )!;
+    final cloudPaint = Paint()..color = cloudColor;
+    _drawPuffyCloud(
+      canvas,
+      Offset(rect.width * 0.18 + sin(cycle) * 14.0, rect.height * 0.14 + cos(cycle) * 2.5),
+      1.0,
+      cloudPaint,
+    );
+    _drawPuffyCloud(
+      canvas,
+      Offset(rect.width * 0.80 + cos(cycle) * 12.0, rect.height * 0.21 + sin(cycle) * 2.0),
+      0.78,
+      cloudPaint,
+    );
+
+    // 2. Colina botánica pastel suave detrás de la sombra de Lev
+    final hillBackColor = Color.lerp(
+      const Color(0xFFE7F0E3),
+      const Color(0xFF152620),
+      nightWeight,
+    )!;
+    final hillFrontColor = Color.lerp(
+      const Color(0xFFDCEAD6),
+      const Color(0xFF1A2F27),
+      nightWeight,
+    )!;
+
+    final backHill = Path()
+      ..moveTo(0, rect.height * 0.78)
+      ..quadraticBezierTo(rect.width * 0.30, rect.height * 0.68, rect.width * 0.62, rect.height * 0.76)
+      ..quadraticBezierTo(rect.width * 0.85, rect.height * 0.81, rect.width, rect.height * 0.73)
+      ..lineTo(rect.width, rect.height)
+      ..lineTo(0, rect.height)
+      ..close();
+    canvas.drawPath(backHill, Paint()..color = hillBackColor.withValues(alpha: 0.65));
+
+    final frontHill = Path()
+      ..moveTo(0, rect.height * 0.84)
+      ..quadraticBezierTo(rect.width * 0.50, rect.height * 0.75, rect.width, rect.height * 0.84)
+      ..lineTo(rect.width, rect.height)
+      ..lineTo(0, rect.height)
+      ..close();
+    canvas.drawPath(frontHill, Paint()..color = hillFrontColor.withValues(alpha: 0.75));
+
+    // 3. Pequeñas florecitas silvestres meciendo su cabecita en la pradera
+    final stemPaint = Paint()
+      ..color = Color.lerp(const Color(0xFF7A9A60), const Color(0xFF4A735A), nightWeight)!
+          .withValues(alpha: 0.60)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    final flowerSpots = [
+      (0.14, 0.86, const Color(0xFFF4A28C)),
+      (0.86, 0.85, const Color(0xFFFFE082)),
+      (0.24, 0.89, const Color(0xFFE2D9F3)),
+    ];
+    for (int i = 0; i < flowerSpots.length; i++) {
+      final fx = rect.width * flowerSpots[i].$1;
+      final fy = rect.height * flowerSpots[i].$2;
+      final sway = sin(cycle + i * 1.6) * 2.5;
+      canvas.drawLine(Offset(fx, fy + 10), Offset(fx + sway, fy), stemPaint);
+      canvas.drawCircle(
+        Offset(fx + sway, fy),
+        3.2,
+        Paint()..color = flowerSpots[i].$3.withValues(alpha: 0.85 - nightWeight * 0.35),
+      );
+      canvas.drawCircle(
+        Offset(fx + sway, fy),
+        1.3,
+        Paint()..color = const Color(0xFFFFFDF2).withValues(alpha: 0.90 - nightWeight * 0.3),
+      );
+    }
+  }
+
+  void _drawPuffyCloud(Canvas canvas, Offset center, double scale, Paint paint) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(scale, scale);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(-28, -4, 56, 18), const Radius.circular(10)),
+      paint,
+    );
+    canvas.drawCircle(const Offset(-12, -5), 11, paint);
+    canvas.drawCircle(const Offset(4, -9), 14, paint);
+    canvas.drawCircle(const Offset(18, -3), 9, paint);
+    canvas.restore();
   }
 
   /// Dibuja estrellas titilantes suaves y una luna creciente botánica para noche relajante
@@ -487,38 +586,27 @@ class SanctuaryPondPainter extends CustomPainter {
     spiritPainter.paint(canvas, size);
   }
 
-  /// Ondas concéntricas de agua botánica y estela de esporas luminosas que nacen interactivamente bajo el dedo
+  /// Halo suave y sereno bajo el dedo al acariciar (sin ruido visual)
   void _drawTouchWaterRipples(Canvas canvas, Offset touchPos) {
     final ripplePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    for (int i = 0; i < 3; i++) {
-      final phase = (animationValue * 2.2 + i * 0.33) % 1.0;
-      final radius = 10.0 + phase * 46.0;
-      final opacity = ((1.0 - phase) * 0.45).clamp(0.0, 1.0);
+    for (int i = 0; i < 2; i++) {
+      final phase = (animationValue * 1.0 + i * 0.5) % 1.0;
+      final radius = 12.0 + phase * 32.0;
+      final opacity = ((1.0 - phase) * 0.22).clamp(0.0, 0.25);
       ripplePaint
-        ..strokeWidth = (2.2 * (1.0 - phase)).clamp(0.6, 2.5)
-        ..color = LevTheme.levMatchaLight.withValues(alpha: opacity);
+        ..strokeWidth = (1.6 * (1.0 - phase)).clamp(0.5, 1.6)
+        ..color = LevTheme.levMatcha.withValues(alpha: opacity);
       canvas.drawCircle(touchPos, radius, ripplePaint);
     }
 
-    // Halo central de rocío botánico
+    // Halo tibio muy tenue bajo el tacto
     final corePaint = Paint()
-      ..color = LevTheme.levMatcha.withValues(alpha: 0.35)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(touchPos, 7.0, corePaint);
-
-    // Estela de esporas y chispas de rocío siguiendo dinámicamente al dedo
-    final sparkPaint = Paint()..style = PaintingStyle.fill;
-    for (int p = 0; p < 5; p++) {
-      final pAngle = (p * 2.0 * pi / 5.0) + animationValue * 3.5;
-      final pDist = 14.0 + sin(animationValue * 4 * pi + p) * 8.0;
-      final px = touchPos.dx + cos(pAngle) * pDist;
-      final py = touchPos.dy + sin(pAngle) * pDist;
-      sparkPaint.color = const Color(0xFF80E2BF).withValues(alpha: 0.55);
-      canvas.drawCircle(Offset(px, py), 2.2, sparkPaint);
-    }
+      ..color = LevTheme.levMatcha.withValues(alpha: 0.14)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawCircle(touchPos, 10.0, corePaint);
   }
 
   /// Corazoncitos tiernos al acariciar con atenuación suave

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
@@ -24,7 +23,7 @@ class CircadianSkyTab extends StatelessWidget {
       children: [
         Text(
           'Atmósfera circadiana del Santuario:',
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: LevTheme.levTextDark,
@@ -33,7 +32,7 @@ class CircadianSkyTab extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'Por defecto, Lev sincroniza la luz con tu reloj local para cuidar tu descanso nocturno sin luz azul.',
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 11.5,
             color: LevTheme.levTextMuted,
             height: 1.35,
@@ -123,7 +122,7 @@ class CircadianSkyTab extends StatelessWidget {
                   currentSanctuary.effectiveTimeOfDay == SanctuaryTimeOfDay.night
                       ? 'Cielo nocturno activo: estrellas titilantes y luna serena sin luz azul.'
                       : 'Iluminación cálida diurna activa en el santuario.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
                     fontSize: 11.5,
                     color: currentSanctuary.effectiveTimeOfDay == SanctuaryTimeOfDay.night
                         ? Colors.white.withValues(alpha: 0.9)
@@ -169,7 +168,7 @@ class CircadianSkyTab extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: GoogleFonts.quicksand(
+              style: TextStyle(fontFamily: 'Quicksand', 
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? Colors.white : LevTheme.levTextDark,
