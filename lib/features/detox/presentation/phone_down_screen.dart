@@ -7,6 +7,7 @@ import 'package:lev/core/audio/sanctuary_audio_service.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 import 'package:lev/features/sanctuary/presentation/controllers/sanctuary_controller.dart';
 import 'package:lev/features/sanctuary/presentation/widgets/living_seed_spirit_painter.dart';
@@ -414,6 +415,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
       ),
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,32 +474,35 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               ),
               const SizedBox(height: 12),
 
-              // Lista de metas
+              // Lista de metas con rebote táctil
               ...DetoxGoal.values.map((goal) {
                 final isSelected = _selectedGoal == goal;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: InkWell(
-                    onTap: () {
-                      HapticsHelper.selection();
-                      setState(() => _selectedGoal = goal);
-                    },
-                    borderRadius: BorderRadius.circular(20),
+                  child: LevBounceTap(
+                    useSelectionHaptic: true,
+                    pressedScale: 0.96,
+                    onTap: () => setState(() => _selectedGoal = goal),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? LevTheme.levMatcha.withValues(alpha: 0.16)
-                            : (isDark ? const Color(0xFF162520) : Colors.white),
-                        borderRadius: BorderRadius.circular(20),
+                            ? (isDark
+                                ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                                : LevTheme.levMatcha.withValues(alpha: 0.14))
+                            : (isDark ? LevTheme.levDarkSurface : Colors.white),
+                        borderRadius: LevTheme.cardRadius,
                         border: Border.all(
                           color: isSelected
-                              ? LevTheme.levMatcha
-                              : (isDark ? Colors.white12 : LevTheme.levBorder),
-                          width: isSelected ? 2 : 1,
+                              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                              : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+                          width: isSelected ? 1.8 : 1.0,
                         ),
-                        boxShadow: isSelected ? LevTheme.softShadow : null,
+                        boxShadow: isSelected
+                            ? LevTheme.glowShadow
+                            : (isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow),
                       ),
                       child: Row(
                         children: [

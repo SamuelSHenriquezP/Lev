@@ -21,6 +21,9 @@ class WeeklyHeatmap extends StatelessWidget {
         days[i]: Random(days[i].millisecondsSinceEpoch % 1000).nextInt(4)
     };
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeAccent = isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -29,17 +32,17 @@ class WeeklyHeatmap extends StatelessWidget {
           style: GoogleFonts.quicksand(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: LevTheme.levTextDark,
+            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
           ),
         ),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: LevTheme.levBorder),
-            boxShadow: LevTheme.softShadow,
+            color: isDark ? LevTheme.levDarkSurface : Colors.white,
+            borderRadius: LevTheme.cardRadius,
+            border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+            boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
           ),
           child: Column(
             children: [
@@ -58,11 +61,12 @@ class WeeklyHeatmap extends StatelessWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           color: count == 0
-                              ? LevTheme.levMatchaLight
-                              : LevTheme.levMatcha.withValues(alpha: 0.3 + intensity * 0.7),
-                          borderRadius: BorderRadius.circular(10),
+                              ? (isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight)
+                              : (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                                  .withValues(alpha: 0.28 + intensity * 0.65),
+                          borderRadius: BorderRadius.circular(11),
                           border: Border.all(
-                            color: isToday ? LevTheme.levMatchaDark : Colors.transparent,
+                            color: isToday ? activeAccent : Colors.transparent,
                             width: 2,
                           ),
                         ),
@@ -73,7 +77,7 @@ class WeeklyHeatmap extends StatelessWidget {
                                   style: GoogleFonts.quicksand(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: LevTheme.levMatchaDark,
+                                    color: isDark ? LevTheme.levDarkBg : LevTheme.levMatchaDark,
                                   ),
                                 ),
                               )
@@ -84,7 +88,9 @@ class WeeklyHeatmap extends StatelessWidget {
                         DateFormat('E', 'es').format(d).substring(0, 2),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
-                          color: isToday ? LevTheme.levMatchaDark : LevTheme.levTextMuted,
+                          color: isToday
+                              ? activeAccent
+                              : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted),
                           fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
                         ),
                       ),
@@ -100,23 +106,35 @@ class WeeklyHeatmap extends StatelessWidget {
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: LevTheme.levMatchaLight,
+                      color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text('Sin pausas', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: LevTheme.levTextMuted)),
+                  Text(
+                    'Sin pausas',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                    ),
+                  ),
                   const SizedBox(width: 16),
                   Container(
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: LevTheme.levMatcha,
+                      color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text('Con pausas', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: LevTheme.levTextMuted)),
+                  Text(
+                    'Con pausas',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                    ),
+                  ),
                 ],
               ),
             ],

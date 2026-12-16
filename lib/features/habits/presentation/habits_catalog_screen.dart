@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/habits/data/habits_database.dart';
 import 'package:lev/features/habits/domain/micro_habit.dart';
 import 'emotion_detail_screen.dart';
@@ -49,7 +50,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
   void _openHabitTimer(MicroHabit habit) {
     HapticsHelper.light();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      LevPageRoute(
         builder: (context) => HabitTimerScreen(habit: habit),
       ),
     );
@@ -64,7 +65,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
   void _openEmotion(String category, [String emoji = '']) {
     HapticsHelper.selection();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      LevPageRoute(
         builder: (context) => EmotionDetailScreen(
           categoryName: category,
           emoji: emoji,
@@ -80,6 +81,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
         : <MicroHabit>[];
 
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -93,30 +95,35 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
           ),
         ),
         actions: [
-          // Botón "Sorpréndeme"
+          // Botón "Sorpréndeme" con rebote elástico
           Padding(
             padding: const EdgeInsets.only(right: 14),
-            child: InkWell(
+            child: LevBounceTap(
               onTap: _surpriseMe,
-              borderRadius: LevTheme.pillRadius,
+              enableHaptics: false,
+              pressedScale: 0.92,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 decoration: BoxDecoration(
-                  color: LevTheme.levMatcha,
+                  color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
                   borderRadius: LevTheme.pillRadius,
                   boxShadow: LevTheme.glowShadow,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.shuffle_rounded, size: 15, color: Colors.white),
+                    Icon(
+                      Icons.shuffle_rounded,
+                      size: 15,
+                      color: isDark ? LevTheme.levDarkBg : Colors.white,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Sorpréndeme',
                       style: GoogleFonts.quicksand(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: isDark ? LevTheme.levDarkBg : Colors.white,
                       ),
                     ),
                   ],
@@ -128,35 +135,46 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- 1. BUSCADOR MINIMALISTA ---
+              // --- 1. BUSCADOR MINIMALISTA (Light + Dark Circadiano) ---
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? LevTheme.levDarkSurface : Colors.white,
                   borderRadius: LevTheme.pillRadius,
-                  border: Border.all(color: LevTheme.levBorder),
-                  boxShadow: LevTheme.softShadow,
+                  border: Border.all(
+                    color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                  ),
+                  boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
                 ),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() => _searchQuery = val.trim()),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
-                    color: LevTheme.levTextDark,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Buscar por síntoma (ojos, pecho, dormir...)',
                     hintStyle: GoogleFonts.plusJakartaSans(
                       fontSize: 13.5,
-                      color: LevTheme.levTextMuted,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                     ),
-                    prefixIcon: const Icon(Icons.search_rounded, color: LevTheme.levMatchaDark, size: 20),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                      size: 20,
+                    ),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 18),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                            ),
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
@@ -164,6 +182,9 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                           )
                         : null,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    fillColor: Colors.transparent,
                     contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
@@ -177,7 +198,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   style: GoogleFonts.quicksand(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: LevTheme.levTextDark,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -190,7 +211,7 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                         textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
-                          color: LevTheme.levTextMuted,
+                          color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                           height: 1.4,
                         ),
                       ),
@@ -215,251 +236,26 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                     },
                   ),
               ] else ...[
-                // --- CASO B: MODO EXPLORACIÓN COZY Y TÁCTIL ---
+                // --- CASO B: MODO EXPLORACIÓN ORDENADO Y SIN AGOBIO ---
 
-                // --- SECCIÓN HERO: MODO SOLTAR EL TELÉFONO ---
-                Container(
-                  margin: const EdgeInsets.only(bottom: 24),
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF233B32),
-                        Color(0xFF14241E),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF233B32).withValues(alpha: 0.25),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: LevTheme.levMatcha.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Text('📵', style: TextStyle(fontSize: 24)),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        'Soltar el Teléfono',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.quicksand(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: LevTheme.levMatcha.withValues(alpha: 0.25),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        'Meta Principal',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                          color: LevTheme.levMatchaLight,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  'Tu meta hoy es alejarte de la pantalla.',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12.5,
-                                    color: Colors.white70,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'El cerebro no descansa consumiendo contenido; descansa en el mundo real. Inicia una pausa, pon tu teléfono boca abajo y gana presencia.',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12.5,
-                          height: 1.45,
-                          color: Colors.white.withValues(alpha: 0.8),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            HapticsHelper.selection();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const PhoneDownScreen(),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: LevTheme.levMatcha,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            elevation: 0,
-                          ),
-                          icon: const Icon(Icons.bedtime_rounded, size: 18),
-                          label: Text(
-                            'Iniciar Desconexión (5 - 60 min)',
-                            style: GoogleFonts.quicksand(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 2. SECCIÓN: HERRAMIENTAS SOMÁTICAS DE REGULACIÓN
-                Text(
-                  'Herramientas Somáticas de Calma',
-                  style: GoogleFonts.quicksand(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: LevTheme.levTextDark,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 118,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    children: [
-                      _buildMinigameQuickCard(
-                        icon: Icons.bubble_chart_rounded,
-                        title: 'Burbujas Pop',
-                        subtitle: 'Descarga de tensión',
-                        color: const Color(0xFFD0E8F2),
-                        accent: const Color(0xFF2C6D91),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 0),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.landscape_rounded,
-                        title: 'Arena Zen',
-                        subtitle: 'Rastreo y grounding',
-                        color: const Color(0xFFF2ECE1),
-                        accent: const Color(0xFF6B5841),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 1),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.auto_awesome_rounded,
-                        title: 'Foco de Luz',
-                        subtitle: 'Calma visual EMDR',
-                        color: const Color(0xFF243B33),
-                        accent: const Color(0xFFFFD166),
-                        isDark: true,
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 2),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.water_drop_rounded,
-                        title: 'Gotas de Agua',
-                        subtitle: 'Hidroterapia y ondas',
-                        color: const Color(0xFFE0F2F1),
-                        accent: const Color(0xFF00796B),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 3),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.notifications_active_rounded,
-                        title: 'Cuenco Zen',
-                        subtitle: 'Vibración armónica',
-                        color: const Color(0xFFFFF8E1),
-                        accent: const Color(0xFFB78103),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 4),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.nature_people_rounded,
-                        title: 'Diente de León',
-                        subtitle: 'Soltar pensamientos',
-                        color: const Color(0xFFF1F8E9),
-                        accent: const Color(0xFF558B2F),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 5),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.filter_hdr_rounded,
-                        title: 'Piedras Zen',
-                        subtitle: 'Equilibrio y paciencia',
-                        color: const Color(0xFFECEFF1),
-                        accent: const Color(0xFF455A64),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 6),
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMinigameQuickCard(
-                        icon: Icons.lightbulb_rounded,
-                        title: 'Vela de Fe',
-                        subtitle: 'Oración y promesas',
-                        color: const Color(0xFFFFF9C4),
-                        accent: const Color(0xFFB78103),
-                        onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 7),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // 3. SECCIÓN: REJILLA DE CUADRADITOS EMOCIONALES
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // 1. PRIMERO LO IMPORTANTE: ¿QUÉ ESTÁS SINTIENDO AHORA?
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        '¿Qué estás sintiendo ahora?',
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.quicksand(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: LevTheme.levTextDark,
-                        ),
+                    Text(
+                      '¿Qué estás sintiendo ahora?',
+                      style: GoogleFonts.quicksand(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 2),
                     Text(
-                      'Entra a tu emoción',
+                      'Elige un estado y respira 60 segundos con Lev',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        color: LevTheme.levTextMuted,
+                        fontSize: 12.5,
+                        color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                       ),
                     ),
                   ],
@@ -470,9 +266,9 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                   crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.05,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.16,
                   children: [
                     _buildEmotionSquare(
                       category: 'Doomscrolling / Sobrecarga Digital',
@@ -526,13 +322,185 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
                     _buildEmotionSquare(
                       category: 'Oración / Meditación Bíblica / Fe',
                       title: 'Oración & Fe',
-                      subtitle: 'Paz y descanso en Dios',
+                      subtitle: 'Paz y descanso',
                       icon: Icons.auto_awesome_rounded,
                       count: HabitsDatabase.getByCategory('Oración / Meditación Bíblica / Fe').length,
                     ),
                     _buildFavoritesSquare(),
                   ],
                 ),
+                const SizedBox(height: 24),
+
+                // 2. DESCONEXIÓN COMPACTA: SOLTAR EL TELÉFONO (sin muro de texto)
+                LevBounceTap(
+                  useSelectionHaptic: true,
+                  pressedScale: 0.97,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      LevPageRoute(
+                        builder: (_) => const PhoneDownScreen(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF233B32),
+                          Color(0xFF172922),
+                        ],
+                      ),
+                      borderRadius: LevTheme.cardRadius,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF233B32).withValues(alpha: 0.18),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: LevTheme.levMatcha.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              Icons.bedtime_rounded,
+                              color: LevTheme.levMatchaLight,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Soltar el Teléfono',
+                                style: GoogleFonts.quicksand(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Desconexión consciente · 5 a 60 min',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(
+                            color: LevTheme.levMatcha,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 26),
+
+                // 3. HERRAMIENTAS SOMÁTICAS DE CALMA (título completo sin recortar)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Herramientas Somáticas de Calma',
+                      style: GoogleFonts.quicksand(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '4 espacios táctiles para bajar revoluciones sin pensar',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 118,
+                  child: ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [Colors.white, Colors.white, Colors.transparent],
+                      stops: [0.0, 0.92, 1.0],
+                    ).createShader(bounds),
+                    blendMode: BlendMode.dstIn,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(right: 16),
+                      children: [
+                        _buildMinigameQuickCard(
+                          icon: Icons.bubble_chart_rounded,
+                          title: 'Burbujas Pop',
+                          subtitle: 'Descarga de tensión',
+                          color: const Color(0xFFD0E8F2),
+                          accent: const Color(0xFF2C6D91),
+                          onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 0),
+                        ),
+                        const SizedBox(width: 12),
+                        _buildMinigameQuickCard(
+                          icon: Icons.landscape_rounded,
+                          title: 'Arena Zen',
+                          subtitle: 'Rastreo y grounding',
+                          color: const Color(0xFFF2ECE1),
+                          accent: const Color(0xFF6B5841),
+                          onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 1),
+                        ),
+                        const SizedBox(width: 12),
+                        _buildMinigameQuickCard(
+                          icon: Icons.auto_awesome_rounded,
+                          title: 'Foco de Luz',
+                          subtitle: 'Calma visual EMDR',
+                          color: const Color(0xFF243B33),
+                          accent: const Color(0xFFFFD166),
+                          isDark: true,
+                          onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 2),
+                        ),
+                        const SizedBox(width: 12),
+                        _buildMinigameQuickCard(
+                          icon: Icons.water_drop_rounded,
+                          title: 'Gotas de Agua',
+                          subtitle: 'Hidroterapia y ondas',
+                          color: const Color(0xFFE0F2F1),
+                          accent: const Color(0xFF00796B),
+                          onTap: () => SomaticMinigameModal.open(context, initialGameIndex: 3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 60),
               ],
             ],
           ),
@@ -550,19 +518,16 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
     required VoidCallback onTap,
     bool isDark = false,
   }) {
-    return InkWell(
-      onTap: () {
-        HapticsHelper.light();
-        onTap();
-      },
-      borderRadius: LevTheme.cardRadius,
+    return LevBounceTap(
+      onTap: onTap,
+      pressedScale: 0.94,
       child: Container(
         width: 148,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: color,
           borderRadius: LevTheme.cardRadius,
-          border: Border.all(color: accent.withValues(alpha: 0.20)),
+          border: Border.all(color: accent.withValues(alpha: 0.22)),
           boxShadow: LevTheme.softShadow,
         ),
         child: Column(
@@ -618,84 +583,87 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
   }) {
     final bgColor = LevTheme.getEmotionBgColor(category);
     final accentColor = LevTheme.getEmotionAccentColor(category);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _openEmotion(category),
-        borderRadius: LevTheme.squareRadius,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: LevTheme.squareRadius,
-            border: Border.all(color: LevTheme.levBorder),
-            boxShadow: LevTheme.softShadow,
+    return LevBounceTap(
+      onTap: () => _openEmotion(category),
+      enableHaptics: false,
+      pressedScale: 0.95,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          borderRadius: LevTheme.squareRadius,
+          border: Border.all(
+            color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Icono en cápsula suave con color temático
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: bgColor,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Center(
-                      child: Icon(icon, size: 22, color: accentColor),
+          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Icono en cápsula suave con color temático
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isDark ? accentColor.withValues(alpha: 0.22) : bgColor,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      icon,
+                      size: 22,
+                      color: isDark ? Color.lerp(accentColor, Colors.white, 0.45) : accentColor,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? LevTheme.levDarkSurfaceVariant
-                          : LevTheme.levCream,
-                      borderRadius: LevTheme.pillRadius,
-                    ),
-                    child: Text(
-                      '$count',
-                      style: GoogleFonts.quicksand(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: accentColor,
-                      ),
-                    ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+                    borderRadius: LevTheme.pillRadius,
                   ),
-                ],
-              ),
-
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
+                  child: Text(
+                    '$count',
                     style: GoogleFonts.quicksand(
-                      fontSize: 16,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: LevTheme.levTextDark,
+                      color: isDark ? Color.lerp(accentColor, Colors.white, 0.45) : accentColor,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      color: LevTheme.levTextMuted,
-                    ),
+                ),
+              ],
+            ),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.quicksand(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -703,174 +671,179 @@ class _HabitsCatalogScreenState extends State<HabitsCatalogScreen> {
 
   Widget _buildFavoritesSquare() {
     final favCount = _favoriteIds.length;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          HapticsHelper.selection();
-          // Abre favoritos
-          final favHabits = HabitsDatabase.allHabits.where((h) => _favoriteIds.contains(h.id)).toList();
-          if (favHabits.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Aún no tienes favoritos marcados con estrella ⭐'),
-                duration: Duration(seconds: 2),
-              ),
-            );
-          } else {
-            _openHabitTimer(favHabits.first);
-          }
-        },
-        borderRadius: LevTheme.squareRadius,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFBEA),
-            borderRadius: LevTheme.squareRadius,
-            border: Border.all(color: const Color(0xFFFFE082)),
-            boxShadow: LevTheme.softShadow,
+    return LevBounceTap(
+      useSelectionHaptic: true,
+      pressedScale: 0.95,
+      onTap: () {
+        // Abre favoritos
+        final favHabits = HabitsDatabase.allHabits.where((h) => _favoriteIds.contains(h.id)).toList();
+        if (favHabits.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Aún no tienes favoritos marcados con estrella ⭐'),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        } else {
+          _openHabitTimer(favHabits.first);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF282214) : const Color(0xFFFFFBEA),
+          borderRadius: LevTheme.squareRadius,
+          border: Border.all(
+            color: isDark ? const Color(0xFF5D4A1F) : const Color(0xFFFFE082),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFECB3),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.star_rounded, size: 24, color: Color(0xFFB88235)),
-                    ),
+          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF3E3219) : const Color(0xFFFFECB3),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: LevTheme.pillRadius,
-                    ),
-                    child: Text(
-                      '$favCount',
-                      style: GoogleFonts.quicksand(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFB88235),
-                      ),
-                    ),
+                  child: const Center(
+                    child: Icon(Icons.star_rounded, size: 24, color: Color(0xFFE0A83B)),
                   ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Favoritos',
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isDark ? LevTheme.levDarkSurfaceVariant : Colors.white,
+                    borderRadius: LevTheme.pillRadius,
+                  ),
+                  child: Text(
+                    '$favCount',
                     style: GoogleFonts.quicksand(
-                      fontSize: 16,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: LevTheme.levTextDark,
+                      color: isDark ? const Color(0xFFFFD54F) : const Color(0xFFB88235),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Tus pausas clave',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      color: LevTheme.levTextMuted,
-                    ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Favoritos',
+                  style: GoogleFonts.quicksand(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Tus pausas clave',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildSearchResultSquare(MicroHabit habit, Color bgColor, Color accentColor) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _openHabitTimer(habit),
-        borderRadius: LevTheme.squareRadius,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: LevTheme.squareRadius,
-            border: Border.all(color: LevTheme.levBorder),
-            boxShadow: LevTheme.softShadow,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveAccent = isDark ? Color.lerp(accentColor, Colors.white, 0.45)! : accentColor;
+
+    return LevBounceTap(
+      onTap: () => _openHabitTimer(habit),
+      enableHaptics: false,
+      pressedScale: 0.95,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          borderRadius: LevTheme.squareRadius,
+          border: Border.all(
+            color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: bgColor,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Center(
-                      child: Icon(habit.icon, size: 20, color: LevTheme.levMatchaDark),
+          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: isDark ? accentColor.withValues(alpha: 0.22) : bgColor,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      habit.icon,
+                      size: 20,
+                      color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? LevTheme.levDarkSurfaceVariant
-                          : LevTheme.levCream,
-                      borderRadius: LevTheme.pillRadius,
-                    ),
-                    child: Text(
-                      '60s',
-                      style: GoogleFonts.quicksand(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: accentColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                habit.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.quicksand(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: LevTheme.levTextDark,
                 ),
-              ),
-              Row(
-                children: [
-                  Text(
-                    'Iniciar',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: accentColor,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+                    borderRadius: LevTheme.pillRadius,
+                  ),
+                  child: Text(
+                    '60s',
+                    style: GoogleFonts.quicksand(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: effectiveAccent,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_rounded, size: 13, color: accentColor),
-                ],
+                ),
+              ],
+            ),
+            Text(
+              habit.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.quicksand(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
               ),
-            ],
-          ),
+            ),
+            Row(
+              children: [
+                Text(
+                  'Iniciar',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: effectiveAccent,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward_rounded, size: 13, color: effectiveAccent),
+              ],
+            ),
+          ],
         ),
       ),
     );

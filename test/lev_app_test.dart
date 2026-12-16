@@ -23,39 +23,39 @@ void main() {
     await initializeDateFormatting('es', null);
   });
 
-  group('Expanded Clinical Habits & Somatic Minigames Suite (64 habits across 8 categories)', () {
-    test('All 8 core categories are populated with 64 unique habits', () {
+  group('Curated Clinical Habits & Somatic Minigames Suite (30 habits across 8 categories)', () {
+    test('All 8 core categories are populated with 30 unique curated habits', () {
       final categories = HabitsDatabase.categories;
       expect(categories.length, 8);
 
-      expect(HabitsDatabase.allHabits.length, equals(64));
+      expect(HabitsDatabase.allHabits.length, equals(30));
 
       final uniqueIds = HabitsDatabase.allHabits.map((h) => h.id).toSet();
-      expect(uniqueIds.length, equals(64));
+      expect(uniqueIds.length, equals(30));
 
       final doomHabits = HabitsDatabase.getByCategory('Doomscrolling / Sobrecarga Digital');
-      expect(doomHabits.length, equals(8));
+      expect(doomHabits.length, equals(3));
 
       final anxHabits = HabitsDatabase.getByCategory('Ansiedad / Ataque de Pánico / Agobio');
-      expect(anxHabits.length, equals(9));
+      expect(anxHabits.length, equals(4));
 
       final sadHabits = HabitsDatabase.getByCategory('Tristeza / Soledad / Desgano');
-      expect(sadHabits.length, equals(9));
+      expect(sadHabits.length, equals(4));
 
       final angHabits = HabitsDatabase.getByCategory('Frustración / Enojo / Irritabilidad');
-      expect(angHabits.length, equals(7));
+      expect(angHabits.length, equals(3));
 
       final slpHabits = HabitsDatabase.getByCategory('Insomnio / Rumiación Nocturna');
-      expect(slpHabits.length, equals(7));
+      expect(slpHabits.length, equals(4));
 
       final crtHabits = HabitsDatabase.getByCategory('Culpa / Autocrítica / Impostor');
-      expect(crtHabits.length, equals(7));
+      expect(crtHabits.length, equals(3));
 
       final blkHabits = HabitsDatabase.getByCategory('Bloqueo / Procrastinación / Parálisis TDAH');
-      expect(blkHabits.length, equals(7));
+      expect(blkHabits.length, equals(4));
 
       final prayHabits = HabitsDatabase.getByCategory('Oración / Meditación Bíblica / Fe');
-      expect(prayHabits.length, equals(10));
+      expect(prayHabits.length, equals(5));
     });
 
     test('Habits contain step-by-step instructions, tags, psychological basis and interaction minigames', () {
@@ -118,8 +118,8 @@ void main() {
 
       final state = container.read(sanctuaryProvider);
       expect(state.careDrops, 25);
-      expect(state.sanctuaryLevelName, 'Planta Joven');
-      expect(state.sanctuaryLevelEmoji, '🍃');
+      expect(state.sanctuaryLevelName, 'Brote');
+      expect(state.sanctuaryLevelEmoji, '🌿');
     });
 
     test('Companion handles insomnia, guilt and task paralysis with empathy', () async {

@@ -25,29 +25,23 @@ void main() {
       expect(state0.growthStage, equals(LevGrowthStage.seed));
       expect(state0.stageName, equals('Semilla'));
 
-      final stateSprout = SanctuaryState(experiencePoints: 50, careDrops: 0);
+      final stateGerm = SanctuaryState(experiencePoints: 50, careDrops: 0);
+      expect(stateGerm.growthStage, equals(LevGrowthStage.germinating));
+      expect(stateGerm.stageName, equals('Germinando'));
+
+      final stateSprout = SanctuaryState(experiencePoints: 120, careDrops: 0);
       expect(stateSprout.growthStage, equals(LevGrowthStage.sprout));
-      expect(stateSprout.stageName, equals('Brote de Paz'));
+      expect(stateSprout.stageName, equals('Brote'));
 
-      final stateSeedling = SanctuaryState(experiencePoints: 100, careDrops: 0);
-      expect(stateSeedling.growthStage, equals(LevGrowthStage.seedling));
-      expect(stateSeedling.stageName, equals('Plántula de Luz'));
+      final stateBud = SanctuaryState(experiencePoints: 250, careDrops: 0);
+      expect(stateBud.growthStage, equals(LevGrowthStage.bud));
+      expect(stateBud.stageName, equals('Capullo'));
 
-      final stateYoungPlant = SanctuaryState(experiencePoints: 200, careDrops: 0);
-      expect(stateYoungPlant.growthStage, equals(LevGrowthStage.youngPlant));
-      expect(stateYoungPlant.stageName, equals('Planta Joven'));
+      final stateLev = SanctuaryState(experiencePoints: 450, careDrops: 0);
+      expect(stateLev.growthStage, equals(LevGrowthStage.lev));
+      expect(stateLev.stageName, equals('Lev'));
 
-      final stateVibrant = SanctuaryState(experiencePoints: 350, careDrops: 0);
-      expect(stateVibrant.growthStage, equals(LevGrowthStage.vibrantPlant));
-
-      final stateYoungTree = SanctuaryState(experiencePoints: 550, careDrops: 0);
-      expect(stateYoungTree.growthStage, equals(LevGrowthStage.youngTree));
-
-      final stateAdultTree = SanctuaryState(experiencePoints: 800, careDrops: 0);
-      expect(stateAdultTree.growthStage, equals(LevGrowthStage.adultTree));
-      expect(stateAdultTree.stageName, equals('Árbol Sabio'));
-
-      final stateForestSpirit = SanctuaryState(experiencePoints: 1200, careDrops: 0);
+      final stateForestSpirit = SanctuaryState(experiencePoints: 800, careDrops: 0);
       expect(stateForestSpirit.growthStage, equals(LevGrowthStage.forestSpirit));
       expect(stateForestSpirit.stageName, equals('Espíritu del Bosque'));
     });
@@ -405,13 +399,11 @@ void main() {
     test('Every one of the 8 growth stages has unique pet dialogues and custom joy jump reactions', () async {
       final xpStages = [
         (0, LevGrowthStage.seed),
-        (50, LevGrowthStage.sprout),
-        (100, LevGrowthStage.seedling),
-        (200, LevGrowthStage.youngPlant),
-        (350, LevGrowthStage.vibrantPlant),
-        (550, LevGrowthStage.youngTree),
-        (800, LevGrowthStage.adultTree),
-        (1200, LevGrowthStage.forestSpirit),
+        (50, LevGrowthStage.germinating),
+        (120, LevGrowthStage.sprout),
+        (250, LevGrowthStage.bud),
+        (450, LevGrowthStage.lev),
+        (800, LevGrowthStage.forestSpirit),
       ];
 
       for (final item in xpStages) {
@@ -474,18 +466,18 @@ void main() {
       await notifier.setExperiencePoints(250);
       expect(container.read(sanctuaryProvider).careDrops, equals(5));
       expect(container.read(sanctuaryProvider).experiencePoints, equals(250));
-      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.youngPlant));
+      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.bud));
 
       // Alter care drops: XP must NOT change
       await notifier.setCareDrops(18);
       expect(container.read(sanctuaryProvider).careDrops, equals(18));
       expect(container.read(sanctuaryProvider).experiencePoints, equals(250));
-      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.youngPlant));
+      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.bud));
 
-      // Switch stage to Árbol Sabio (adultTree): Drops must NOT change
-      await notifier.setStage(LevGrowthStage.adultTree);
+      // Switch stage to Lev: Drops must NOT change
+      await notifier.setStage(LevGrowthStage.lev);
       expect(container.read(sanctuaryProvider).careDrops, equals(18));
-      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.adultTree));
+      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.lev));
 
       // Reset all to zero: Drops = 0, XP = 0, Stage = Semilla
       await notifier.resetAllToZero();

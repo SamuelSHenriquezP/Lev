@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/audio/sanctuary_audio_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/habits/domain/micro_habit.dart';
 import 'package:lev/features/habits/presentation/widgets/interactive_habit_widgets.dart';
 import 'package:lev/features/habits/presentation/widgets/petal_celebration_overlay.dart';
@@ -34,10 +35,12 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
   bool _isCompleted = false;
   bool _triggerPetals = false;
   bool _eyesClosedMode = false;
+  bool _showDetails = false;
 
-  // Animaciones de paso
+  // Animaciones de paso y progreso fluido a 60 FPS
   late final AnimationController _stepSlideController;
   late final AnimationController _levController;
+  late final AnimationController _progressController;
   bool _isAnimating = false; // Cola anti-colisión
   int _currentStepIndex = 0;
 
@@ -55,6 +58,11 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
       vsync: this,
       duration: const Duration(milliseconds: 3200),
     )..repeat();
+
+    _progressController = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: widget.habit.durationSeconds),
+    )..forward();
 
     _startTimer();
   }
@@ -99,8 +107,10 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
     setState(() {
       _isRunning = !_isRunning;
       if (_isRunning) {
+        _progressController.forward();
         _startTimer();
       } else {
+        _progressController.stop();
         _timer?.cancel();
       }
     });
@@ -117,10 +127,12 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
       _currentStepIndex = 0;
       _isAnimating = false;
     });
+    _progressController.forward(from: 0.0);
     _startTimer();
   }
 
   void _onFinish() {
+    _progressController.value = 1.0;
     HapticsHelper.timerAlarm();
     ref.read(sanctuaryAudioProvider.notifier).playTimerAlarmSfx();
     setState(() => _triggerPetals = true);
@@ -162,6 +174,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
     _timer?.cancel();
     _stepSlideController.dispose();
     _levController.dispose();
+    _progressController.dispose();
     super.dispose();
   }
 
@@ -176,7 +189,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
   @override
   Widget build(BuildContext context) {
     final audioState = ref.watch(sanctuaryAudioProvider);
-    final progress = 1.0 - (_remainingSeconds / widget.habit.durationSeconds);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = LevTheme.getEmotionAccentColor(widget.habit.category);
 
     final currentView = _eyesClosedMode
@@ -254,31 +267,31 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                       style: GoogleFonts.quicksand(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: LevTheme.levTextDark,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: () {
-                        HapticsHelper.selection();
-                        setState(() => _eyesClosedMode = true);
-                      },
+                    LevBounceTap(
+                      useSelectionHaptic: true,
+                      onTap: () => setState(() => _eyesClosedMode = true),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
-                          color: LevTheme.levMatcha.withValues(alpha: 0.14),
+                          color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                              .withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: LevTheme.levMatcha.withValues(alpha: 0.3),
+                            color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                                .withValues(alpha: 0.35),
                           ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.bedtime_outlined,
                               size: 14,
-                              color: LevTheme.levMatchaDark,
+                              color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                             ),
                             const SizedBox(width: 6),
                             Text(
@@ -286,7 +299,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: LevTheme.levMatchaDark,
+                                color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                               ),
                             ),
                           ],
@@ -297,29 +310,43 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                 ),
               ),
 
-              // Progreso de tiempo
+              // Progreso de tiempo continuo a 60 FPS
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Row(
                   children: [
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          backgroundColor: LevTheme.levMatchaLight,
-                          valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-                        ),
+                      child: AnimatedBuilder(
+                        animation: _progressController,
+                        builder: (context, _) {
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: _progressController.value,
+                              minHeight: 7,
+                              backgroundColor: isDark
+                                  ? LevTheme.levDarkSurfaceVariant
+                                  : LevTheme.levMatchaLight,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                isDark ? LevTheme.levMatchaNight : accentColor,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      '$_remainingSeconds s',
-                      style: GoogleFonts.quicksand(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: LevTheme.levTextDark,
+                    SizedBox(
+                      width: 44,
+                      child: Text(
+                        '$_remainingSeconds s',
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.quicksand(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
@@ -502,6 +529,8 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
   }
 
   Widget _buildCompanionVisual() {
+    final sanctuary = ref.watch(sanctuaryProvider);
+
     if (widget.habit.interactionType == HabitInteractionType.breathGuided) {
       final id = widget.habit.id;
       final title = widget.habit.title.toLowerCase();
@@ -523,13 +552,13 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
     }
 
     return SizedBox(
-      height: 150,
+      height: 155,
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: SizedBox(
-            width: 150,
-            height: 150,
+            width: 155,
+            height: 155,
             child: AnimatedBuilder(
               animation: _levController,
               builder: (context, _) => CustomPaint(
@@ -537,7 +566,9 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
                   animationValue: _levController.value,
                   emotion: LevEmotion.peaceful,
                   isPetting: false,
-                  sizeScale: 0.85,
+                  growthStage: sanctuary.growthStage,
+                  activeAccessory: sanctuary.activeAccessory,
+                  sizeScale: 0.72,
                   taskAction: widget.habit.taskAction,
                 ),
               ),
@@ -548,243 +579,195 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
     );
   }
 
-  Widget _buildStepsTimeline(Color accentColor) {
+  /// Tarjeta serena de enfoque en UN SOLO PASO a la vez (cero sobrecarga cognitiva).
+  /// El fundamento somático y la lista completa quedan ocultos bajo un toggle discreto.
+  Widget _buildStepsTimeline(Color rawAccent) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? LevTheme.levMatchaNight : rawAccent;
     final steps = widget.habit.steps;
+
     if (steps.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: LevTheme.softShadow,
+          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          borderRadius: LevTheme.cardRadius,
+          border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
         ),
         child: Text(
           widget.habit.levIntro,
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 13.5,
-            fontStyle: FontStyle.italic,
-            color: LevTheme.levTextDark,
-            height: 1.4,
+            fontSize: 15,
+            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+            height: 1.5,
           ),
         ),
       );
     }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: accentColor.withValues(alpha: 0.2)),
-        boxShadow: LevTheme.softShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Cabecera de la tarjeta de pasos
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final safeIndex = _currentStepIndex.clamp(0, steps.length - 1);
+    final currentText = steps[safeIndex];
+
+    return Column(
+      children: [
+        // Tarjeta principal: SOLO el paso actual, espacioso y tranquilo
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+          decoration: BoxDecoration(
+            color: isDark ? LevTheme.levDarkSurface : Colors.white,
+            borderRadius: LevTheme.cardRadius,
+            border: Border.all(
+              color: accentColor.withValues(alpha: isDark ? 0.30 : 0.22),
+            ),
+            boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+          ),
+          child: Column(
             children: [
+              // Cabecera discreta: Pasos Guiados + indicador de paso
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(Icons.spa_outlined, size: 18, color: accentColor),
-                  const SizedBox(width: 8),
                   Text(
                     'Pasos Guiados',
                     style: GoogleFonts.quicksand(
-                      fontSize: 14,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: LevTheme.levTextDark,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                    ),
+                  ),
+                  Text(
+                    _isCompleted ? '¡Completado!' : 'Paso ${safeIndex + 1} de ${steps.length}',
+                    style: GoogleFonts.quicksand(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: accentColor,
                     ),
                   ),
                 ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 12),
+              // Indicador minimalista de paso con puntos
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(steps.length, (i) {
+                  final isCurrent = i == safeIndex;
+                  final isDone = i < safeIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 280),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: isCurrent ? 22 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: isCurrent
+                          ? accentColor
+                          : (isDone
+                              ? accentColor.withValues(alpha: 0.45)
+                              : (isDark
+                                  ? LevTheme.levDarkSurfaceVariant
+                                  : LevTheme.levMatchaLight)),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 14),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 360),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.10),
+                      end: Offset.zero,
+                    ).animate(anim),
+                    child: child,
+                  ),
                 ),
                 child: Text(
-                  _isCompleted ? '¡Completado!' : 'Paso ${_currentStepIndex + 1} de ${steps.length}',
+                  currentText,
+                  key: ValueKey<int>(safeIndex),
+                  textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: accentColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                    height: 1.5,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+        ),
 
-          // Lista de pasos con indicadores numerados y estado visual
-          ...steps.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final text = entry.value;
-            final isCurrent = idx == _currentStepIndex;
-            final isCompleted = idx < _currentStepIndex;
-            final isLast = idx == steps.length - 1;
-
-            return IntrinsicHeight(
+        // Toggle discreto opcional para ver el fundamento o el resto de pasos sin saturar
+        if (widget.habit.psychologicalBasis.isNotEmpty || steps.length > 1) ...[
+          const SizedBox(height: 10),
+          LevBounceTap(
+            useSelectionHaptic: true,
+            pressedScale: 0.96,
+            onTap: () => setState(() => _showDetails = !_showDetails),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Columna izquierda: Indicador circular + línea conectora
-                  Column(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isCompleted
-                              ? LevTheme.levMatchaDark
-                              : (isCurrent ? accentColor : Colors.transparent),
-                          border: Border.all(
-                            color: isCompleted
-                                ? LevTheme.levMatchaDark
-                                : (isCurrent ? accentColor : LevTheme.levMatchaLight),
-                            width: 2,
-                          ),
-                          boxShadow: isCurrent
-                              ? [
-                                  BoxShadow(
-                                    color: accentColor.withValues(alpha: 0.35),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Center(
-                          child: isCompleted
-                              ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-                              : Text(
-                                  '${idx + 1}',
-                                  style: GoogleFonts.quicksand(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: isCurrent ? Colors.white : LevTheme.levTextMuted,
-                                  ),
-                                ),
-                        ),
-                      ),
-                      if (!isLast)
-                        Expanded(
-                          child: Container(
-                            width: 2,
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            color: isCompleted
-                                ? LevTheme.levMatchaDark.withValues(alpha: 0.4)
-                                : LevTheme.levMatchaLight.withValues(alpha: 0.6),
-                          ),
-                        ),
-                    ],
+                  Icon(
+                    _showDetails ? Icons.expand_less_rounded : Icons.info_outline_rounded,
+                    size: 15,
+                    color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                   ),
-                  const SizedBox(width: 12),
-
-                  // Columna derecha: Contenido del paso
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        padding: isCurrent
-                            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
-                            : const EdgeInsets.symmetric(vertical: 4),
-                        decoration: isCurrent
-                            ? BoxDecoration(
-                                color: accentColor.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: accentColor.withValues(alpha: 0.25),
-                                ),
-                              )
-                            : null,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (isCurrent)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Text(
-                                  'EN CURSO',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.8,
-                                    color: accentColor,
-                                  ),
-                                ),
-                              ),
-                            Text(
-                              text,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: isCurrent ? 13.5 : 12.5,
-                                fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                                color: isCurrent
-                                    ? LevTheme.levTextDark
-                                    : (isCompleted
-                                        ? LevTheme.levTextMuted
-                                        : LevTheme.levTextMuted.withValues(alpha: 0.8)),
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-
-          // Nota de Fundamento Psicológico / Somático unificada
-          if (widget.habit.psychologicalBasis.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: LevTheme.levMatcha.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: LevTheme.levMatcha.withValues(alpha: 0.2),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.psychology_outlined,
-                    size: 16,
-                    color: LevTheme.levMatchaDark,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Fundamento somático: ${widget.habit.psychologicalBasis}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w500,
-                        color: LevTheme.levTextDark.withValues(alpha: 0.9),
-                        height: 1.35,
-                      ),
+                  const SizedBox(width: 6),
+                  Text(
+                    _showDetails ? 'Ocultar detalles' : '¿Por qué funciona?',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 280),
+            crossFadeState: _showDetails ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            firstChild: const SizedBox.shrink(),
+            secondChild: Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF6F4EF),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.habit.psychologicalBasis.isNotEmpty)
+                    Text(
+                      widget.habit.psychologicalBasis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        height: 1.45,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

@@ -1,9 +1,11 @@
 import 'dart:math';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/habits/data/habits_database.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 import 'package:lev/features/sanctuary/presentation/controllers/sanctuary_controller.dart';
@@ -25,6 +27,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
   late final AnimationController _pulseController;
   bool _isOpen = false;
   bool _isAnimating = false;
+  bool _isLevTyping = false;
 
   final TextEditingController _textController = TextEditingController();
   final List<_ChatMessage> _messages = [];
@@ -85,13 +88,15 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
 
     setState(() {
       _messages.add(_ChatMessage(text: text, isUser: true));
+      _isLevTyping = true;
     });
 
-    // Respuesta de Lev (simple reglas contextuales)
-    Future.delayed(const Duration(milliseconds: 600), () {
+    // Respuesta de Lev con indicador de escritura suave
+    Future.delayed(const Duration(milliseconds: 650), () {
       if (!mounted) return;
       final response = _generateLevResponse(text);
       setState(() {
+        _isLevTyping = false;
         _messages.add(_ChatMessage(text: response, isUser: false));
       });
       _scrollToBottom();
@@ -175,7 +180,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Backdrop clickeable para cerrar suavemente el chat al tocar fuera
+        // Backdrop clickeable con desenfoque sutil para cerrar el chat al tocar fuera
         if (_isOpen)
           Positioned.fill(
             child: GestureDetector(
@@ -183,11 +188,17 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
               onTap: _close,
               child: AnimatedBuilder(
                 animation: _overlayController,
-                builder: (context, _) => Container(
-                  color: Colors.black.withValues(
-                    alpha: (_overlayController.value * 0.28).clamp(0.0, 0.28),
-                  ),
-                ),
+                builder: (context, _) {
+                  final sigma = (_overlayController.value * 4.0).clamp(0.0, 4.0);
+                  return BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                    child: Container(
+                      color: Colors.black.withValues(
+                        alpha: (_overlayController.value * 0.28).clamp(0.0, 0.28),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -230,10 +241,14 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
   }
 
   Widget _buildLevFab() {
-    const fabSize = 50.0;
+    const fabSize = 52.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha;
+
     return AnimatedBuilder(
       animation: Listenable.merge([_levFabController, _pulseController]),
       builder: (context, child) {
+        final haloScale = 1.0 + _pulseController.value * 0.18;
         return GestureDetector(
           onTap: _isOpen ? _close : _open,
           onVerticalDragStart: _onVerticalDragStart,
@@ -241,18 +256,21 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
           onVerticalDragEnd: _onVerticalDragEnd,
           child: AnimatedScale(
             scale: _isDragging ? 1.08 : 1.0,
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOutCubic,
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutBack,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // Halo pulsante de fondo suave
+                // Halo pulsante respiratorio de fondo
                 Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: LevTheme.levMatcha.withValues(
-                        alpha: 0.12 + _pulseController.value * 0.10,
+                  child: Transform.scale(
+                    scale: _isOpen ? 1.0 : haloScale,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: accent.withValues(
+                          alpha: _isOpen ? 0.0 : (0.18 - _pulseController.value * 0.10),
+                        ),
                       ),
                     ),
                   ),
@@ -262,24 +280,32 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                   height: fabSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white,
+                    color: isDark ? LevTheme.levDarkSurface : Colors.white,
                     border: Border.all(
-                      color: LevTheme.levMatcha,
+                      color: accent,
                       width: 1.8,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: LevTheme.levMatcha.withValues(alpha: _isDragging ? 0.38 : 0.22),
-                        blurRadius: _isDragging ? 22 : 14,
-                        offset: Offset(0, _isDragging ? 8 : 4),
+                        color: accent.withValues(alpha: _isDragging ? 0.38 : 0.24),
+                        blurRadius: _isDragging ? 22 : 16,
+                        offset: Offset(0, _isDragging ? 8 : 5),
                       ),
                     ],
                   ),
                   child: Center(
-                    child: Icon(
-                      _isOpen ? Icons.close_rounded : Icons.chat_bubble_outline_rounded,
-                      color: LevTheme.levMatchaDark,
-                      size: 24,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      transitionBuilder: (child, anim) => RotationTransition(
+                        turns: Tween<double>(begin: 0.75, end: 1.0).animate(anim),
+                        child: ScaleTransition(scale: anim, child: child),
+                      ),
+                      child: Icon(
+                        _isOpen ? Icons.close_rounded : Icons.chat_bubble_outline_rounded,
+                        key: ValueKey<bool>(_isOpen),
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                        size: 23,
+                      ),
                     ),
                   ),
                 ),
@@ -292,139 +318,211 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
   }
 
   Widget _buildChatOverlay(SanctuaryState sanctuary) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final overlayHeight = keyboardHeight > 0
         ? (screenHeight * 0.44).clamp(260.0, 380.0)
         : (screenHeight * 0.58).clamp(320.0, 520.0);
+    final totalItems = _messages.length + (_isLevTyping ? 1 : 0);
 
-    return Container(
-      height: overlayHeight,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0x1A2D3748),
-            blurRadius: 32,
-            offset: const Offset(0, 8),
-          ),
-        ],
-        border: Border.all(color: LevTheme.levBorder),
-      ),
-      child: Column(
-        children: [
-          // Header del overlay
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-            child: Row(
-              children: [
-                // Emblema botánico de conversación en el header
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: LevTheme.levMatchaLight,
-                    border: Border.all(
-                      color: LevTheme.levMatcha.withValues(alpha: 0.4),
-                      width: 1.5,
+    return LevGlassSurface(
+      borderRadius: BorderRadius.circular(28),
+      blurSigma: 18,
+      color: isDark
+          ? LevTheme.levDarkSurface.withValues(alpha: 0.94)
+          : Colors.white.withValues(alpha: 0.94),
+      borderColor: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+      boxShadow: [
+        BoxShadow(
+          color: isDark ? const Color(0x55000000) : const Color(0x1F2D3748),
+          blurRadius: 32,
+          offset: const Offset(0, 10),
+        ),
+      ],
+      child: SizedBox(
+        height: overlayHeight,
+        child: Column(
+          children: [
+            // Header del overlay
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
+              child: Row(
+                children: [
+                  // Emblema botánico de conversación en el header
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark
+                          ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                          : LevTheme.levMatchaLight,
+                      border: Border.all(
+                        color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                            .withValues(alpha: 0.45),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.spa_rounded,
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                        size: 20,
+                      ),
                     ),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.spa_rounded, color: LevTheme.levMatchaDark, size: 20),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Lev',
-                        style: GoogleFonts.quicksand(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: LevTheme.levTextDark,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Lev',
+                          style: GoogleFonts.quicksand(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                          ),
                         ),
-                      ),
-                      Text(
-                        sanctuary.stageName,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          color: LevTheme.levTextMuted,
+                        Text(
+                          sanctuary.stageName,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: LevTheme.levMatchaLight,
-                    borderRadius: LevTheme.pillRadius,
-                  ),
-                  child: Text(
-                    '${sanctuary.careDrops} gotas',
-                    style: GoogleFonts.quicksand(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: LevTheme.levMatchaDark,
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                IconButton(
-                  tooltip: 'Pantalla completa',
-                  icon: const Icon(Icons.open_in_full_rounded, size: 18, color: LevTheme.levMatchaDark),
-                  visualDensity: VisualDensity.compact,
-                  splashRadius: 18,
-                  onPressed: () {
-                    _close();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const CompanionChatScreen(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? LevTheme.levMatchaNight.withValues(alpha: 0.14)
+                          : LevTheme.levMatchaLight,
+                      borderRadius: LevTheme.pillRadius,
+                    ),
+                    child: Text(
+                      '${sanctuary.careDrops} gotas',
+                      style: GoogleFonts.quicksand(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                       ),
-                    );
-                  },
-                ),
-                IconButton(
-                  tooltip: 'Cerrar chat',
-                  icon: const Icon(Icons.close_rounded, size: 18, color: LevTheme.levTextMuted),
-                  visualDensity: VisualDensity.compact,
-                  splashRadius: 18,
-                  onPressed: _close,
-                ),
-              ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Pantalla completa',
+                    icon: Icon(
+                      Icons.open_in_full_rounded,
+                      size: 18,
+                      color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    splashRadius: 18,
+                    onPressed: () {
+                      _close();
+                      Navigator.of(context).push(
+                        LevPageRoute(
+                          builder: (_) => const CompanionChatScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    tooltip: 'Cerrar chat',
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    splashRadius: 18,
+                    onPressed: _close,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1, color: LevTheme.levBorder),
+            Divider(height: 1, color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
 
-          // Área de mensajes
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyChat(sanctuary)
-                : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-                    itemCount: _messages.length,
-                    itemBuilder: (context, index) =>
-                        _buildMessage(_messages[index]),
-                  ),
-          ),
+            // Área de mensajes
+            Expanded(
+              child: totalItems == 0
+                  ? _buildEmptyChat(sanctuary, isDark)
+                  : ListView.builder(
+                      controller: _scrollController,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                      itemCount: totalItems,
+                      itemBuilder: (context, index) {
+                        if (_isLevTyping && index == _messages.length) {
+                          return _buildTypingIndicator(isDark);
+                        }
+                        return _buildMessage(_messages[index]);
+                      },
+                    ),
+            ),
 
-          // Sugerencias rápidas (si no hay mensajes)
-          if (_messages.isEmpty)
-            _buildQuickSuggestions(),
+            // Sugerencias rápidas (si no hay mensajes)
+            if (_messages.isEmpty)
+              _buildQuickSuggestions(isDark),
 
-          // Input de texto
-          _buildTextInput(),
-        ],
+            // Input de texto
+            _buildTextInput(isDark),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildEmptyChat(SanctuaryState sanctuary) {
+  Widget _buildTypingIndicator(bool isDark) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(18),
+            topRight: Radius.circular(18),
+            bottomLeft: Radius.circular(4),
+            bottomRight: Radius.circular(18),
+          ),
+        ),
+        child: AnimatedBuilder(
+          animation: _levFabController,
+          builder: (context, _) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(3, (i) {
+                final phase = (_levFabController.value * 2 * pi) - (i * 0.9);
+                final lift = (sin(phase) * 3.0).clamp(-3.0, 3.0);
+                final alpha = 0.45 + ((sin(phase) + 1.0) * 0.27);
+                return Transform.translate(
+                  offset: Offset(0, -lift),
+                  child: Container(
+                    width: 6.5,
+                    height: 6.5,
+                    margin: EdgeInsets.only(right: i < 2 ? 4.5 : 0),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                          .withValues(alpha: alpha.clamp(0.25, 1.0)),
+                    ),
+                  ),
+                );
+              }),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyChat(SanctuaryState sanctuary, bool isDark) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -434,8 +532,11 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: BoxDecoration(
-                color: LevTheme.levCream,
-                borderRadius: BorderRadius.circular(18),
+                color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                ),
               ),
               child: Text(
                 sanctuary.dialogue,
@@ -443,8 +544,8 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
                   fontStyle: FontStyle.italic,
-                  color: LevTheme.levTextDark,
-                  height: 1.4,
+                  color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                  height: 1.45,
                 ),
               ),
             ),
@@ -454,7 +555,7 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
     );
   }
 
-  Widget _buildQuickSuggestions() {
+  Widget _buildQuickSuggestions(bool isDark) {
     final suggestions = [
       (label: 'Me siento ansioso', icon: Icons.air_rounded),
       (label: 'Estoy triste', icon: Icons.cloud_outlined),
@@ -463,35 +564,45 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
       child: Row(
         children: suggestions.map((item) {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: InkWell(
+            child: LevBounceTap(
               onTap: () {
                 _textController.text = item.label;
                 _sendMessage();
               },
-              borderRadius: LevTheme.pillRadius,
+              pressedScale: 0.94,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
-                  color: LevTheme.levMatchaLight,
+                  color: isDark
+                      ? LevTheme.levMatchaNight.withValues(alpha: 0.14)
+                      : LevTheme.levMatchaLight,
                   borderRadius: LevTheme.pillRadius,
-                  border: Border.all(color: LevTheme.levMatcha.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                        .withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(item.icon, size: 14, color: LevTheme.levMatchaDark),
+                    Icon(
+                      item.icon,
+                      size: 14,
+                      color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       item.label,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LevTheme.levMatchaDark,
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                       ),
                     ),
                   ],
@@ -505,59 +616,70 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
   }
 
   Widget _buildMessage(_ChatMessage msg) {
-    return Align(
-      alignment: msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 5),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.70),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: msg.isUser
-              ? (Theme.of(context).brightness == Brightness.dark
-                  ? LevTheme.levMatchaNight
-                  : LevTheme.levMatchaDark)
-              : (Theme.of(context).brightness == Brightness.dark
-                  ? LevTheme.levDarkSurfaceVariant
-                  : LevTheme.levCream),
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: msg.isUser ? const Radius.circular(18) : const Radius.circular(4),
-            bottomRight: msg.isUser ? const Radius.circular(4) : const Radius.circular(18),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - value) * 10.0),
+            child: child,
           ),
-        ),
-        child: Text(
-          msg.text,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 13.5,
+        );
+      },
+      child: Align(
+        alignment: msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.70),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
             color: msg.isUser
-                ? (Theme.of(context).brightness == Brightness.dark
-                    ? LevTheme.levDarkBg
-                    : Colors.white)
-                : (Theme.of(context).brightness == Brightness.dark
-                    ? LevTheme.levDarkText
-                    : LevTheme.levTextDark),
-            height: 1.35,
+                ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                : (isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(18),
+              topRight: const Radius.circular(18),
+              bottomLeft: msg.isUser ? const Radius.circular(18) : const Radius.circular(4),
+              bottomRight: msg.isUser ? const Radius.circular(4) : const Radius.circular(18),
+            ),
+          ),
+          child: Text(
+            msg.text,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13.5,
+              color: msg.isUser
+                  ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                  : (isDark ? LevTheme.levDarkText : LevTheme.levTextDark),
+              height: 1.35,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTextInput() {
+  Widget _buildTextInput(bool isDark) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: LevTheme.levBorder)),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+        ),
       ),
       child: Row(
         children: [
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: LevTheme.levCream,
+                color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: LevTheme.levBorder),
+                border: Border.all(
+                  color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                ),
               ),
               child: TextField(
                 controller: _textController,
@@ -566,31 +688,41 @@ class _LevChatBubbleState extends ConsumerState<LevChatBubble>
                 onSubmitted: (_) => _sendMessage(),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
-                  color: LevTheme.levTextDark,
+                  color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Cuéntame cómo te sientes...',
                   hintStyle: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
-                    color: LevTheme.levTextMuted,
+                    color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  fillColor: Colors.transparent,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
               ),
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
+          LevBounceTap(
             onTap: _sendMessage,
+            pressedScale: 0.90,
+            enableHaptics: false,
             child: Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: LevTheme.levMatcha,
+                color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
+                boxShadow: LevTheme.glowShadow,
               ),
-              child: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+              child: Icon(
+                Icons.send_rounded,
+                color: isDark ? LevTheme.levDarkBg : Colors.white,
+                size: 18,
+              ),
             ),
           ),
         ],

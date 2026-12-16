@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/companion/domain/chat_message.dart';
 import 'package:lev/features/companion/presentation/controllers/companion_controller.dart';
 import 'package:lev/features/habits/domain/micro_habit.dart';
@@ -55,7 +56,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
   void _openHabit(MicroHabit habit) {
     HapticsHelper.light();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      LevPageRoute(
         builder: (context) => HabitTimerScreen(habit: habit),
       ),
     );
@@ -75,6 +76,8 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
     });
 
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final activeAccent = isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
 
     return PinProtectionGate(
       child: Scaffold(
@@ -87,15 +90,21 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
           title: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: LevTheme.levMatchaLight,
-                  border: Border.all(color: LevTheme.levMatcha.withValues(alpha: 0.35), width: 1.5),
+                  color: isDark
+                      ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                      : LevTheme.levMatchaLight,
+                  border: Border.all(
+                    color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                        .withValues(alpha: 0.35),
+                    width: 1.5,
+                  ),
                 ),
-                child: const Center(
-                  child: Icon(Icons.forum_outlined, color: LevTheme.levMatchaDark, size: 18),
+                child: Center(
+                  child: Icon(Icons.spa_rounded, color: activeAccent, size: 19),
                 ),
               ),
               const SizedBox(width: 12),
@@ -109,7 +118,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       style: GoogleFonts.quicksand(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: LevTheme.levTextDark,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                       ),
                     ),
                     Text(
@@ -118,7 +127,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
-                        color: LevTheme.levMatchaDark,
+                        color: activeAccent,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -135,11 +144,12 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
             Expanded(
               child: ListView.builder(
                 controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 itemCount: state.messages.length,
                 itemBuilder: (context, index) {
                   final msg = state.messages[index];
-                  return _buildMessageItem(msg);
+                  return _buildMessageItem(msg, isDark);
                 },
               ),
             ),
@@ -150,12 +160,12 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 child: Row(
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(LevTheme.levMatcha),
+                        valueColor: AlwaysStoppedAnimation<Color>(activeAccent),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -164,7 +174,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontStyle: FontStyle.italic,
-                        color: LevTheme.levTextMuted,
+                        color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                       ),
                     ),
                   ],
@@ -178,25 +188,38 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                 margin: const EdgeInsets.only(top: 4, bottom: 6),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: quickReplies.length,
                   separatorBuilder: (context, index) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final reply = quickReplies[index];
-                    return ActionChip(
-                      label: Text(reply),
-                      backgroundColor: Colors.white,
-                      labelStyle: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: LevTheme.levTextDark,
+                    return LevBounceTap(
+                      useSelectionHaptic: true,
+                      pressedScale: 0.94,
+                      onTap: () => _sendMessage(reply),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+                          borderRadius: LevTheme.pillRadius,
+                          border: Border.all(
+                            color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                                .withValues(alpha: 0.45),
+                            width: 1.2,
+                          ),
+                          boxShadow: isDark ? null : LevTheme.softShadow,
+                        ),
+                        child: Text(
+                          reply,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                          ),
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: LevTheme.pillRadius,
-                        side: BorderSide(color: LevTheme.levMatcha.withValues(alpha: 0.5), width: 1.2),
-                      ),
-                      onPressed: () => _sendMessage(reply),
                     );
                   },
                 ),
@@ -204,10 +227,14 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
 
             // --- BARRA DE ENTRADA DE TEXTO ---
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.95),
-                border: const Border(top: BorderSide(color: LevTheme.levBorder)),
+                color: isDark
+                    ? LevTheme.levDarkSurface.withValues(alpha: 0.94)
+                    : Colors.white.withValues(alpha: 0.94),
+                border: Border(
+                  top: BorderSide(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+                ),
               ),
               child: Row(
                 children: [
@@ -216,15 +243,15 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       controller: _textController,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
-                        color: LevTheme.levTextDark,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Cuéntale a Lev cómo estás...',
                         hintStyle: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
-                          color: LevTheme.levTextMuted,
+                          color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                         ),
-                        fillColor: theme.brightness == Brightness.dark
+                        fillColor: isDark
                             ? LevTheme.levDarkSurfaceVariant
                             : LevTheme.levCream,
                         filled: true,
@@ -239,21 +266,31 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: LevTheme.pillRadius,
-                          borderSide: const BorderSide(color: LevTheme.levMatcha, width: 1.5),
+                          borderSide: BorderSide(
+                            color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                       onSubmitted: (_) => _sendMessage(),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: LevTheme.levMatcha,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white),
-                      onPressed: () => _sendMessage(),
+                  LevBounceTap(
+                    pressedScale: 0.90,
+                    onTap: () => _sendMessage(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
+                        shape: BoxShape.circle,
+                        boxShadow: LevTheme.glowShadow,
+                      ),
+                      child: Icon(
+                        Icons.arrow_upward_rounded,
+                        color: isDark ? LevTheme.levDarkBg : Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -265,109 +302,149 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
     ));
   }
 
-  Widget _buildMessageItem(ChatMessage msg) {
+  Widget _buildMessageItem(ChatMessage msg, bool isDark) {
+    final activeAccent = isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
+
     if (msg.isFromLev) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              margin: const EdgeInsets.only(top: 2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: LevTheme.levMatchaLight,
-                border: Border.all(color: LevTheme.levMatcha.withValues(alpha: 0.3), width: 1),
-              ),
-              child: const Center(
-                child: Icon(Icons.eco_rounded, size: 16, color: LevTheme.levMatchaDark),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Tarjeta de mensaje no-obvio
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: const BorderRadius.only(
-                        topRight: Radius.circular(18),
-                        bottomLeft: Radius.circular(18),
-                        bottomRight: Radius.circular(18),
-                        topLeft: Radius.circular(6),
-                      ),
-                      border: Border.all(color: LevTheme.levBorder),
-                      boxShadow: LevTheme.softShadow,
-                    ),
-                    child: Text(
-                      msg.text,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        color: LevTheme.levTextDark,
-                        height: 1.48,
-                      ),
-                    ),
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - value) * 8.0),
+            child: child,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                margin: const EdgeInsets.only(top: 2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark
+                      ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                      : LevTheme.levMatchaLight,
+                  border: Border.all(
+                    color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                        .withValues(alpha: 0.3),
+                    width: 1,
                   ),
-                  if (msg.recommendedHabit != null) ...[
-                    const SizedBox(height: 10),
-                    _buildEmbeddedHabitCard(msg.recommendedHabit!),
-                  ],
-                ],
+                ),
+                child: Center(
+                  child: Icon(Icons.eco_rounded, size: 16, color: activeAccent),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Tarjeta de mensaje no-obvio
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: isDark ? LevTheme.levDarkSurface : Colors.white,
+                        borderRadius: const BorderRadius.only(
+                          topRight: Radius.circular(20),
+                          bottomLeft: Radius.circular(20),
+                          bottomRight: Radius.circular(20),
+                          topLeft: Radius.circular(6),
+                        ),
+                        border: Border.all(
+                          color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                        ),
+                        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+                      ),
+                      child: Text(
+                        msg.text,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                          height: 1.48,
+                        ),
+                      ),
+                    ),
+                    if (msg.recommendedHabit != null) ...[
+                      const SizedBox(height: 10),
+                      _buildEmbeddedHabitCard(msg.recommendedHabit!, isDark),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       );
     } else {
       // Mensaje del usuario en tarjeta
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: LevTheme.levMatcha,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(18),
-                    topRight: Radius.circular(6),
-                    bottomLeft: Radius.circular(18),
-                    bottomRight: Radius.circular(18),
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - value) * 8.0),
+            child: child,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(6),
+                      bottomLeft: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                    boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
                   ),
-                  boxShadow: LevTheme.softShadow,
-                ),
-                child: Text(
-                  msg.text,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                    height: 1.4,
+                  child: Text(
+                    msg.text,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? LevTheme.levDarkBg : Colors.white,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
   }
 
-  Widget _buildEmbeddedHabitCard(MicroHabit habit) {
+  Widget _buildEmbeddedHabitCard(MicroHabit habit, bool isDark) {
+    final activeAccent = isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LevTheme.levMatchaLight.withValues(alpha: 0.65),
-        borderRadius: LevTheme.squareRadius,
-        border: Border.all(color: LevTheme.levMatcha.withValues(alpha: 0.35)),
+        color: isDark
+            ? LevTheme.levDarkSurfaceVariant
+            : LevTheme.levMatchaLight.withValues(alpha: 0.72),
+        borderRadius: LevTheme.cardRadius,
+        border: Border.all(
+          color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha).withValues(alpha: 0.35),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,14 +452,14 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  color: isDark ? LevTheme.levDarkSurface : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: Icon(habit.icon, size: 20, color: LevTheme.levMatchaDark),
+                  child: Icon(habit.icon, size: 20, color: activeAccent),
                 ),
               ),
               const SizedBox(width: 10),
@@ -392,22 +469,22 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                   style: GoogleFonts.quicksand(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: LevTheme.levTextDark,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+                  color: isDark ? LevTheme.levDarkSurface : Colors.white,
+                  borderRadius: LevTheme.pillRadius,
                 ),
                 child: Text(
                   '60s',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: LevTheme.levMatchaDark,
+                    color: activeAccent,
                   ),
                 ),
               ),
@@ -418,8 +495,8 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
             habit.psychologicalBasis,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
-              height: 1.35,
-              color: LevTheme.levTextMuted,
+              height: 1.38,
+              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
             ),
           ),
           const SizedBox(height: 12),
@@ -430,9 +507,9 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
               icon: const Icon(Icons.play_arrow_rounded, size: 18),
               label: const Text('Hacer 60s con Lev'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LevTheme.levMatcha,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                backgroundColor: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
+                foregroundColor: isDark ? LevTheme.levDarkBg : Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 11),
                 shape: RoundedRectangleBorder(
                   borderRadius: LevTheme.pillRadius,
                 ),

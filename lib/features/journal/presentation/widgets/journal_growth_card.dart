@@ -75,7 +75,9 @@ class LevGrowthCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Lev · ${sanctuary.stageName}',
+                      sanctuary.stageName == 'Lev'
+                          ? 'Lev · En Plenitud'
+                          : 'Lev · ${sanctuary.stageName}',
                       style: GoogleFonts.quicksand(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -99,16 +101,20 @@ class LevGrowthCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          // Barra de 8 segmentos de crecimiento
+          // Barra de 6 segmentos de crecimiento (fiel a las 6 etapas reales de Lev)
           Row(
-            children: List.generate(8, (i) {
+            children: List.generate(LevGrowthStage.values.length, (i) {
               final filled = i <= stage.index;
+              final isDark = theme.brightness == Brightness.dark;
               return Expanded(
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   height: 8,
-                  margin: EdgeInsets.only(right: i < 7 ? 4 : 0),
+                  margin: EdgeInsets.only(right: i < LevGrowthStage.values.length - 1 ? 5 : 0),
                   decoration: BoxDecoration(
-                    color: filled ? LevTheme.levMatcha : LevTheme.levMatchaLight,
+                    color: filled
+                        ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                        : (isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -155,31 +161,39 @@ class StatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: LevTheme.levBorder),
-        boxShadow: LevTheme.softShadow,
+        color: isDark ? LevTheme.levDarkSurface : Colors.white,
+        borderRadius: LevTheme.cardRadius,
+        border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
       ),
       child: Column(
         children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: isDark ? 0.18 : 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(height: 8),
           Text(
             value,
             style: GoogleFonts.quicksand(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: LevTheme.levTextDark,
+              color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
             ),
           ),
           Text(
             label,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 11,
-              color: LevTheme.levTextMuted,
+              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
             ),
           ),
         ],

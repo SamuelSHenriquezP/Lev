@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 import 'package:lev/features/sanctuary/presentation/widgets/living_seed_spirit_painter.dart';
 
@@ -165,30 +166,41 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Botón atrás
-                  if (_currentPage > 0)
-                    IconButton(
-                      onPressed: _onBack,
-                      icon: Icon(
-                        Icons.arrow_back_rounded,
-                        color: isDark ? Colors.white70 : LevTheme.levTextDark,
+                  // Botón atrás con aparición orgánica
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 240),
+                    opacity: _currentPage > 0 ? 1.0 : 0.0,
+                    child: IgnorePointer(
+                      ignoring: _currentPage == 0,
+                      child: LevBounceTap(
+                        onTap: _onBack,
+                        enableHaptics: false,
+                        pressedScale: 0.88,
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            Icons.arrow_back_rounded,
+                            color: isDark ? Colors.white70 : LevTheme.levTextDark,
+                          ),
+                        ),
                       ),
-                    )
-                  else
-                    const SizedBox(width: 48),
+                    ),
+                  ),
 
-                  // Indicador de pastillas
+                  // Indicador de pastillas con curva elástica
                   Row(
                     children: List.generate(3, (index) {
                       final isActive = _currentPage == index;
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 280),
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutBack,
                         margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: isActive ? 24 : 8,
+                        width: isActive ? 26 : 8,
                         height: 8,
                         decoration: BoxDecoration(
                           color: isActive
-                              ? LevTheme.levMatcha
+                              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
                               : (isDark ? Colors.white24 : LevTheme.levMatchaLight),
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -196,39 +208,48 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     }),
                   ),
 
-                  // Botón siguiente / comenzar
-                  ElevatedButton(
-                    onPressed: _onNext,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: LevTheme.levMatcha,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
+                  // Botón siguiente / comenzar con morphing animado
+                  LevBounceTap(
+                    onTap: _onNext,
+                    enableHaptics: false,
+                    pressedScale: 0.93,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
                       padding: EdgeInsets.symmetric(
                         horizontal: _currentPage == 2 ? 22 : 18,
                         vertical: 13,
                       ),
-                      shape: RoundedRectangleBorder(
+                      decoration: BoxDecoration(
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
                         borderRadius: BorderRadius.circular(24),
+                        boxShadow: LevTheme.glowShadow,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _currentPage == 2 ? 'Comenzar' : 'Siguiente',
-                          style: GoogleFonts.quicksand(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        child: Row(
+                          key: ValueKey<bool>(_currentPage == 2),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _currentPage == 2 ? 'Comenzar' : 'Siguiente',
+                              style: GoogleFonts.quicksand(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? LevTheme.levDarkBg : Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              _currentPage == 2
+                                  ? Icons.spa_rounded
+                                  : Icons.arrow_forward_rounded,
+                              size: 16,
+                              color: isDark ? LevTheme.levDarkBg : Colors.white,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          _currentPage == 2
-                              ? Icons.spa_rounded
-                              : Icons.arrow_forward_rounded,
-                          size: 16,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ],

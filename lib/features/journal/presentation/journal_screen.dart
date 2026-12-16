@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../../core/theme/lev_theme.dart';
 import '../../../core/utils/haptics_helper.dart';
+import '../../../core/widgets/lev_motion.dart';
 import '../../../core/widgets/pin_protection_gate.dart';
 import '../../sanctuary/domain/sanctuary_state.dart';
 import '../../sanctuary/presentation/controllers/sanctuary_controller.dart';
@@ -28,6 +29,8 @@ class JournalScreen extends ConsumerWidget {
     final journalState = ref.watch(journalProvider);
     final sanctuary = ref.watch(sanctuaryProvider);
     final completedCount = LocalStorageService.getCompletedHabitsCount();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final headerIconColor = isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
 
     return PinProtectionGate(
       child: Scaffold(
@@ -75,14 +78,14 @@ class JournalScreen extends ConsumerWidget {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.help_outline_rounded, size: 20),
-                            color: LevTheme.levMatchaDark,
+                            color: headerIconColor,
                             tooltip: 'Guía de inicio',
                             padding: const EdgeInsets.all(6),
                             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                             onPressed: () {
                               HapticsHelper.light();
                               Navigator.of(context).push(
-                                MaterialPageRoute(
+                                LevPageRoute(
                                   builder: (context) => OnboardingScreen(
                                     onFinish: () => Navigator.pop(context),
                                   ),
@@ -92,7 +95,7 @@ class JournalScreen extends ConsumerWidget {
                           ),
                           IconButton(
                             icon: const Icon(Icons.backup_outlined, size: 20),
-                            color: LevTheme.levMatchaDark,
+                            color: headerIconColor,
                             tooltip: 'Copia de seguridad',
                             padding: const EdgeInsets.all(6),
                             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -100,7 +103,7 @@ class JournalScreen extends ConsumerWidget {
                           ),
                           IconButton(
                             icon: const Icon(Icons.description_outlined, size: 20),
-                            color: LevTheme.levMatchaDark,
+                            color: headerIconColor,
                             tooltip: 'Reporte clínico',
                             padding: const EdgeInsets.all(6),
                             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -117,7 +120,10 @@ class JournalScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                  child: LevGrowthCard(sanctuary: sanctuary),
+                  child: LevStaggeredEntrance(
+                    index: 0,
+                    child: LevGrowthCard(sanctuary: sanctuary),
+                  ),
                 ),
               ),
 
@@ -125,7 +131,10 @@ class JournalScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                  child: _buildStatsRow(completedCount, sanctuary),
+                  child: LevStaggeredEntrance(
+                    index: 1,
+                    child: _buildStatsRow(completedCount, sanctuary),
+                  ),
                 ),
               ),
 
@@ -133,7 +142,10 @@ class JournalScreen extends ConsumerWidget {
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-                  child: SomaticReliefCard(),
+                  child: LevStaggeredEntrance(
+                    index: 2,
+                    child: SomaticReliefCard(),
+                  ),
                 ),
               ),
 
@@ -141,7 +153,10 @@ class JournalScreen extends ConsumerWidget {
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: QuickMoodCheckInSection(),
+                child: LevStaggeredEntrance(
+                  index: 3,
+                  child: QuickMoodCheckInSection(),
+                ),
               ),
             ),
 
@@ -181,7 +196,7 @@ class JournalScreen extends ConsumerWidget {
                       style: GoogleFonts.quicksand(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: LevTheme.levTextDark,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -207,10 +222,12 @@ class JournalScreen extends ConsumerWidget {
     HapticsHelper.light();
     final reportText = _generateTherapyReportText(journalState, sanctuary, completedCount);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? LevTheme.levDarkSurface : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: LevTheme.sheetRadius.topLeft),
       ),
@@ -232,7 +249,7 @@ class JournalScreen extends ConsumerWidget {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
-                        color: LevTheme.levBorder,
+                        color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -245,10 +262,16 @@ class JournalScreen extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: LevTheme.levMatchaLight,
+                              color: isDark
+                                  ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                                  : LevTheme.levMatchaLight,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.summarize_rounded, size: 20, color: LevTheme.levMatchaDark),
+                            child: Icon(
+                              Icons.summarize_rounded,
+                              size: 20,
+                              color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Column(
@@ -259,14 +282,14 @@ class JournalScreen extends ConsumerWidget {
                                 style: GoogleFonts.quicksand(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
-                                  color: LevTheme.levTextDark,
+                                  color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                                 ),
                               ),
                               Text(
                                 'Para tus sesiones de terapia o auto-observación',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 11.5,
-                                  color: LevTheme.levTextMuted,
+                                  color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                                 ),
                               ),
                             ],
@@ -275,7 +298,11 @@ class JournalScreen extends ConsumerWidget {
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close_rounded, size: 20, color: LevTheme.levTextMuted),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                        ),
                       ),
                     ],
                   ),
@@ -286,9 +313,11 @@ class JournalScreen extends ConsumerWidget {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF9F8F5),
+                        color: isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF9F8F5),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: LevTheme.levBorder),
+                        border: Border.all(
+                          color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
+                        ),
                       ),
                       child: SingleChildScrollView(
                         controller: scrollController,
@@ -297,7 +326,7 @@ class JournalScreen extends ConsumerWidget {
                           reportText,
                           style: GoogleFonts.firaCode(
                             fontSize: 11.5,
-                            color: LevTheme.levTextDark,
+                            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                             height: 1.5,
                           ),
                         ),
@@ -664,7 +693,7 @@ class JournalScreen extends ConsumerWidget {
           child: StatChip(
             icon: Icons.energy_savings_leaf_rounded,
             label: 'Etapa',
-            value: '${sanctuary.growthStage.index + 1}/8',
+            value: '${sanctuary.growthStage.index + 1}/${LevGrowthStage.values.length}',
             color: LevTheme.levMatchaDark,
           ),
         ),

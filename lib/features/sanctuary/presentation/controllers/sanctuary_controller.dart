@@ -261,20 +261,6 @@ class SanctuaryController extends Notifier<SanctuaryState> {
     '¡Lluvia de aroma y polen dorado para celebrar tu constancia!',
   ];
 
-  static const List<String> _youngTreePetDialogues = [
-    'Siente la firmeza de mi tronco... ya puedo darte sombra y calma.',
-    'La gema en mi frente vibra con tu serenidad. Nada nos derriba.',
-    'Nuestras raíces son profundas. Gracias por cuidar este árbol cada día.',
-    'El viento pasa entre mis ramas fuertes pero no nos mueve.',
-  ];
-
-  static const List<String> _adultTreePetDialogues = [
-    'La corona ancestral gira en armonía. Respira la paz de los siglos.',
-    'En cada mota de luz vive un momento de serenidad que cultivamos.',
-    'El bosque susurra tu nombre con gratitud y honor.',
-    'Paz inquebrantable. Hemos construido un santuario eterno en tu interior.',
-  ];
-
   static const List<String> _forestSpiritPetDialogues = [
     'Mis alas celestiales te envuelven. Eres el alma y luz de este santuario.',
     'Has trascendido la prisa y el miedo. Gracias por tu luz infinita.',
@@ -286,18 +272,14 @@ class SanctuaryController extends Notifier<SanctuaryState> {
     switch (stage) {
       case LevGrowthStage.seed:
         return _seedPetDialogues;
-      case LevGrowthStage.sprout:
+      case LevGrowthStage.germinating:
         return _sproutPetDialogues;
-      case LevGrowthStage.seedling:
+      case LevGrowthStage.sprout:
         return _seedlingPetDialogues;
-      case LevGrowthStage.youngPlant:
-        return _youngPlantPetDialogues;
-      case LevGrowthStage.vibrantPlant:
+      case LevGrowthStage.bud:
         return _vibrantPlantPetDialogues;
-      case LevGrowthStage.youngTree:
-        return _youngTreePetDialogues;
-      case LevGrowthStage.adultTree:
-        return _adultTreePetDialogues;
+      case LevGrowthStage.lev:
+        return _youngPlantPetDialogues;
       case LevGrowthStage.forestSpirit:
         return _forestSpiritPetDialogues;
     }
@@ -307,18 +289,14 @@ class SanctuaryController extends Notifier<SanctuaryState> {
     switch (stage) {
       case LevGrowthStage.seed:
         return '¡Pop! ¡Una semilla feliz que brinca en la tierra!';
+      case LevGrowthStage.germinating:
+        return '¡Se abre la semillita! Siento la luz llamándome hacia arriba.';
       case LevGrowthStage.sprout:
-        return '¡Yuuuju! ¡Mira cuánto me estiro hacia el cielo!';
-      case LevGrowthStage.seedling:
-        return '¡Wooo! ¡Pirueta con la antena en el aire!';
-      case LevGrowthStage.youngPlant:
+        return '¡Yuuuju! ¡Mis dos hojitas bailan cuando me miras!';
+      case LevGrowthStage.bud:
+        return '¡Mi antena dorada brilla y mis pétalos se abren de alegría!';
+      case LevGrowthStage.lev:
         return '¡Qué alegría me da verte! Salto de energía renovada.';
-      case LevGrowthStage.vibrantPlant:
-        return '¡Bailan mis flores y pétalos de puro gozo!';
-      case LevGrowthStage.youngTree:
-        return '¡Fuerza y júbilo! Sentí la sacudida de alegría en mis ramas.';
-      case LevGrowthStage.adultTree:
-        return '¡El bosque entero celebra tu gran logro!';
       case LevGrowthStage.forestSpirit:
         return '¡Vuelo de luz divina para honrar tu constancia y tu paz!';
     }
@@ -329,17 +307,13 @@ class SanctuaryController extends Notifier<SanctuaryState> {
       case LevGrowthStage.seed:
         await HapticsHelper.selection();
         break;
+      case LevGrowthStage.germinating:
       case LevGrowthStage.sprout:
-      case LevGrowthStage.seedling:
         await HapticsHelper.light();
         break;
-      case LevGrowthStage.youngPlant:
-      case LevGrowthStage.vibrantPlant:
+      case LevGrowthStage.bud:
+      case LevGrowthStage.lev:
         await HapticsHelper.medium();
-        break;
-      case LevGrowthStage.youngTree:
-      case LevGrowthStage.adultTree:
-        await HapticsHelper.heavy();
         break;
       case LevGrowthStage.forestSpirit:
         await HapticsHelper.heavy();
@@ -352,22 +326,18 @@ class SanctuaryController extends Notifier<SanctuaryState> {
   // Diálogos al subir de etapa de crecimiento
   static String _getLevelUpDialogue(LevGrowthStage stage) {
     switch (stage) {
+      case LevGrowthStage.germinating:
+        return '¡Estoy germinando! Tus primeras pausas abrieron la semilla.';
       case LevGrowthStage.sprout:
-        return '¡Mis primeras hojitas! Gracias a tus pausas estoy brotando.';
-      case LevGrowthStage.seedling:
-        return 'Ya soy una plántula. Puedo ver el mundo desde aquí.';
-      case LevGrowthStage.youngPlant:
-        return 'Mis hojas ya son grandes y fuertes, como tu constancia.';
-      case LevGrowthStage.vibrantPlant:
-        return '¡Flores! Tu cuidado me está haciendo florecer de verdad.';
-      case LevGrowthStage.youngTree:
-        return 'Soy un arbolito. Juntos hemos llegado muy lejos.';
-      case LevGrowthStage.adultTree:
-        return 'Árbol adulto. Tus pausas me hicieron fuerte y sabio.';
+        return '¡Ya soy un brote! Ahora puedo sonreírte y mirarte con calma.';
+      case LevGrowthStage.bud:
+        return '¡Un capullo lleno de luz! Mi antena dorada ya brilla para ti.';
+      case LevGrowthStage.lev:
+        return '¡Ya soy Lev en plenitud! Mis hojas y mi luz crecen con tu constancia.';
       case LevGrowthStage.forestSpirit:
         return 'Espíritu del Bosque. Esto es el resultado de todo tu cuidado. Gracias.';
-      default:
-        return '¡Crecí! Tus pausas conscientes me nutren cada día.';
+      case LevGrowthStage.seed:
+        return 'En la quietud de la semilla comienza nuestro camino.';
     }
   }
 
@@ -948,13 +918,11 @@ class SanctuaryController extends Notifier<SanctuaryState> {
   Future<void> setStage(LevGrowthStage stage) async {
     final minXp = switch (stage) {
       LevGrowthStage.seed => 0,
-      LevGrowthStage.sprout => 50,
-      LevGrowthStage.seedling => 100,
-      LevGrowthStage.youngPlant => 200,
-      LevGrowthStage.vibrantPlant => 350,
-      LevGrowthStage.youngTree => 550,
-      LevGrowthStage.adultTree => 800,
-      LevGrowthStage.forestSpirit => 1200,
+      LevGrowthStage.germinating => 50,
+      LevGrowthStage.sprout => 120,
+      LevGrowthStage.bud => 250,
+      LevGrowthStage.lev => 450,
+      LevGrowthStage.forestSpirit => 800,
     };
     await setExperiencePoints(minXp);
   }

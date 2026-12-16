@@ -40,8 +40,8 @@ void main() {
       await notifier.onHabitCompleted('habit_02');
       expect(container.read(sanctuaryProvider).careDrops, equals(2));
       expect(container.read(sanctuaryProvider).experiencePoints, equals(50));
-      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.sprout));
-      expect(container.read(sanctuaryProvider).pendingEvolutionStage, equals(LevGrowthStage.sprout));
+      expect(container.read(sanctuaryProvider).growthStage, equals(LevGrowthStage.germinating));
+      expect(container.read(sanctuaryProvider).pendingEvolutionStage, equals(LevGrowthStage.germinating));
 
       // Limpiamos la evolución tras la ceremonia
       notifier.clearPendingEvolution();

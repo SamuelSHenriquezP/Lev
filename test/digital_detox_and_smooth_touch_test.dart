@@ -118,10 +118,9 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Hero banner
+      // Compact Soltar el Teléfono banner
       expect(find.text('Soltar el Teléfono'), findsOneWidget);
-      expect(find.text('Meta Principal'), findsOneWidget);
-      expect(find.text('Iniciar Desconexión (5 - 60 min)'), findsOneWidget);
+      expect(find.text('Desconexión consciente · 5 a 60 min'), findsOneWidget);
 
       // Somatic regulation row
       expect(find.text('Herramientas Somáticas de Calma'), findsOneWidget);
@@ -139,7 +138,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Soltar Móvil'), findsOneWidget);
-      expect(find.text('Regar'), findsOneWidget);
       expect(find.text('Respirar'), findsOneWidget);
     });
 
@@ -233,16 +231,8 @@ void main() {
       expect(find.text('Pasos Guiados'), findsOneWidget);
       expect(find.text('Paso 1 de ${habit.steps.length}'), findsOneWidget);
 
-      // All 3 steps visible in the timeline
-      for (final step in habit.steps) {
-        expect(find.text(step), findsOneWidget);
-      }
-
-      // Active step indicator
-      expect(find.text('EN CURSO'), findsOneWidget);
-
-      // Single psychological note
-      expect(find.textContaining('Fundamento somático:'), findsOneWidget);
+      // Active step displayed cleanly without overwhelm
+      expect(find.text(habit.steps.first), findsOneWidget);
     });
   });
 }

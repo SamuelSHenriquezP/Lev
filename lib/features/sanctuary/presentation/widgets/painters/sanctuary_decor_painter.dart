@@ -23,7 +23,7 @@ class SanctuaryDecorPainter {
     // 1. Farolillo de Papel Japonés (Colgante con cuerda hasta el techo)
     if (activeDecors.contains(SanctuaryDecorItem.paperLantern)) {
       final pos = _resolveItemPos(SanctuaryDecorItem.paperLantern, size);
-      final sway = sin(animationValue * 2 * pi * 0.7) * 3.5;
+      final sway = sin(animationValue * 2 * pi + 0.4) * 3.5;
 
       canvas.save();
       canvas.translate(pos.dx, pos.dy);
@@ -76,7 +76,7 @@ class SanctuaryDecorPainter {
     // 2. Campanillas de Bambú (Colgante con oscilación de viento)
     if (activeDecors.contains(SanctuaryDecorItem.windChimes)) {
       final pos = _resolveItemPos(SanctuaryDecorItem.windChimes, size);
-      final sway = sin(animationValue * 2 * pi * 0.8) * 4.0;
+      final sway = sin(animationValue * 2 * pi + 0.8) * 4.0;
 
       canvas.save();
       canvas.translate(pos.dx, pos.dy);
@@ -115,7 +115,7 @@ class SanctuaryDecorPainter {
     // 3. Pajarito Cantor en Rama
     if (activeDecors.contains(SanctuaryDecorItem.zenBird)) {
       final pos = _resolveItemPos(SanctuaryDecorItem.zenBird, size);
-      final bob = sin(animationValue * 2 * pi * 0.9) * 1.6;
+      final bob = sin(animationValue * 2 * pi + 1.1) * 1.6;
 
       canvas.save();
       canvas.translate(pos.dx, pos.dy);
@@ -438,7 +438,7 @@ class SanctuaryDecorPainter {
       canvas.drawLine(const Offset(-8, 12), const Offset(-8, -14), postPaint);
 
       // Caña oscilante
-      final tilt = sin(animationValue * 2 * pi * 0.6) * 4.0;
+      final tilt = sin(animationValue * 2 * pi + 0.6) * 4.0;
       final spoutPaint = Paint()..color = const Color(0xFF689F38)..strokeWidth = 3.2..strokeCap = StrokeCap.round;
       canvas.drawLine(Offset(-14, -10 - tilt * 0.4), Offset(6, -6 + tilt), spoutPaint);
 
@@ -601,7 +601,7 @@ class SanctuaryDecorPainter {
     // 17. Gatito Curvado en Siesta
     if (activeDecors.contains(SanctuaryDecorItem.cozyCat)) {
       final pos = _resolveItemPos(SanctuaryDecorItem.cozyCat, size);
-      final breath = sin(animationValue * 2 * pi * 0.5) * 1.2;
+      final breath = sin(animationValue * 2 * pi) * 1.2;
 
       canvas.save();
       canvas.translate(pos.dx, pos.dy);
@@ -631,7 +631,7 @@ class SanctuaryDecorPainter {
       canvas.drawArc(Rect.fromCenter(center: const Offset(8, 2), width: 12, height: 12), -pi * 0.2, pi * 1.1, false, tailPaint);
 
       // Micro Zzz
-      final zAlpha = ((sin(animationValue * 2 * pi * 0.7) + 1.0) * 0.45).clamp(0.1, 0.9);
+      final zAlpha = ((sin(animationValue * 2 * pi + 0.5) + 1.0) * 0.45).clamp(0.1, 0.9);
       final zPaint = Paint()..color = LevTheme.levMatchaDark.withValues(alpha: zAlpha);
       canvas.drawCircle(const Offset(-14, -10), 1.2, zPaint);
       canvas.drawCircle(const Offset(-18, -14), 1.6, zPaint);
@@ -679,13 +679,13 @@ class SanctuaryDecorPainter {
       final corePaint = Paint()..color = const Color(0xFFFFFF8D);
 
       const fireflySeeds = [
-        [-42.0, -35.0, 0.8, 22.0],
-        [38.0, -28.0, 1.1, 26.0],
-        [-20.0, 24.0, 0.9, 28.0],
-        [44.0, 30.0, 1.3, 24.0],
-        [0.0, -18.0, 0.7, 30.0],
-        [-38.0, 36.0, 1.2, 20.0],
-        [22.0, 12.0, 0.85, 25.0],
+        [-42.0, -35.0, 1.0, 22.0],
+        [38.0, -28.0, 1.0, 26.0],
+        [-20.0, 24.0, 2.0, 28.0],
+        [44.0, 30.0, 1.0, 24.0],
+        [0.0, -18.0, 2.0, 30.0],
+        [-38.0, 36.0, 1.0, 20.0],
+        [22.0, 12.0, 2.0, 25.0],
       ];
 
       for (int i = 0; i < fireflySeeds.length; i++) {
@@ -693,7 +693,7 @@ class SanctuaryDecorPainter {
         final speed = seed[2];
         final radius = seed[3];
         final fx = seed[0] + sin(animationValue * 2 * pi * speed + i) * radius * 0.4;
-        final fy = seed[1] + cos(animationValue * 2 * pi * speed * 1.2 + i * 1.5) * radius * 0.3;
+        final fy = seed[1] + cos(animationValue * 2 * pi * speed + i * 1.5) * radius * 0.3;
 
         final pulse = (sin(animationValue * 4 * pi * speed + i * 2.0) + 1.0) * 0.5;
         glowPaint.color = const Color(0xFFC6FF00).withValues(alpha: 0.25 + pulse * 0.45);
@@ -704,6 +704,64 @@ class SanctuaryDecorPainter {
 
       canvas.restore();
     }
+  }
+
+  /// Dibuja una miniatura centrada y escalada de cualquier objeto decorativo para la Tienda.
+  static void drawPreview(Canvas canvas, Size size, SanctuaryDecorItem item, {double animationValue = 0.25}) {
+    final Offset anchor;
+    final double scale;
+
+    switch (item) {
+      case SanctuaryDecorItem.paperLantern:
+      case SanctuaryDecorItem.windChimes:
+        anchor = const Offset(0.5, 0.28);
+        scale = 1.15;
+        break;
+      case SanctuaryDecorItem.bambooPartition:
+      case SanctuaryDecorItem.bonsaiTree:
+      case SanctuaryDecorItem.waterFountain:
+      case SanctuaryDecorItem.sakuraVase:
+        anchor = const Offset(0.5, 0.60);
+        scale = 1.35;
+        break;
+      case SanctuaryDecorItem.lotusPond:
+      case SanctuaryDecorItem.bioMoss:
+      case SanctuaryDecorItem.meditationCushion:
+      case SanctuaryDecorItem.matchaTable:
+      case SanctuaryDecorItem.readingBooks:
+      case SanctuaryDecorItem.cozyCat:
+        anchor = const Offset(0.5, 0.56);
+        scale = 1.50;
+        break;
+      case SanctuaryDecorItem.fireflies:
+        anchor = const Offset(0.5, 0.52);
+        scale = 0.82;
+        break;
+      case SanctuaryDecorItem.zenStones:
+      case SanctuaryDecorItem.magicMushrooms:
+      case SanctuaryDecorItem.aromaCandle:
+      case SanctuaryDecorItem.saltLamp:
+      case SanctuaryDecorItem.spiritButterfly:
+      case SanctuaryDecorItem.zenBird:
+        anchor = const Offset(0.5, 0.56);
+        scale = 1.55;
+        break;
+    }
+
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.translate(size.width * 0.5, size.height * 0.5);
+    canvas.scale(scale, scale);
+    canvas.translate(-size.width * 0.5, -size.height * 0.5);
+
+    final painter = SanctuaryDecorPainter(
+      activeDecors: {item},
+      decorPositions: {item: anchor},
+      animationValue: animationValue,
+    );
+    painter.drawBackground(canvas, size);
+    painter.drawForeground(canvas, size);
+    canvas.restore();
   }
 
   /// Obtiene la posición en píxeles de un objeto del entorno (personalizada o por defecto)

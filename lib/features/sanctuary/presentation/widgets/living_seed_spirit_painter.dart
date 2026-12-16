@@ -8,12 +8,9 @@ import 'painters/lev_stage_ornaments_painter.dart';
 
 import 'painters/lev_task_effects_painter.dart';
 /// Pintor vectorial de alta precisión para "Lev: La Planta de Luz".
-/// Reproducción botánica 1:1 con soporte integral para:
-/// 1. Los 8 SPRITES / ETAPAS DE CRECIMIENTO (Semilla, Brote, Plántula, Planta Joven,
-///    Planta Vibrante en Flor, Árbol Juvenil, Guardián Adulto, Espíritu del Bosque).
-/// 2. TODAS LAS ANIMACIONES CON INICIOS Y FINALES NATURALES (anticipación, squash & stretch,
-///    balanceo armónico a 60 FPS, seguimiento inercial, oscilación amortiguada y recuperación).
-/// 3. Soporte para todas las emociones somáticas y acciones de microhábitos.
+/// Reproducción botánica 1:1 con soporte integral para las 6 etapas reales:
+/// 1. Semilla, 2. Germinando, 3. Brote, 4. Capullo, 5. Lev, 6. Espíritu del Bosque.
+/// Cada etapa cuenta con silueta fiel y cinemática/animaciones independientes a 60 FPS.
 class LivingSeedSpiritPainter extends CustomPainter {
   final double animationValue; // 0.0 a 1.0 (tiempo armónico continuo a 60 FPS)
   final LevEmotion emotion;
@@ -35,6 +32,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
   final double? tiredProgress;      // Cansancio: parpadeo pesado y cabeceo
   final double? celebrateProgress;  // Celebración: giro festivo y lluvia botánica
   final double? prayProgress;       // Oración y fe: hojas en plegaria, ojos serenos y resplandor celestial
+  final double evolutionProgress;   // 0.0 a 1.0: coreografía cinemática de metamorfosis al crecer de etapa
   final LevAccessory activeAccessory; // Accesorio botánico equipado
   final Offset? touchNormalizedOffset; // (-1.0 a 1.0 relativo al centro de Lev)
   final bool isFingerActive;
@@ -46,7 +44,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
     required this.isPetting,
     this.sizeScale = 1.0,
     this.taskAction,
-    this.growthStage = LevGrowthStage.youngPlant,
+    this.growthStage = LevGrowthStage.lev,
     this.growthFactor = 0.0,
     this.activeAccessory = LevAccessory.none,
     this.touchNormalizedOffset,
@@ -63,6 +61,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
     this.tiredProgress,
     this.celebrateProgress,
     this.prayProgress,
+    this.evolutionProgress = 0.0,
   });
 
   @override
@@ -89,7 +88,10 @@ class LivingSeedSpiritPainter extends CustomPainter {
     final effCelebrate = celebrateProgress ?? ((emotion == LevEmotion.celebrating || isJoyJumping) ? 1.0 : 0.0);
     final effPray = prayProgress ?? (emotion == LevEmotion.praying ? 1.0 : 0.0);
 
-    // --- 1. CINEMÁTICA Y BIOMECÁNICA INDEPENDIENTE POR ETAPA ---
+    // --- 1. CINEMÁTICA Y BIOMECÁNICA INDEPENDIENTE POR ETAPA (BUCLES 100% CONTINUOS C∞) ---
+    // Todas las frecuencias son múltiplos enteros de cycle (2π) con armónicos secundarios
+    // y desfases para lograr movimiento orgánico (Slow-In/Slow-Out + Squash & Stretch)
+    // sin NINGÚN corte al reiniciar el ciclo 1.0 → 0.0.
     final double stageBaseFloatY;
     final double stageBaseSway;
     final double stageBreatheFrequency;
@@ -102,104 +104,76 @@ class LivingSeedSpiritPainter extends CustomPainter {
 
     switch (growthStage) {
       case LevGrowthStage.seed:
-        // Semilla: Reposa en el suelo/lecho (+20px), pesada y terrenal, no vuela.
-        // Balanceo suave de tentetieso, respiración uterina lenta.
-        stageBaseFloatY = 20.0 + sin(cycle * 0.7) * 2.2;
-        stageBaseSway = sin(cycle * 0.7) * 0.025;
-        stageBreatheFrequency = 0.65;
-        stageBreatheAmplitude = 0.020;
-        stageJumpHeight = 22.0; // Saltito bajo tipo "pop" de semilla
-        stageJumpSquash = 0.20; // Rebote elástico rechoncho
-        // Al arrastrar/tocar: se tambalea como un tentetieso roly-poly sobre su base
-        stageTouchSwayMultiplier = 0.38 * (1.0 + sin(cycle * 6.0) * 0.35);
-        stageTouchStretchMultiplier = 0.04;
-        stagePetSquashMultiplier = 0.08;
+        // 1. Semilla: Reposa quieta y cálida en el suelo, balanceo lento tipo tentetieso (roly-poly).
+        stageBaseFloatY = 26.0 + sin(cycle) * 1.5;
+        stageBaseSway = 0.07 + sin(cycle) * 0.038 + sin(cycle * 2.0 + 0.5) * 0.008;
+        stageBreatheFrequency = 1.0;
+        stageBreatheAmplitude = 0.022;
+        stageJumpHeight = 20.0; // Saltito tierno tipo "pop" de semilla
+        stageJumpSquash = 0.22;
+        stageTouchSwayMultiplier = 0.40 * (1.0 + sin(cycle * 4.0) * 0.28);
+        stageTouchStretchMultiplier = 0.05;
+        stagePetSquashMultiplier = 0.085;
+        break;
+
+      case LevGrowthStage.germinating:
+        // 2. Germinando: Despertando en la tierra, la fisura respira y el brote se estira buscando luz.
+        stageBaseFloatY = 16.0 + sin(cycle) * 2.8 + cos(cycle * 2.0) * 0.5;
+        stageBaseSway = sin(cycle + 0.4) * 0.034;
+        stageBreatheFrequency = 1.0;
+        stageBreatheAmplitude = 0.028;
+        stageJumpHeight = 32.0; // Salto entusiasta al abrirse la semilla
+        stageJumpSquash = 0.20;
+        stageTouchSwayMultiplier = 0.30;
+        stageTouchStretchMultiplier = 0.14; // Se estira mucho hacia la luz/dedo
+        stagePetSquashMultiplier = 0.075;
         break;
 
       case LevGrowthStage.sprout:
-        // Brote: Muy ligero y frágil. Flotación ágil a media altura, temblorcito tierno de cotiledón.
-        stageBaseFloatY = sin(cycle * 1.3) * 5.5;
-        stageBaseSway = sin(cycle * 1.4) * 0.045;
-        stageBreatheFrequency = 1.25;
-        stageBreatheAmplitude = 0.032;
-        stageJumpHeight = 46.0; // Salto alto con estiramiento vertical de fideo
-        stageJumpSquash = 0.22;
-        stageTouchSwayMultiplier = 0.24;
-        stageTouchStretchMultiplier = 0.14; // Gran estiramiento buscando la luz
+        // 3. Brote: Ligero, curioso y juguetón; flotación vivaz con doble armónico elástico.
+        stageBaseFloatY = 4.0 + sin(cycle * 2.0) * 4.2 + sin(cycle) * 2.0;
+        stageBaseSway = sin(cycle * 2.0 + 0.3) * 0.036;
+        stageBreatheFrequency = 2.0;
+        stageBreatheAmplitude = 0.026;
+        stageJumpHeight = 48.0; // Salto juguetón y alto
+        stageJumpSquash = 0.20;
+        stageTouchSwayMultiplier = 0.26;
+        stageTouchStretchMultiplier = 0.12;
         stagePetSquashMultiplier = 0.06;
         break;
 
-      case LevGrowthStage.seedling:
-        // Plántula: Vivaz, ágil, antena elástica curiosa con giros rápidos.
-        stageBaseFloatY = sin(cycle * 1.5) * 6.5;
-        stageBaseSway = sin(cycle * 1.2) * 0.035;
-        stageBreatheFrequency = 1.1;
-        stageBreatheAmplitude = 0.028;
-        stageJumpHeight = 48.0;
-        stageJumpSquash = 0.16;
-        stageTouchSwayMultiplier = 0.28;
-        stageTouchStretchMultiplier = 0.11;
-        stagePetSquashMultiplier = 0.055;
-        break;
-
-      case LevGrowthStage.youngPlant:
-        // Planta Joven: Clásico armónico balanceado.
-        stageBaseFloatY = sin(cycle) * 7.0;
-        stageBaseSway = sin(cycle * 0.5) * 0.022;
+      case LevGrowthStage.bud:
+        // 4. Capullo: Floreciendo con ritmo pausado; sus 4 pétalos se abren y cierran al respirar.
+        stageBaseFloatY = sin(cycle) * 6.5 + sin(cycle * 2.0 + 0.8) * 1.0;
+        stageBaseSway = sin(cycle + 0.6) * 0.026;
         stageBreatheFrequency = 1.0;
-        stageBreatheAmplitude = 0.024;
-        stageJumpHeight = 48.0;
+        stageBreatheAmplitude = 0.028;
+        stageJumpHeight = 46.0;
         stageJumpSquash = 0.16;
-        stageTouchSwayMultiplier = 0.18;
-        stageTouchStretchMultiplier = 0.09;
-        stagePetSquashMultiplier = 0.04;
-        break;
-
-      case LevGrowthStage.vibrantPlant:
-        // Planta Vibrante: Fluida, aromática, hojas con pétalos en suspensión ingrávida.
-        stageBaseFloatY = sin(cycle * 0.9) * 8.0;
-        stageBaseSway = sin(cycle * 0.6) * 0.030;
-        stageBreatheFrequency = 0.95;
-        stageBreatheAmplitude = 0.030;
-        stageJumpHeight = 52.0; // Salto en cámara lenta con suspensión
-        stageJumpSquash = 0.14;
         stageTouchSwayMultiplier = 0.20;
         stageTouchStretchMultiplier = 0.10;
         stagePetSquashMultiplier = 0.05;
         break;
 
-      case LevGrowthStage.youngTree:
-        // Árbol Joven: Sólido, denso, mayor masa física e inercia.
-        stageBaseFloatY = sin(cycle * 0.75) * 5.0;
-        stageBaseSway = sin(cycle * 0.4) * 0.018;
-        stageBreatheFrequency = 0.85;
-        stageBreatheAmplitude = 0.022;
-        stageJumpHeight = 40.0; // Salto solemne con fuerte impacto elástico
-        stageJumpSquash = 0.20;
-        stageTouchSwayMultiplier = 0.12;
-        stageTouchStretchMultiplier = 0.06;
-        stagePetSquashMultiplier = 0.035;
-        break;
-
-      case LevGrowthStage.adultTree:
-        // Árbol Sabio: Flotación zen majestuosa, corona astral en rotación continua.
-        stageBaseFloatY = sin(cycle * 0.5) * 5.5;
-        stageBaseSway = sin(cycle * 0.3) * 0.015;
-        stageBreatheFrequency = 0.75;
-        stageBreatheAmplitude = 0.020;
-        stageJumpHeight = 42.0;
-        stageJumpSquash = 0.14;
-        stageTouchSwayMultiplier = 0.14;
-        stageTouchStretchMultiplier = 0.07;
-        stagePetSquashMultiplier = 0.03;
+      case LevGrowthStage.lev:
+        // 5. Lev: Forma icónica balanceada; levitación armónica y planeo sereno de alas.
+        stageBaseFloatY = sin(cycle) * 7.2 + cos(cycle * 2.0) * 0.9;
+        stageBaseSway = sin(cycle + 0.3) * 0.022;
+        stageBreatheFrequency = 1.0;
+        stageBreatheAmplitude = 0.026;
+        stageJumpHeight = 50.0;
+        stageJumpSquash = 0.15;
+        stageTouchSwayMultiplier = 0.18;
+        stageTouchStretchMultiplier = 0.09;
+        stagePetSquashMultiplier = 0.045;
         break;
 
       case LevGrowthStage.forestSpirit:
-        // Espíritu del Bosque: Levitación cósmica multicapa, 3 pares de alas activas.
-        stageBaseFloatY = sin(cycle * 0.7) * 9.0 + cos(cycle * 0.45) * 3.5;
-        stageBaseSway = sin(cycle * 0.5) * 0.025;
-        stageBreatheFrequency = 0.70;
-        stageBreatheAmplitude = 0.035;
+        // 6. Espíritu del Bosque: Forma más madura celestial; levitación cósmica multicapa C∞.
+        stageBaseFloatY = sin(cycle) * 8.5 + cos(cycle * 2.0 + 0.5) * 2.2;
+        stageBaseSway = sin(cycle + 0.8) * 0.024;
+        stageBreatheFrequency = 1.0;
+        stageBreatheAmplitude = 0.032;
         stageJumpHeight = 58.0; // Ascenso celestial divino
         stageJumpSquash = 0.12;
         stageTouchSwayMultiplier = 0.22;
@@ -208,26 +182,26 @@ class LivingSeedSpiritPainter extends CustomPainter {
         break;
     }
 
-    // --- 2. RESPIRACIÓN Y OSCILACIÓN BASE MODULADA ---
-    final breatheSpeedMultiplier = (effSleep > 0.5) ? 0.6 : (effAnxious > 0.5 ? 2.2 : 1.0);
+    // --- 2. RESPIRACIÓN Y OSCILACIÓN BASE MODULADA (MÚLTIPLOS ENTEROS SIN COSTURA) ---
+    final breatheSpeedMultiplier = (effSleep > 0.5) ? 1.0 : (effAnxious > 0.5 ? 2.0 : 1.0);
     final breathCycle = t * 2 * pi * breatheSpeedMultiplier * stageBreatheFrequency;
 
     final baseFloatY = stageBaseFloatY;
-    final baseBreatheY = sin(breathCycle) * stageBreatheAmplitude;
+    final baseBreatheY = sin(breathCycle) * stageBreatheAmplitude * (effSleep > 0.5 ? 0.65 : 1.0);
     final baseBreatheX = -baseBreatheY * 0.55;
     final baseSway = stageBaseSway;
 
-    // --- 3. CAPAS DE INTERACCIÓN SOMÁTICA ---
+    // --- 3. CAPAS DE INTERACCIÓN SOMÁTICA (100% PERIÓDICAS EN 0..1) ---
     final deepBreatheY = sin(breathCycle) * 0.12 * effBreath;
     final deepBreatheX = -deepBreatheY * 0.55;
 
     final sleepSway = 0.055 * effSleep;
     final sleepFloat = (growthStage == LevGrowthStage.seed ? 2.0 : 6.0) * effSleep;
 
-    final happySway = sin(cycle * 3.2) * 0.08 * effHappy;
+    final happySway = sin(cycle * 3.0) * 0.075 * effHappy;
     final happyFloat = sin(cycle * 2.0) * 4.0 * effHappy;
 
-    final curiousSway = (0.12 + sin(cycle * 1.5) * 0.04) * effCurious;
+    final curiousSway = (0.12 + sin(cycle * 2.0) * 0.035) * effCurious;
     final curiousFloat = -3.0 * effCurious;
 
     final sadFloat = (growthStage == LevGrowthStage.seed ? 3.0 : 8.0) * effSad;
@@ -236,23 +210,23 @@ class LivingSeedSpiritPainter extends CustomPainter {
     final anxiousShakeX = sin(cycle * 24.0) * 1.6 * effAnxious;
     final anxiousShakeY = cos(cycle * 28.0) * 1.2 * effAnxious;
 
-    final tiredFloat = (4.0 + sin(cycle * 0.8) * 3.5) * effTired;
+    final tiredFloat = (4.0 + sin(cycle) * 3.0) * effTired;
 
-    // Celebración: curvatura armónica suave C∞ que elimina cualquier salto o movimiento entrecortado
-    final celebrateSway = sin(cycle * 1.6) * 0.08 * effCelebrate;
+    // Celebración: curvatura armónica suave C∞ sin cortes
+    final celebrateSway = sin(cycle * 2.0) * 0.075 * effCelebrate;
     final celebrateCycle = sin(cycle * 3.0);
     final celebrateFloat = -(celebrateCycle * celebrateCycle) * 14.0 * effCelebrate;
     final celebrateScaleY = (celebrateCycle * celebrateCycle) * 0.07 * effCelebrate;
     final celebrateScaleX = -(celebrateScaleY * 0.45);
 
-    // --- 4. CAPA DE SALTO ELÁSTICO DE ALEGRÍA INDIVIDUALIZADO POR ETAPA (SIN CORTES) ---
+    // --- 4. CAPA DE SALTO ELÁSTICO DE ALEGRÍA (C² CONTINUO SIN TELETRANSPORTE) ---
     double jumpFloatY = 0.0;
     double jumpScaleY = 0.0;
     double jumpScaleX = 0.0;
     double jumpSway = 0.0;
 
-    if (isJoyJumping) {
-      final p = (jumpProgress > 0.0 ? jumpProgress : (t % 1.0)).clamp(0.0, 1.0);
+    if (jumpProgress > 0.0 && jumpProgress < 1.0) {
+      final p = jumpProgress.clamp(0.0, 1.0);
       final phi = p * 2 * pi;
       final smoothEnvelope = (1.0 - cos(phi)) * 0.5;
 
@@ -314,8 +288,8 @@ class LivingSeedSpiritPainter extends CustomPainter {
           taskFloatY = sin(cycle * 0.8) * 3.0;
           break;
         case LevTaskAction.chestStretch:
-          taskSway = sin(cycle * 0.7) * 0.12;
-          taskScaleY = sin(cycle * 0.7) * 0.08;
+          taskSway = sin(cycle) * 0.12;
+          taskScaleY = sin(cycle) * 0.08;
           break;
         case LevTaskAction.soothingTouch:
           final heartPulse = sin(cycle * 2.0);
@@ -339,28 +313,60 @@ class LivingSeedSpiritPainter extends CustomPainter {
           taskFloatY = sin(cycle) * 4.0;
           break;
         case LevTaskAction.prayer:
-          taskFloatY = sin(cycle * 1.5) * 2.5;
-          taskSway = sin(cycle * 1.5) * 0.015;
+          taskFloatY = sin(cycle * 2.0) * 2.5;
+          taskSway = sin(cycle * 2.0) * 0.015;
           break;
       }
     }
 
-    final stageScaleMultiplier = _getStageScaleMultiplier(growthStage);
+    final intraStageGrowth = 1.0 + (growthFactor.clamp(0.0, 1.0) * 0.055);
+    final stageScaleMultiplier = _getStageScaleMultiplier(growthStage) * intraStageGrowth;
 
-    // Desacoplamiento armónico de animación: si está saltando activamente, el canal de salto domina
-    // sobre la celebración y la respiración base para eliminar cualquier movimiento entrecortado
-    final effectiveCelebrateFloat = isJoyJumping ? (celebrateFloat * 0.25) : celebrateFloat;
+    // --- COREOGRAFÍA DE METAMORFOSIS DE CRECIMIENTO (3 ACTOS: ANTICIPACIÓN → DESTELLO → DESPLIEGUE ELÁSTICO) ---
+    // Combina escala uniforme (pop-in orgánico) con squash & stretch sutil (≤9%) que preserva
+    // la silueta redondeada y tierna de Lev sin estirarlo verticalmente.
+    double evoScaleX = 1.0;
+    double evoScaleY = 1.0;
+    double evoOffsetY = 0.0;
+    double evoSway = 0.0;
+    final bool isEvolving = evolutionProgress > 0.0 && evolutionProgress < 1.0;
+    if (isEvolving) {
+      if (evolutionProgress < 0.35) {
+        // Acto 1: Anticipación — compresión suave reuniendo luz interior
+        final p1 = Curves.easeInOutCubic.transform((evolutionProgress / 0.35).clamp(0.0, 1.0));
+        final uniformShrink = 1.0 - 0.06 * p1;
+        evoScaleX = uniformShrink * (1.0 + 0.08 * p1);
+        evoScaleY = uniformShrink * (1.0 - 0.09 * p1);
+        evoOffsetY = 7.0 * p1;
+        evoSway = sin(p1 * 6.0 * pi) * 0.026 * p1;
+      } else {
+        // Acto 2 y 3: Floración uniforme + rebote elástico suave tras el cambio de etapa en 0.35
+        final p2 = ((evolutionProgress - 0.35) / 0.65).clamp(0.0, 1.0);
+        final popUniform = 1.0 + 0.09 * sin(p2 * pi) * exp(-2.4 * p2);
+        final springEnvelope = exp(-5.2 * p2) * (1.0 - p2);
+        final wave = cos(p2 * 3.0 * pi);
+        evoScaleX = popUniform * (1.0 - 0.07 * springEnvelope * wave);
+        evoScaleY = popUniform * (1.0 + 0.08 * springEnvelope * wave);
+        evoOffsetY = -12.0 * sin(p2 * pi) * exp(-2.2 * p2);
+        evoSway = sin(p2 * 2.0 * pi) * 0.03 * springEnvelope;
+      }
+    }
+
+    // Desacoplamiento armónico de animación: si está saltando o evolucionando, ese canal domina
+    // sobre la celebración y la respiración base para evitar deformaciones acumuladas
+    final evoDamp = isEvolving ? 0.25 : 1.0;
+    final effectiveCelebrateFloat = (isJoyJumping ? (celebrateFloat * 0.25) : celebrateFloat) * evoDamp;
     final effectiveBaseFloat = isJoyJumping ? (baseFloatY * 0.2) : baseFloatY;
 
-    final prayFloatY = sin(t * 1.6 * pi) * 2.5 * effPray;
-    final prayBow = sin(t * 1.6 * pi) * 0.015 * effPray;
+    final prayFloatY = sin(cycle) * 2.5 * effPray;
+    final prayBow = sin(cycle) * 0.015 * effPray;
 
     final finalFloatY = effectiveBaseFloat + sleepFloat + happyFloat + curiousFloat +
-        sadFloat + tiredFloat + effectiveCelebrateFloat + jumpFloatY + taskFloatY + taskShakeY + touchFloatY + prayFloatY;
+        sadFloat + tiredFloat + effectiveCelebrateFloat + jumpFloatY + taskFloatY + taskShakeY + touchFloatY + prayFloatY + evoOffsetY;
     final finalSway = baseSway + sleepSway + happySway + curiousSway + sadSway +
-        celebrateSway + jumpSway + taskSway + touchSway + prayBow;
-    final finalScaleY = 1.0 + baseBreatheY + deepBreatheY + jumpScaleY + taskScaleY + touchStretchY - pettingSquash + celebrateScaleY;
-    final finalScaleX = 1.0 + baseBreatheX + deepBreatheX + jumpScaleX + taskScaleX + touchStretchX + pettingSquash + celebrateScaleX;
+        (celebrateSway * evoDamp) + jumpSway + taskSway + touchSway + prayBow + evoSway;
+    final finalScaleY = (1.0 + baseBreatheY + deepBreatheY + jumpScaleY + taskScaleY + touchStretchY - pettingSquash + (celebrateScaleY * evoDamp)) * evoScaleY;
+    final finalScaleX = (1.0 + baseBreatheX + deepBreatheX + jumpScaleX + taskScaleX + touchStretchX + pettingSquash + (celebrateScaleX * evoDamp)) * evoScaleX;
 
     // Auto-ajuste de escala inteligente: garantiza que Lev nunca desborde recuadros ni tarjetas pequeñas
     // En un lienzo grande (270px+) mantiene su tamaño completo (1.0). En cuadros de 120-190px se auto-escala con holgura visual.
@@ -464,32 +470,48 @@ class LivingSeedSpiritPainter extends CustomPainter {
       _drawTaskEffects(canvas, t);
     }
 
-    // 11. Accesorio botánico equipado
+    // 11. Accesorio botánico equipado (adaptado a la etapa, emociones y física de salto)
     if (activeAccessory != LevAccessory.none) {
-      _drawAccessory(canvas, t, activeAccessory);
+      _drawAccessory(
+        canvas,
+        t,
+        activeAccessory,
+        effHappy: effHappy,
+        effSleep: effSleep,
+        effSad: effSad,
+        effAnxious: effAnxious,
+        effCelebrate: effCelebrate,
+        effBreath: effBreath,
+        effectiveIsPetting: effectiveIsPetting,
+      );
     }
 
     canvas.restore();
+
+    // 12. Efectos atmosféricos de metamorfosis (en espacio de lienzo sin distorsionar por squash/stretch)
+    if (evolutionProgress > 0.0 && evolutionProgress < 1.0) {
+      canvas.save();
+      canvas.translate(centerX, centerY + finalFloatY);
+      canvas.scale(autoFitScale, autoFitScale);
+      _drawEvolutionMetamorphosisFx(canvas, evolutionProgress);
+      canvas.restore();
+    }
   }
 
   double _getStageScaleMultiplier(LevGrowthStage stage) {
     switch (stage) {
       case LevGrowthStage.seed:
-        return 0.78;
-      case LevGrowthStage.sprout:
+        return 0.76;
+      case LevGrowthStage.germinating:
         return 0.86;
-      case LevGrowthStage.seedling:
+      case LevGrowthStage.sprout:
         return 0.94;
-      case LevGrowthStage.youngPlant:
-        return 1.00;
-      case LevGrowthStage.vibrantPlant:
-        return 1.06;
-      case LevGrowthStage.youngTree:
-        return 1.14;
-      case LevGrowthStage.adultTree:
-        return 1.20;
+      case LevGrowthStage.bud:
+        return 1.04;
+      case LevGrowthStage.lev:
+        return 1.16;
       case LevGrowthStage.forestSpirit:
-        return 1.28;
+        return 1.24;
     }
   }
 
@@ -508,32 +530,32 @@ class LivingSeedSpiritPainter extends CustomPainter {
 
     switch (growthStage) {
       case LevGrowthStage.seed:
-        baseRadius = 140.0;
-        baseAlpha = 0.28;
-        auraColor = const Color(0xFFFFDF7A);
+        baseRadius = 128.0;
+        baseAlpha = 0.34;
+        auraColor = const Color(0xFFFFE28A);
+        break;
+      case LevGrowthStage.germinating:
+        baseRadius = 152.0;
+        baseAlpha = 0.36;
+        auraColor = const Color(0xFFFFE594);
         break;
       case LevGrowthStage.sprout:
-      case LevGrowthStage.seedling:
-        baseRadius = 155.0;
-        baseAlpha = 0.30;
-        break;
-      case LevGrowthStage.youngPlant:
-        baseRadius = 170.0;
-        baseAlpha = 0.32;
-        break;
-      case LevGrowthStage.vibrantPlant:
-        baseRadius = 185.0;
+        baseRadius = 168.0;
         baseAlpha = 0.36;
-        auraColor = const Color(0xFFFFEEB3);
+        auraColor = const Color(0xFFFFE899);
         break;
-      case LevGrowthStage.youngTree:
-      case LevGrowthStage.adultTree:
-        baseRadius = 205.0;
-        baseAlpha = 0.40;
-        auraColor = const Color(0xFFD4F7DC);
+      case LevGrowthStage.bud:
+        baseRadius = 192.0;
+        baseAlpha = 0.38;
+        auraColor = const Color(0xFFFFECB3);
+        break;
+      case LevGrowthStage.lev:
+        baseRadius = 212.0;
+        baseAlpha = 0.42;
+        auraColor = const Color(0xFFFFE899);
         break;
       case LevGrowthStage.forestSpirit:
-        baseRadius = 230.0;
+        baseRadius = 232.0;
         baseAlpha = 0.46;
         auraColor = const Color(0xFFE8F5E9);
         break;
@@ -563,7 +585,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
       auraPaint,
     );
 
-    if (growthStage == LevGrowthStage.adultTree || growthStage == LevGrowthStage.forestSpirit) {
+    if (growthStage == LevGrowthStage.forestSpirit) {
       final divineGlow = Paint()
         ..color = const Color(0xFFFFD54F).withValues(alpha: 0.18 + sin(t * 2 * pi) * 0.08)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 65);
@@ -594,7 +616,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
   }) {
     final cycle = t * 2 * pi;
     final baseFlutter = sin(cycle + 0.5) * 0.022;
-    final happyFlutter = sin(cycle * 3.2) * 0.08 * effHappy;
+    final happyFlutter = sin(cycle * 3.0) * 0.08 * effHappy;
 
     var leftAngle = -0.36 + baseFlutter + happyFlutter;
     var rightAngle = 0.36 - baseFlutter - happyFlutter;
@@ -622,8 +644,8 @@ class LivingSeedSpiritPainter extends CustomPainter {
     if (taskAction != null) {
       switch (taskAction!) {
         case LevTaskAction.chestStretch:
-          leftAngle = -0.62 + sin(cycle * 0.7) * 0.08;
-          rightAngle = 0.62 - sin(cycle * 0.7) * 0.08;
+          leftAngle = -0.62 + sin(cycle) * 0.08;
+          rightAngle = 0.62 - sin(cycle) * 0.08;
           break;
         case LevTaskAction.soothingTouch:
           leftAngle = -0.84 + sin(cycle * 2.0) * 0.03;
@@ -638,8 +660,8 @@ class LivingSeedSpiritPainter extends CustomPainter {
           rightAngle = 0.58;
           break;
         case LevTaskAction.prayer:
-          leftAngle = -0.74 + sin(cycle * 0.8) * 0.03;
-          rightAngle = 0.74 - sin(cycle * 0.8) * 0.03;
+          leftAngle = -0.74 + sin(cycle) * 0.03;
+          rightAngle = 0.74 - sin(cycle) * 0.03;
           break;
         default:
           break;
@@ -648,67 +670,55 @@ class LivingSeedSpiritPainter extends CustomPainter {
 
     switch (growthStage) {
       case LevGrowthStage.seed:
-        _drawSeedCotyledons(
-          canvas,
-          cycle,
-          effHappy,
-          t,
-          effectiveIsPetting: effectiveIsPetting,
-          touchX: touchX,
-        );
+        // 1. Semilla: sin hojas externas, solo esporas doradas sutiles al acariciar
+        if (effectiveIsPetting) {
+          _drawSeedWarmSpores(canvas, t, touchX: touchX);
+        }
+        break;
+
+      case LevGrowthStage.germinating:
+        // 2. Germinando: sin hojas inferiores aún (su brote crece arriba en StageOrnaments)
+        if (effectiveIsPetting) {
+          _drawSeedWarmSpores(canvas, t, touchX: touchX);
+        }
         break;
 
       case LevGrowthStage.sprout:
-        // Los cotiledones se mueven con curiosidad hacia el dedo y aletean al acariciar
-        final sproutLeft = leftAngle + (touchX * 0.12) + (effectiveIsPetting ? sin(cycle * 14.0) * 0.20 : 0.0);
-        final sproutRight = rightAngle + (touchX * 0.12) - (effectiveIsPetting ? sin(cycle * 14.0) * 0.20 : 0.0);
-        _drawSucculentPair(canvas, sproutLeft, sproutRight, const Size(54, 28), 0.0);
+        // 3. Brote: dos hojitas acunadas abrazando la base inferior (100% sin costura)
+        final cupBreath = sin(cycle * 2.0) * 0.035;
+        final petFlutter = effectiveIsPetting ? sin(cycle * 10.0) * 0.14 : 0.0;
+        final sproutLeft = 0.38 + cupBreath + (touchX * 0.08) + petFlutter + (effWrap * -0.45);
+        final sproutRight = -0.38 - cupBreath + (touchX * 0.08) - petFlutter + (effWrap * 0.45);
+        _drawCuppedBaseLeaves(canvas, sproutLeft, sproutRight, const Size(52, 24), yOffset: 44.0);
         break;
 
-      case LevGrowthStage.seedling:
-        final seedlingLeft = leftAngle + (touchX * 0.10) + (effectiveIsPetting ? sin(cycle * 8.0) * 0.12 : 0.0);
-        final seedlingRight = rightAngle + (touchX * 0.10) - (effectiveIsPetting ? sin(cycle * 8.0) * 0.12 : 0.0);
-        _drawSucculentPair(canvas, seedlingLeft, seedlingRight, const Size(78, 36), 0.0);
+      case LevGrowthStage.bud:
+        // 4. Capullo: 2 hojas externas abiertas en forma de loto (las 2 internas van en _drawFrontCalyx)
+        final bloomBreath = sin(cycle) * 0.055;
+        final petOpen = effectiveIsPetting ? -0.10 + sin(cycle * 8.0) * 0.08 : 0.0;
+        final budLeft = 0.32 + bloomBreath + petOpen + (touchX * 0.08) + (effWrap * -0.50);
+        final budRight = -0.32 - bloomBreath - petOpen + (touchX * 0.08) + (effWrap * 0.50);
+        _drawCuppedBaseLeaves(canvas, budLeft, budRight, const Size(78, 34), yOffset: 50.0);
         break;
 
-      case LevGrowthStage.youngPlant:
-        final youngLeft = leftAngle + (effectiveIsPetting ? sin(cycle * 6.0) * 0.08 : 0.0);
-        final youngRight = rightAngle - (effectiveIsPetting ? sin(cycle * 6.0) * 0.08 : 0.0);
-        _drawSucculentPair(canvas, youngLeft, youngRight, const Size(100, 44), 0.0);
-        break;
-
-      case LevGrowthStage.vibrantPlant:
-        final vibLeft = leftAngle + (effectiveIsPetting ? sin(cycle * 5.0) * 0.10 : 0.0);
-        final vibRight = rightAngle - (effectiveIsPetting ? sin(cycle * 5.0) * 0.10 : 0.0);
-        _drawSucculentPair(canvas, vibLeft, vibRight, const Size(104, 45), 0.0);
-        _drawWingtipBlossoms(canvas, vibLeft, vibRight, 104.0, isBloomed: effectiveIsPetting);
-        break;
-
-      case LevGrowthStage.youngTree:
-        final upperLeft = leftAngle * 0.72 - 0.20 + sin(cycle * 1.4) * 0.04 + (touchX * 0.06);
-        final upperRight = rightAngle * 0.72 + 0.20 - sin(cycle * 1.4) * 0.04 + (touchX * 0.06);
-        _drawSucculentPair(canvas, upperLeft, upperRight, const Size(70, 32), -26.0, hasVeins: true);
-        _drawSucculentPair(canvas, leftAngle, rightAngle, const Size(110, 46), 0.0, hasVeins: true);
-        break;
-
-      case LevGrowthStage.adultTree:
-        final upperLeft = leftAngle * 0.75 - 0.24 + sin(cycle * 1.5) * 0.05 + (touchX * 0.07);
-        final upperRight = rightAngle * 0.75 + 0.24 - sin(cycle * 1.5) * 0.05 + (touchX * 0.07);
-        _drawSucculentPair(canvas, upperLeft, upperRight, const Size(82, 36), -30.0, hasVeins: true);
-        _drawSucculentPair(canvas, leftAngle, rightAngle, const Size(116, 48), 0.0, hasVeins: true);
+      case LevGrowthStage.lev:
+        // 5. Lev icónico: dos alas-hojas amplias desplegadas horizontalmente con elegancia
+        final levLeft = leftAngle + (touchX * 0.08) + (effectiveIsPetting ? sin(cycle * 6.0) * 0.10 : 0.0);
+        final levRight = rightAngle + (touchX * 0.08) - (effectiveIsPetting ? sin(cycle * 6.0) * 0.10 : 0.0);
+        _drawSucculentPair(canvas, levLeft, levRight, const Size(98, 42), 2.0);
         break;
 
       case LevGrowthStage.forestSpirit:
-        // Alas triples celestiales: dinámica polifónica independiente en 3 frecuencias
+        // 6. Espíritu del Bosque: alas triples celestiales polifónicas con frecuencias enteras (3, 2, 1)
         final fanOut = effectiveIsPetting ? 0.28 : 0.0;
-        final upperLeft = -0.68 - fanOut + sin(cycle * 2.2) * 0.08 + (touchY * 0.12);
-        final upperRight = 0.68 + fanOut - sin(cycle * 2.2) * 0.08 - (touchY * 0.12);
+        final upperLeft = -0.68 - fanOut + sin(cycle * 3.0) * 0.075 + (touchY * 0.12);
+        final upperRight = 0.68 + fanOut - sin(cycle * 3.0) * 0.075 - (touchY * 0.12);
 
-        final midLeft = leftAngle - (fanOut * 0.4) + sin(cycle * 1.6 + 1.2) * 0.06;
-        final midRight = rightAngle + (fanOut * 0.4) - sin(cycle * 1.6 + 1.2) * 0.06;
+        final midLeft = leftAngle - (fanOut * 0.4) + sin(cycle * 2.0 + 1.2) * 0.06;
+        final midRight = rightAngle + (fanOut * 0.4) - sin(cycle * 2.0 + 1.2) * 0.06;
 
-        final lowerLeft = -0.22 + (fanOut * 0.6) + sin(cycle * 1.1 + 2.4) * 0.05 - (touchY * 0.08);
-        final lowerRight = 0.22 - (fanOut * 0.6) - sin(cycle * 1.1 + 2.4) * 0.05 + (touchY * 0.08);
+        final lowerLeft = -0.22 + (fanOut * 0.6) + sin(cycle + 2.4) * 0.05 - (touchY * 0.08);
+        final lowerRight = 0.22 - (fanOut * 0.6) - sin(cycle + 2.4) * 0.05 + (touchY * 0.08);
 
         _drawSucculentPair(canvas, upperLeft, upperRight, const Size(90, 38), -44.0, hasVeins: true, celestialGlow: true);
         _drawSucculentPair(canvas, midLeft, midRight, const Size(122, 50), 0.0, hasVeins: true, celestialGlow: true);
@@ -717,63 +727,50 @@ class LivingSeedSpiritPainter extends CustomPainter {
     }
   }
 
-  void _drawSeedCotyledons(
-    Canvas canvas,
-    double cycle,
-    double effHappy,
-    double t, {
-    required bool effectiveIsPetting,
-    required double touchX,
-  }) {
-    // 1. Raíces subterráneas biomórficas que pulsan savia y absorben calor
-    final speed = effectiveIsPetting ? 6.0 : 2.5;
-    final rootPulse = (sin(cycle * speed) + 1.0) * 0.5;
-    final rootPaint = Paint()
-      ..color = const Color(0xFF80E2BF).withValues(alpha: effectiveIsPetting ? 0.80 : (0.45 + rootPulse * 0.35))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = effectiveIsPetting ? 3.0 : 2.4
-      ..strokeCap = StrokeCap.round;
-
-    final rootSpread = effectiveIsPetting ? 8.0 : 0.0;
-    final r1 = Path()..moveTo(-10, 52)..cubicTo(-18 - rootSpread, 68, -26 - rootSpread, 80, -34 - rootSpread, 95);
-    final r2 = Path()..moveTo(0, 54)..cubicTo(3, 72, -4, 90 + rootSpread, 0, 108 + rootSpread);
-    final r3 = Path()..moveTo(10, 52)..cubicTo(18 + rootSpread, 70, 26 + rootSpread, 82, 36 + rootSpread, 96);
-    canvas.drawPath(r1, rootPaint);
-    canvas.drawPath(r2, rootPaint);
-    canvas.drawPath(r3, rootPaint);
-
-    // 2. Cotiledones tiernos que respiran a los costados
-    final wiggle = sin(cycle * 2.5) * 0.08 + (effHappy * sin(cycle * 5.0) * 0.14) + (effectiveIsPetting ? sin(cycle * 10.0) * 0.18 : 0.0);
-    final budPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF388E6E), Color(0xFF80E2BF)],
-      ).createShader(const Rect.fromLTWH(-30, 20, 60, 30));
-
-    canvas.save();
-    canvas.translate(-38, 28);
-    canvas.rotate(-0.35 + wiggle);
-    canvas.drawOval(const Rect.fromLTWH(-18, -9, 20, 14), budPaint);
-    canvas.restore();
-
-    canvas.save();
-    canvas.translate(38, 28);
-    canvas.rotate(0.35 - wiggle);
-    canvas.drawOval(const Rect.fromLTWH(-2, -9, 20, 14), budPaint);
-    canvas.restore();
-
-    // 3. Esporas doradas de luz: si se acaricia, brota un enjambre de 12 esporas radiantes
-    final sporeCount = effectiveIsPetting ? 12 : 6;
-    for (int i = 0; i < sporeCount; i++) {
-      final phase = (t + i / sporeCount.toDouble()) % 1.0;
-      final driftX = touchX * 18.0;
-      final sx = sin(phase * 2 * pi + i * 1.3) * (effectiveIsPetting ? 52 : 36) + driftX;
-      final sy = -40 + phase * (effectiveIsPetting ? 110 : 85);
-      final sporeAlpha = sin(phase * pi) * (effectiveIsPetting ? 0.95 : 0.7);
+  void _drawSeedWarmSpores(Canvas canvas, double t, {required double touchX}) {
+    for (int i = 0; i < 8; i++) {
+      final phase = (t + i / 8.0) % 1.0;
+      final sx = sin(phase * 2 * pi + i * 1.3) * 44.0 + touchX * 14.0;
+      final sy = 20.0 - phase * 75.0;
+      final sporeAlpha = sin(phase * pi) * 0.85;
       final sporePaint = Paint()
-        ..color = (effectiveIsPetting ? const Color(0xFFFFD54F) : const Color(0xFFFFF59D)).withValues(alpha: sporeAlpha)
+        ..color = const Color(0xFFFFE082).withValues(alpha: sporeAlpha)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
-      canvas.drawCircle(Offset(sx, sy), effectiveIsPetting ? 3.4 : 2.4, sporePaint);
+      canvas.drawCircle(Offset(sx, sy), 2.8, sporePaint);
     }
+  }
+
+  /// Hojas acunadas en la base para las etapas Brote y Capullo (fiel a la referencia).
+  void _drawCuppedBaseLeaves(
+    Canvas canvas,
+    double leftAngle,
+    double rightAngle,
+    Size leafSize, {
+    required double yOffset,
+  }) {
+    canvas.save();
+    canvas.translate(-4, yOffset);
+    canvas.rotate(leftAngle);
+    _drawSingleSucculentLeaf(
+      canvas,
+      leafSize,
+      const Color(0xFF1F6A52),
+      const Color(0xFF4BB596),
+      isLeft: true,
+    );
+    canvas.restore();
+
+    canvas.save();
+    canvas.translate(4, yOffset);
+    canvas.rotate(rightAngle);
+    _drawSingleSucculentLeaf(
+      canvas,
+      leafSize,
+      const Color(0xFF1F6A52),
+      const Color(0xFF4BB596),
+      isLeft: false,
+    );
+    canvas.restore();
   }
 
   void _drawSucculentPair(
@@ -892,49 +889,9 @@ class LivingSeedSpiritPainter extends CustomPainter {
     }
   }
 
-  void _drawWingtipBlossoms(Canvas canvas, double leftAngle, double rightAngle, double wingLength, {bool isBloomed = false}) {
-    canvas.save();
-    canvas.translate(-8, 54);
-    canvas.rotate(leftAngle);
-    canvas.translate(-wingLength, 0);
-    _drawMiniBlossom(canvas, isBloomed: isBloomed);
-    canvas.restore();
-
-    canvas.save();
-    canvas.translate(8, 54);
-    canvas.rotate(rightAngle);
-    canvas.translate(wingLength, 0);
-    _drawMiniBlossom(canvas, isBloomed: isBloomed);
-    canvas.restore();
-  }
-
-  void _drawMiniBlossom(Canvas canvas, {bool isBloomed = false}) {
-    final scale = isBloomed ? 1.35 : 1.0;
-    final petalPaint = Paint()..color = const Color(0xFFFFB4C8).withValues(alpha: 0.90);
-    final centerPaint = Paint()..color = const Color(0xFFFFE082);
-
-    for (int i = 0; i < 5; i++) {
-      final angle = i * (2 * pi / 5);
-      final px = cos(angle) * (7.0 * scale);
-      final py = sin(angle) * (7.0 * scale);
-      canvas.drawCircle(Offset(px, py), 4.2 * scale, petalPaint);
-    }
-    canvas.drawCircle(Offset.zero, 3.5 * scale, centerPaint);
-
-    if (isBloomed) {
-      final bloomAura = Paint()
-        ..color = const Color(0xFFFFEB3B).withValues(alpha: 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-      canvas.drawCircle(Offset.zero, 12.0, bloomAura);
-    }
-  }
-
   void _drawStemBase(Canvas canvas) {
-    if (growthStage == LevGrowthStage.seed) {
-      final seedStemPaint = Paint()
-        ..color = const Color(0xFF4A7D6B).withValues(alpha: 0.6)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
-      canvas.drawOval(const Rect.fromLTWH(-12, 48, 24, 12), seedStemPaint);
+    // Solo Lev y Espíritu del Bosque tienen la hoja-raíz central inferior apuntando hacia abajo
+    if (growthStage != LevGrowthStage.lev && growthStage != LevGrowthStage.forestSpirit) {
       return;
     }
 
@@ -958,40 +915,104 @@ class LivingSeedSpiritPainter extends CustomPainter {
     final bulbPath = Path();
 
     if (growthStage == LevGrowthStage.seed) {
-      final rect = const Rect.fromLTWH(-46, -66, 92, 118);
-      bulbPath.addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(44)));
+      // 1. Semilla: gota-semilla pequeñita, cálida y ligeramente inclinada a la derecha (sin rostro)
+      const apex = Offset(10.0, -44.0);
+      bulbPath.moveTo(apex.dx, apex.dy);
+      bulbPath.cubicTo(18.0, -24.0, 34.0, -4.0, 30.0, 14.0);
+      bulbPath.cubicTo(26.0, 30.0, 12.0, 36.0, -2.0, 36.0);
+      bulbPath.cubicTo(-18.0, 36.0, -30.0, 24.0, -28.0, 8.0);
+      bulbPath.cubicTo(-26.0, -10.0, -8.0, -28.0, apex.dx, apex.dy);
+      bulbPath.close();
 
+      final rect = const Rect.fromLTWH(-32, -46, 68, 86);
       final seedShader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        stops: [0.0, 0.45, 1.0],
+        stops: [0.0, 0.44, 0.76, 1.0],
         colors: [
-          Color(0xFFFFF9C4),
-          Color(0xFFFFD54F),
-          Color(0xFFB3731E),
+          Color(0xFFFFD85A),
+          Color(0xFFFFF1A8),
+          Color(0xFF83D5B9),
+          Color(0xFF3E9A7D),
         ],
       ).createShader(rect);
 
       canvas.drawPath(bulbPath, Paint()..shader = seedShader);
 
-      // Latido embrionario cálido y rítmico en el núcleo de la semilla
-      final heartbeat = (sin(t * 6 * pi) + 1.0) * 0.5;
+      // Latido embrionario cálido en el núcleo de la semilla
+      final heartbeat = (sin(t * 4 * pi) + 1.0) * 0.5;
       final heartGlow = Paint()
-        ..color = const Color(0xFFFFE082).withValues(alpha: 0.40 + heartbeat * 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
-      canvas.drawCircle(const Offset(0, -6), 18 + heartbeat * 6, heartGlow);
+        ..color = const Color(0xFFFFF5C0).withValues(alpha: 0.35 + heartbeat * 0.32)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+      canvas.drawCircle(const Offset(2, 0), 13 + heartbeat * 4, heartGlow);
       return;
     }
 
-    const apex = Offset(8.0, -96.0);
-    bulbPath.moveTo(apex.dx, apex.dy);
-    bulbPath.cubicTo(18.0, -70.0, 56.0, -25.0, 56.0, 15.0);
-    bulbPath.cubicTo(56.0, 42.0, 28.0, 58.0, 0.0, 64.0);
-    bulbPath.cubicTo(-28.0, 58.0, -56.0, 42.0, -56.0, 15.0);
-    bulbPath.cubicTo(-56.0, -25.0, -22.0, -70.0, apex.dx, apex.dy);
+    if (growthStage == LevGrowthStage.germinating) {
+      // 2. Germinando: gota-semilla un poco más llena con fisura curva luminosa (sin rostro todavía)
+      const apex = Offset(4.0, -58.0);
+      bulbPath.moveTo(apex.dx, apex.dy);
+      bulbPath.cubicTo(16.0, -34.0, 44.0, -8.0, 42.0, 16.0);
+      bulbPath.cubicTo(40.0, 36.0, 20.0, 46.0, 0.0, 48.0);
+      bulbPath.cubicTo(-22.0, 46.0, -42.0, 34.0, -42.0, 14.0);
+      bulbPath.cubicTo(-42.0, -12.0, -14.0, -36.0, apex.dx, apex.dy);
+      bulbPath.close();
+
+      final rect = const Rect.fromLTWH(-46, -60, 92, 112);
+      final germShader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: [0.0, 0.42, 0.72, 1.0],
+        colors: [
+          Color(0xFFFFD54F),
+          Color(0xFFFFF0A8),
+          Color(0xFF7FD3B6),
+          Color(0xFF2E856A),
+        ],
+      ).createShader(rect);
+
+      canvas.drawPath(bulbPath, Paint()..shader = germShader);
+
+      // Fisura luminosa curva de germinación descendiendo por el frente (2 ciclos exactos)
+      final pulse = (sin(t * 4 * pi) + 1.0) * 0.5;
+      final fissurePath = Path()
+        ..moveTo(4.0, -54.0)
+        ..cubicTo(-8.0, -28.0, -4.0, -2.0, 12.0, 22.0)
+        ..quadraticBezierTo(18.0, 32.0, 14.0, 42.0);
+
+      final fissureGlow = Paint()
+        ..color = const Color(0xFFFFFBE6).withValues(alpha: 0.45 + pulse * 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6.5
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      canvas.drawPath(fissurePath, fissureGlow);
+
+      final fissureCore = Paint()
+        ..color = const Color(0xFF56B898).withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(fissurePath, fissureCore);
+      return;
+    }
+
+    // 3. Brote, 4. Capullo, 5. Lev, 6. Espíritu del Bosque — silueta gota de luz con proporciones por etapa
+    final bool isSprout = growthStage == LevGrowthStage.sprout;
+    final bool isBud = growthStage == LevGrowthStage.bud;
+    final double apexY = isSprout ? -74.0 : (isBud ? -86.0 : -96.0);
+    final double apexX = isSprout ? 0.0 : (isBud ? 2.0 : 6.0);
+    final double sideW = isSprout ? 48.0 : (isBud ? 53.0 : 56.0);
+    final double baseY = isSprout ? 54.0 : (isBud ? 60.0 : 64.0);
+
+    bulbPath.moveTo(apexX, apexY);
+    bulbPath.cubicTo(apexX + 12.0, apexY + 24.0, sideW, -22.0, sideW, 14.0);
+    bulbPath.cubicTo(sideW, baseY - 20.0, sideW * 0.50, baseY - 6.0, 0.0, baseY);
+    bulbPath.cubicTo(-sideW * 0.50, baseY - 6.0, -sideW, baseY - 20.0, -sideW, 14.0);
+    bulbPath.cubicTo(-sideW, -22.0, apexX - 18.0, apexY + 24.0, apexX, apexY);
     bulbPath.close();
 
-    final bulbRect = const Rect.fromLTWH(-60, -100, 120, 170);
+    final bulbRect = Rect.fromLTWH(-60, apexY - 4, 120, baseY - apexY + 10);
 
     List<Color> bulbColors = [
       const Color(0xFFFFCF43),
@@ -1028,15 +1049,22 @@ class LivingSeedSpiritPainter extends CustomPainter {
   }
 
   void _drawFrontCalyx(Canvas canvas, double t) {
-    if (growthStage == LevGrowthStage.seed) return;
+    // Semilla, Germinando y Brote no llevan sépalos frontales de cáliz; Capullo, Lev y Espíritu sí
+    if (growthStage == LevGrowthStage.seed ||
+        growthStage == LevGrowthStage.germinating ||
+        growthStage == LevGrowthStage.sprout) {
+      return;
+    }
 
+    final isBud = growthStage == LevGrowthStage.bud;
+    final breathOpen = isBud ? sin(t * 2 * pi) * 2.5 : 0.0;
     final sepalColor = const Color(0xFF86D5BC);
-    final sepalShade = const Color(0xFF4FA98E);
+    final sepalShade = const Color(0xFF3E987D);
 
     final leftSepal = Path();
-    leftSepal.moveTo(0, 68);
-    leftSepal.cubicTo(-10, 62, -22, 48, -20, 32);
-    leftSepal.cubicTo(-14, 40, -6, 55, 0, 68);
+    leftSepal.moveTo(0, isBud ? 62 : 68);
+    leftSepal.cubicTo(-12 - breathOpen, isBud ? 54 : 62, -26 - breathOpen, isBud ? 36 : 48, -22 - breathOpen, isBud ? 20 : 32);
+    leftSepal.cubicTo(-14, isBud ? 34 : 40, -6, isBud ? 50 : 55, 0, isBud ? 62 : 68);
     leftSepal.close();
 
     final leftPaint = Paint()
@@ -1044,13 +1072,13 @@ class LivingSeedSpiritPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
         colors: [sepalShade, sepalColor],
-      ).createShader(const Rect.fromLTWH(-25, 30, 25, 40));
+      ).createShader(const Rect.fromLTWH(-30, 18, 30, 50));
     canvas.drawPath(leftSepal, leftPaint);
 
     final rightSepal = Path();
-    rightSepal.moveTo(0, 68);
-    rightSepal.cubicTo(10, 62, 22, 48, 20, 32);
-    rightSepal.cubicTo(14, 40, 6, 55, 0, 68);
+    rightSepal.moveTo(0, isBud ? 62 : 68);
+    rightSepal.cubicTo(12 + breathOpen, isBud ? 54 : 62, 26 + breathOpen, isBud ? 36 : 48, 22 + breathOpen, isBud ? 20 : 32);
+    rightSepal.cubicTo(14, isBud ? 34 : 40, 6, isBud ? 50 : 55, 0, isBud ? 62 : 68);
     rightSepal.close();
 
     final rightPaint = Paint()
@@ -1058,10 +1086,10 @@ class LivingSeedSpiritPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
         colors: [sepalShade, sepalColor],
-      ).createShader(const Rect.fromLTWH(0, 30, 25, 40));
+      ).createShader(const Rect.fromLTWH(0, 18, 30, 50));
     canvas.drawPath(rightSepal, rightPaint);
 
-    if (growthStage == LevGrowthStage.adultTree || growthStage == LevGrowthStage.forestSpirit) {
+    if (growthStage == LevGrowthStage.forestSpirit) {
       final centerSepal = Path();
       centerSepal.moveTo(0, 72);
       centerSepal.cubicTo(-8, 56, 0, 42, 0, 38);
@@ -1089,49 +1117,8 @@ class LivingSeedSpiritPainter extends CustomPainter {
     bool isFingerActive = false,
     bool effectiveIsPetting = false,
   }) {
-    if (growthStage == LevGrowthStage.seed) {
-      final babyEyeY = -8.0 + touchGazeOffset.dy * 0.4;
-      final babyEyeDist = 14.0;
-      final babyMouthY = 5.0 + touchGazeOffset.dy * 0.3;
-
-      final babyPaint = Paint()
-        ..color = const Color(0xFF0E382B).withValues(alpha: 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
-        ..strokeCap = StrokeCap.round;
-
-      if (isFingerActive && !effectiveIsPetting && effSleep < 0.3 && effPray < 0.3) {
-        // Bebé semilla abre ojos curiosos tiernos con pupilas y reflejos siguiendo el dedo
-        final babyPupil = Paint()..color = const Color(0xFF0E382B);
-        final babyGlint = Paint()..color = Colors.white;
-        canvas.drawCircle(Offset(-babyEyeDist + touchGazeOffset.dx * 0.4, babyEyeY), 3.4, babyPupil);
-        canvas.drawCircle(Offset(-babyEyeDist - 1.0 + touchGazeOffset.dx * 0.4, babyEyeY - 1.0), 1.2, babyGlint);
-        canvas.drawCircle(Offset(babyEyeDist + touchGazeOffset.dx * 0.4, babyEyeY), 3.4, babyPupil);
-        canvas.drawCircle(Offset(babyEyeDist - 1.0 + touchGazeOffset.dx * 0.4, babyEyeY - 1.0), 1.2, babyGlint);
-      } else {
-        // Ojos durmientes curvos tiernos descansando en paz zen o en oración
-        final leftEyePath = Path()
-          ..moveTo(-babyEyeDist - 5, babyEyeY)
-          ..quadraticBezierTo(-babyEyeDist, babyEyeY + 3.5, -babyEyeDist + 5, babyEyeY);
-        final rightEyePath = Path()
-          ..moveTo(babyEyeDist - 5, babyEyeY)
-          ..quadraticBezierTo(babyEyeDist, babyEyeY + 3.5, babyEyeDist + 5, babyEyeY);
-        canvas.drawPath(leftEyePath, babyPaint);
-        canvas.drawPath(rightEyePath, babyPaint);
-      }
-
-      // Sonrisita de bebé semilla
-      final babyMouth = Path()
-        ..moveTo(-4 + touchGazeOffset.dx * 0.25, babyMouthY)
-        ..quadraticBezierTo(touchGazeOffset.dx * 0.25, babyMouthY + 3.0, 4 + touchGazeOffset.dx * 0.25, babyMouthY);
-      canvas.drawPath(babyMouth, babyPaint);
-
-      // Mejillitas rosadas suaves
-      final babyCheek = Paint()
-        ..color = const Color(0xFFFFAE52).withValues(alpha: isTouchingLev ? 0.65 : 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-      canvas.drawCircle(Offset(-20 + touchGazeOffset.dx * 0.2, babyEyeY + 8), 5, babyCheek);
-      canvas.drawCircle(Offset(20 + touchGazeOffset.dx * 0.2, babyEyeY + 8), 5, babyCheek);
+    // En Semilla y Germinando todavía no aparece el rostro (fiel a la hoja de referencia)
+    if (growthStage == LevGrowthStage.seed || growthStage == LevGrowthStage.germinating) {
       return;
     }
 
@@ -1354,8 +1341,8 @@ class LivingSeedSpiritPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     const rayCount = 8;
     for (int i = 0; i < rayCount; i++) {
-      final angle = (i * 2 * pi / rayCount) + sin(t * pi) * 0.08;
-      final rayLength = 35.0 + sin(t * 3 * pi + i) * 8.0;
+      final angle = (i * 2 * pi / rayCount) + sin(t * 2 * pi) * 0.08;
+      final rayLength = 35.0 + sin(t * 4 * pi + i) * 8.0;
       final rayAlpha = (0.28 + 0.18 * sin(t * 2 * pi + i)).clamp(0.0, 1.0) * effPray;
       rayPaint
         ..strokeWidth = 2.0
@@ -1381,7 +1368,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
 
     // 3. Destello de paz en el centro del pecho
     final crossGlow = Paint()
-      ..color = const Color(0xFFFFD54F).withValues(alpha: (0.50 + sin(t * 3 * pi) * 0.20) * effPray)
+      ..color = const Color(0xFFFFD54F).withValues(alpha: (0.50 + sin(t * 4 * pi) * 0.20) * effPray)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
     canvas.drawCircle(const Offset(0, 18), 12, crossGlow);
     final coreGlint = Paint()
@@ -1398,8 +1385,137 @@ class LivingSeedSpiritPainter extends CustomPainter {
     );
   }
   // --- DIBUJADO DE ACCESORIOS BOTÁNICOS Y DE ABRIGO ---
-  void _drawAccessory(Canvas canvas, double t, LevAccessory accessory) {
-    LevAccessoryPainter.draw(canvas, t, accessory);
+  void _drawAccessory(
+    Canvas canvas,
+    double t,
+    LevAccessory accessory, {
+    required double effHappy,
+    required double effSleep,
+    required double effSad,
+    required double effAnxious,
+    required double effCelebrate,
+    required double effBreath,
+    required bool effectiveIsPetting,
+  }) {
+    LevAccessoryPainter.draw(
+      canvas,
+      t,
+      accessory,
+      growthStage: growthStage,
+      effHappy: effHappy,
+      effSleep: effSleep,
+      effSad: effSad,
+      effAnxious: effAnxious,
+      effCelebrate: effCelebrate,
+      effBreath: effBreath,
+      jumpProgress: jumpProgress,
+      isPetting: effectiveIsPetting,
+    );
+  }
+
+  // --- EFECTOS CINEMÁTICOS DE METAMORFOSIS AL CRECER DE ETAPA ---
+  void _drawEvolutionMetamorphosisFx(Canvas canvas, double progress) {
+    // 1. Acto 1 (0.00 -> 0.36): Esporas luminosas convergiendo hacia el núcleo de Lev
+    if (progress < 0.38) {
+      final p1 = (progress / 0.36).clamp(0.0, 1.0);
+      final easeP1 = Curves.easeInCubic.transform(p1);
+      final motePaint = Paint()..style = PaintingStyle.fill;
+
+      for (int i = 0; i < 12; i++) {
+        final baseAngle = (i * 2.0 * pi / 12.0) + p1 * 1.4;
+        final radius = (112.0 - easeP1 * 88.0) * (0.85 + (i % 3) * 0.12);
+        final mx = cos(baseAngle) * radius;
+        final my = sin(baseAngle) * radius * 0.88 - 8.0;
+        final alpha = (sin(p1 * pi) * 0.85).clamp(0.0, 1.0);
+        motePaint.color = (i.isEven ? const Color(0xFFFFE57F) : const Color(0xFF9AE6C2))
+            .withValues(alpha: alpha);
+        canvas.drawCircle(Offset(mx, my), 2.5 + (1.0 - p1) * 2.5, motePaint);
+      }
+
+      // Núcleo dorado creciente antes del cambio de forma
+      final coreAlpha = (easeP1 * 0.55).clamp(0.0, 1.0);
+      final coreGlow = Paint()
+        ..color = const Color(0xFFFFF3B0).withValues(alpha: coreAlpha)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26);
+      canvas.drawCircle(const Offset(0, -6), 28.0 + easeP1 * 48.0, coreGlow);
+    }
+
+    // 2. Acto 2 (0.28 -> 0.68): Destello botánico cálido en el instante del cambio (0.35)
+    if (progress > 0.28 && progress < 0.68) {
+      final double flashIntensity;
+      if (progress < 0.36) {
+        flashIntensity = Curves.easeInQuad.transform(((progress - 0.28) / 0.08).clamp(0.0, 1.0));
+      } else {
+        flashIntensity = 1.0 - Curves.easeOutCubic.transform(((progress - 0.36) / 0.32).clamp(0.0, 1.0));
+      }
+      final flashRadius = 62.0 + (1.0 - flashIntensity) * 58.0;
+      final flashPaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFFFDE7).withValues(alpha: (0.88 * flashIntensity).clamp(0.0, 1.0)),
+            const Color(0xFFFFE082).withValues(alpha: (0.48 * flashIntensity).clamp(0.0, 1.0)),
+            const Color(0xFF80E2BF).withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.45, 1.0],
+        ).createShader(Rect.fromCircle(center: const Offset(0, -8), radius: flashRadius));
+      canvas.drawCircle(const Offset(0, -8), flashRadius, flashPaint);
+    }
+
+    // 3. Acto 2 y 3 (0.35 -> 1.00): Doble onda expansiva concéntrica y pétalos flotantes
+    if (progress >= 0.35) {
+      final p2 = ((progress - 0.35) / 0.65).clamp(0.0, 1.0);
+      final easeOut = Curves.easeOutCubic.transform(p2);
+
+      // Anillo primario dorado-matcha
+      final ring1Alpha = ((1.0 - easeOut) * 0.72).clamp(0.0, 1.0);
+      final ring1Paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (4.5 * (1.0 - easeOut)).clamp(0.5, 4.5)
+        ..color = const Color(0xFFFFDF73).withValues(alpha: ring1Alpha);
+      canvas.drawCircle(const Offset(0, -6), 24.0 + easeOut * 128.0, ring1Paint);
+
+      // Anillo secundario suave desfasado
+      if (p2 > 0.08) {
+        final p2b = ((p2 - 0.08) / 0.92).clamp(0.0, 1.0);
+        final easeOutB = Curves.easeOutCubic.transform(p2b);
+        final ring2Alpha = ((1.0 - easeOutB) * 0.52).clamp(0.0, 1.0);
+        final ring2Paint = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (2.8 * (1.0 - easeOutB)).clamp(0.4, 2.8)
+          ..color = const Color(0xFF81C784).withValues(alpha: ring2Alpha);
+        canvas.drawCircle(const Offset(0, -6), 18.0 + easeOutB * 104.0, ring2Paint);
+      }
+
+      // 14 pétalos y esporas botánicas que florecen en espiral
+      const petalColors = [
+        Color(0xFFFFE082),
+        Color(0xFF80E2BF),
+        Color(0xFFF4A28C),
+        Color(0xFFA7D7A9),
+      ];
+      final petalPaint = Paint()..style = PaintingStyle.fill;
+      for (int i = 0; i < 14; i++) {
+        final angle = (i * 2.0 * pi / 14.0) + (i.isEven ? 0.18 : -0.14) * easeOut;
+        final speed = 0.75 + (i % 4) * 0.18;
+        final dist = 22.0 + easeOut * 116.0 * speed;
+        final gravityDrift = p2 * p2 * 24.0;
+        final px = cos(angle) * dist;
+        final py = sin(angle) * dist * 0.86 - 10.0 + gravityDrift;
+        final fade = (1.0 - Curves.easeInQuad.transform(p2)).clamp(0.0, 1.0);
+
+        petalPaint.color = petalColors[i % petalColors.length].withValues(alpha: fade * 0.92);
+        canvas.save();
+        canvas.translate(px, py);
+        canvas.rotate(angle + p2 * (i.isEven ? 2.4 : -2.1));
+        final petalW = (5.5 + (i % 3) * 1.6) * (0.65 + 0.35 * fade);
+        final petalH = petalW * 0.55;
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: petalW, height: petalH),
+          petalPaint,
+        );
+        canvas.restore();
+      }
+    }
   }
 
   @override
@@ -1423,6 +1539,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
         oldDelegate.tiredProgress != tiredProgress ||
         oldDelegate.celebrateProgress != celebrateProgress ||
         oldDelegate.prayProgress != prayProgress ||
+        oldDelegate.evolutionProgress != evolutionProgress ||
         oldDelegate.touchNormalizedOffset != touchNormalizedOffset ||
         oldDelegate.isFingerActive != isFingerActive ||
         oldDelegate.touchDistance != touchDistance;

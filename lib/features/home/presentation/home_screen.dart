@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/detox/presentation/phone_down_screen.dart';
 import 'package:lev/features/habits/data/habits_database.dart';
 import 'package:lev/features/habits/presentation/habit_timer_screen.dart';
@@ -64,6 +65,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   late final AnimationController _tiredController;
   late final AnimationController _celebrateController;
   late final AnimationController _prayController;
+  late final AnimationController _evolutionController;
+  LevGrowthStage? _displayedStage;
+  LevGrowthStage? _targetStage;
 
   @override
   void initState() {
@@ -127,6 +131,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       vsync: this,
       duration: const Duration(milliseconds: 650),
     );
+
+    _evolutionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1450),
+    )..addListener(() {
+        // Intercambia el sprite justo en el pico de luz (0.35) para una metamorfosis sin corte
+        if (_targetStage != null &&
+            _displayedStage != _targetStage &&
+            _evolutionController.value >= 0.35) {
+          HapticsHelper.medium();
+          setState(() => _displayedStage = _targetStage);
+        }
+      });
 
     // Escucha de acciones provenientes del Widget de Android
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -273,6 +290,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _tiredController.dispose();
     _celebrateController.dispose();
     _prayController.dispose();
+    _evolutionController.dispose();
     super.dispose();
   }
 
@@ -281,7 +299,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final randHabit = HabitsDatabase.getRandomHabit();
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => HabitTimerScreen(habit: randHabit)),
+      LevPageRoute(builder: (context) => HabitTimerScreen(habit: randHabit)),
     );
   }
 
@@ -323,8 +341,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final sanctuary = ref.watch(sanctuaryProvider);
     final controller = ref.read(sanctuaryProvider.notifier);
 
-    // Escucha de cambios de estado emocional con transiciones naturales
+    // Escucha de cambios de estado emocional y metamorfosis de crecimiento
     ref.listen<SanctuaryState>(sanctuaryProvider, (previous, next) {
+      // Metamorfosis animada en 3 fases al cambiar de etapa de crecimiento
+      if (previous != null && previous.growthStage != next.growthStage) {
+        HapticsHelper.light();
+        _displayedStage = previous.growthStage;
+        _targetStage = next.growthStage;
+        _evolutionController.forward(from: 0.0).then((_) {
+          if (mounted) {
+            setState(() {
+              _displayedStage = next.growthStage;
+              _targetStage = null;
+            });
+            _evolutionController.reset();
+          }
+        });
+      }
       // Abrazo protector
       if (next.emotion == LevEmotion.sheltered) {
         _wrapController.animateTo(1.0, curve: Curves.easeInOutCubic);
@@ -426,30 +459,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     children: [
                       // Etapa de crecimiento de Lev
                       Flexible(
-                        child: InkWell(
+                        child: LevBounceTap(
                           onTap: () => showSanctuaryGrowthDialog(context, ref, sanctuary, onNavigateToTab: widget.onNavigateToTab),
-                          borderRadius: LevTheme.pillRadius,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Color.lerp(
-                                Theme.of(context).brightness == Brightness.dark
-                                    ? LevTheme.levDarkSurface
-                                    : Colors.white,
-                                LevTheme.levDarkSurface,
-                                sleepVal,
-                              ),
-                              borderRadius: LevTheme.pillRadius,
-                              border: Border.all(
-                                color: Color.lerp(
-                                  Theme.of(context).brightness == Brightness.dark
-                                      ? LevTheme.levDarkBorder
-                                      : LevTheme.levBorder,
-                                  LevTheme.levDarkBorder,
-                                  sleepVal,
-                                )!,
-                              ),
-                              boxShadow: LevTheme.softShadow,
+                          useSelectionHaptic: true,
+                          child: LevGlassSurface(
+                            borderRadius: LevTheme.pillRadius,
+                            blurSigma: 10,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            color: Color.lerp(
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? LevTheme.levDarkSurface.withValues(alpha: 0.86)
+                                  : Colors.white.withValues(alpha: 0.88),
+                              LevTheme.levDarkSurface.withValues(alpha: 0.86),
+                              sleepVal,
+                            ),
+                            borderColor: Color.lerp(
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? LevTheme.levDarkBorder
+                                  : LevTheme.levBorder,
+                              LevTheme.levDarkBorder,
+                              sleepVal,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -461,7 +490,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                       ? LevTheme.levMatchaNight
                                       : LevTheme.levMatchaDark,
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 5),
                                 Flexible(
                                   child: Text(
                                     sanctuary.stageName,
@@ -478,7 +507,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 1),
+                                const SizedBox(width: 2),
                                 Icon(
                                   Icons.keyboard_arrow_down_rounded,
                                   size: 14,
@@ -489,32 +518,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 6),
 
                       // Botones de acción derecha
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           // Gotas de cuidado -> Navegar a la Tienda
-                          InkWell(
+                          LevBounceTap(
+                            useSelectionHaptic: true,
                             onTap: () {
-                              HapticsHelper.selection();
                               if (widget.onNavigateToTab != null) {
                                 widget.onNavigateToTab!(2);
                               } else {
                                 showSanctuaryGrowthDialog(context, ref, sanctuary, initialTab: 1, onNavigateToTab: widget.onNavigateToTab);
                               }
                             },
-                            borderRadius: LevTheme.pillRadius,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: Color.lerp(Colors.white, LevTheme.levDarkSurface, sleepVal),
-                                borderRadius: LevTheme.pillRadius,
-                                border: Border.all(
-                                  color: Color.lerp(LevTheme.levBorder, LevTheme.levDarkBorder, sleepVal)!,
-                                ),
-                                boxShadow: LevTheme.softShadow,
+                            child: LevGlassSurface(
+                              borderRadius: LevTheme.pillRadius,
+                              blurSigma: 10,
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                              color: Color.lerp(
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? LevTheme.levDarkSurface.withValues(alpha: 0.86)
+                                    : Colors.white.withValues(alpha: 0.88),
+                                LevTheme.levDarkSurface.withValues(alpha: 0.86),
+                                sleepVal,
+                              ),
+                              borderColor: Color.lerp(
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? LevTheme.levDarkBorder
+                                    : LevTheme.levBorder,
+                                LevTheme.levDarkBorder,
+                                sleepVal,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -525,67 +561,85 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     color: Color(0xFF64B5F6),
                                   ),
                                   const SizedBox(width: 3),
-                                  Text(
-                                    '${sanctuary.careDrops}',
+                                  LevAnimatedNumber(
+                                    value: sanctuary.careDrops,
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color.lerp(LevTheme.levTextDark, LevTheme.levDarkText, sleepVal),
+                                      color: Color.lerp(
+                                        Theme.of(context).brightness == Brightness.dark
+                                            ? LevTheme.levDarkText
+                                            : LevTheme.levTextDark,
+                                        LevTheme.levDarkText,
+                                        sleepVal,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: 6),
 
-                          // Audio ambiental
-                          _HeaderIconBtn(
-                            icon: Icons.graphic_eq_rounded,
-                            tooltip: 'Sonidos del Santuario',
-                            sleepProgress: sleepVal,
-                            onTap: () => showDialog(
-                              context: context,
-                              builder: (context) => const SanctuaryAudioDialog(),
+                          // Cápsula unificada moderna para herramientas del santuario
+                          LevGlassSurface(
+                            borderRadius: LevTheme.pillRadius,
+                            blurSigma: 10,
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                            color: Color.lerp(
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? LevTheme.levDarkSurface.withValues(alpha: 0.86)
+                                  : Colors.white.withValues(alpha: 0.88),
+                              LevTheme.levDarkSurface.withValues(alpha: 0.86),
+                              sleepVal,
                             ),
-                          ),
-                          const SizedBox(width: 3),
-
-                          // Clima dinámico del Santuario
-                          _HeaderIconBtn(
-                            icon: sanctuary.weather.icon,
-                            tooltip: 'Clima: ${sanctuary.weather.label}',
-                            sleepProgress: sleepVal,
-                            onTap: () => showSanctuaryWeatherSheet(context, controller, sanctuary.weather),
-                          ),
-                          const SizedBox(width: 3),
-
-                          // Perfil de Usuario (Nombre y Edad)
-                          _HeaderIconBtn(
-                            icon: Icons.person_outline_rounded,
-                            tooltip: 'Perfil: ${sanctuary.userProfile.name} (${sanctuary.userProfile.stage.shortLabel})',
-                            sleepProgress: sleepVal,
-                            onTap: () => UserProfileSheet.show(context),
-                          ),
-                          const SizedBox(width: 3),
-
-                          // Botón Privacidad y Datos Offline
-                          _HeaderIconBtn(
-                            icon: Icons.shield_outlined,
-                            iconColor: isDarkEffective ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
-                            tooltip: 'Privacidad y datos',
-                            sleepProgress: sleepVal,
-                            onTap: () => showPrivacyOfflineDialog(context),
-                          ),
-                          const SizedBox(width: 3),
-
-                          // Botón SOS / Crisis
-                          _HeaderIconBtn(
-                            icon: Icons.health_and_safety_rounded,
-                            iconColor: const Color(0xFFE57373),
-                            tooltip: 'Líneas de ayuda y SOS',
-                            sleepProgress: sleepVal,
-                            onTap: () => CrisisSosModal.show(context),
+                            borderColor: Color.lerp(
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? LevTheme.levDarkBorder
+                                  : LevTheme.levBorder,
+                              LevTheme.levDarkBorder,
+                              sleepVal,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _HeaderIconBtn(
+                                  icon: Icons.graphic_eq_rounded,
+                                  tooltip: 'Sonidos del Santuario',
+                                  sleepProgress: sleepVal,
+                                  onTap: () => showDialog(
+                                    context: context,
+                                    builder: (context) => const SanctuaryAudioDialog(),
+                                  ),
+                                ),
+                                _HeaderIconBtn(
+                                  icon: sanctuary.weather.icon,
+                                  tooltip: 'Clima: ${sanctuary.weather.label}',
+                                  sleepProgress: sleepVal,
+                                  onTap: () => showSanctuaryWeatherSheet(context, controller, sanctuary.weather),
+                                ),
+                                _HeaderIconBtn(
+                                  icon: Icons.person_outline_rounded,
+                                  tooltip: 'Perfil: ${sanctuary.userProfile.name} (${sanctuary.userProfile.stage.shortLabel})',
+                                  sleepProgress: sleepVal,
+                                  onTap: () => UserProfileSheet.show(context),
+                                ),
+                                _HeaderIconBtn(
+                                  icon: Icons.shield_outlined,
+                                  iconColor: isDarkEffective ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                                  tooltip: 'Privacidad y datos',
+                                  sleepProgress: sleepVal,
+                                  onTap: () => showPrivacyOfflineDialog(context),
+                                ),
+                                _HeaderIconBtn(
+                                  icon: Icons.health_and_safety_rounded,
+                                  iconColor: const Color(0xFFE57373),
+                                  tooltip: 'Líneas de ayuda y SOS',
+                                  sleepProgress: sleepVal,
+                                  onTap: () => CrisisSosModal.show(context),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -675,6 +729,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             _tiredController,
                             _celebrateController,
                             _prayController,
+                            _evolutionController,
                           ]),
                           builder: (context, child) {
                             return CustomPaint(
@@ -686,7 +741,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 bloomingFlowers: sanctuary.bloomingFlowers,
                                 careDrops: sanctuary.careDrops,
                                 isPetting: sanctuary.isPetting,
-                                growthStage: sanctuary.growthStage,
+                                growthStage: _displayedStage ?? sanctuary.growthStage,
                                 growthFactor: sanctuary.growthFactor,
                                 activeDecors: sanctuary.activeDecors,
                                 activeAccessory: sanctuary.activeAccessory,
@@ -707,165 +762,184 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 tiredProgress: _tiredController.value,
                                 celebrateProgress: _celebrateController.value,
                                 prayProgress: _prayController.value,
+                                evolutionProgress: _evolutionController.value,
                               ),
                             );
                           },
                         ),
 
-                    // Indicador de modo oración y confianza bíblica
-                    if (sanctuary.emotion == LevEmotion.praying)
-                      Positioned(
-                        top: 16,
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 400),
-                          opacity: 1.0,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 9),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.94),
-                              borderRadius: LevTheme.pillRadius,
-                              border: Border.all(
-                                color: const Color(0xFFFFD54F),
-                                width: 1.5,
-                              ),
-                              boxShadow: LevTheme.softShadow,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome_rounded,
-                                  size: 17,
-                                  color: Color(0xFFD4AF37),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Momento de Oración y Confianza',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF8D6E00),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                    // Indicador de modo respiración / calma
-                    if (sanctuary.emotion == LevEmotion.breathing ||
-                        sanctuary.emotion == LevEmotion.anxious)
-                      Positioned(
-                        top: 16,
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 400),
-                          opacity: 1.0,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 9),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              borderRadius: LevTheme.pillRadius,
-                              border: Border.all(
-                                color: LevTheme.levMatchaLight,
-                                width: 1.5,
-                              ),
-                              boxShadow: LevTheme.softShadow,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.air_rounded,
-                                  size: 17,
-                                  color: LevTheme.levMatchaDark,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  sanctuary.emotion == LevEmotion.anxious
-                                      ? 'Respirando contigo para calmarte'
-                                      : 'Respiración somática guiada',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: LevTheme.levMatchaDark,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                    // Bocadillo de diálogo orgánico de Lev
+                    // Indicador animado de modo activo (Oración / Respiración / Calma)
                     Positioned(
-                      bottom: 24,
+                      top: 14,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 360),
+                        switchInCurve: Curves.easeOutBack,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, anim) {
+                          return FadeTransition(
+                            opacity: anim,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, -0.35),
+                                end: Offset.zero,
+                              ).animate(anim),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: sanctuary.emotion == LevEmotion.praying
+                            ? LevGlassSurface(
+                                key: const ValueKey('badge_praying'),
+                                borderRadius: LevTheme.pillRadius,
+                                blurSigma: 12,
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                                color: isDarkEffective
+                                    ? LevTheme.levDarkSurface.withValues(alpha: 0.90)
+                                    : Colors.white.withValues(alpha: 0.92),
+                                borderColor: const Color(0xFFFFD54F),
+                                borderWidth: 1.5,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.auto_awesome_rounded,
+                                      size: 17,
+                                      color: Color(0xFFD4AF37),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Momento de Oración y Confianza',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDarkEffective
+                                            ? const Color(0xFFFFE082)
+                                            : const Color(0xFF8D6E00),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : (sanctuary.emotion == LevEmotion.breathing ||
+                                    sanctuary.emotion == LevEmotion.anxious)
+                                ? LevGlassSurface(
+                                    key: ValueKey('badge_${sanctuary.emotion.name}'),
+                                    borderRadius: LevTheme.pillRadius,
+                                    blurSigma: 12,
+                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                                    color: isDarkEffective
+                                        ? LevTheme.levDarkSurface.withValues(alpha: 0.90)
+                                        : Colors.white.withValues(alpha: 0.90),
+                                    borderColor: isDarkEffective
+                                        ? LevTheme.levMatchaNight.withValues(alpha: 0.5)
+                                        : LevTheme.levMatchaLight,
+                                    borderWidth: 1.5,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.air_rounded,
+                                          size: 17,
+                                          color: isDarkEffective
+                                              ? LevTheme.levMatchaNight
+                                              : LevTheme.levMatchaDark,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          sanctuary.emotion == LevEmotion.anxious
+                                              ? 'Respirando contigo para calmarte'
+                                              : 'Respiración somática guiada',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: isDarkEffective
+                                                ? LevTheme.levMatchaNight
+                                                : LevTheme.levMatchaDark,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : const SizedBox.shrink(key: ValueKey('badge_empty')),
+                      ),
+                    ),
+
+                    // Bocadillo de diálogo orgánico de Lev con glassmorphism y morphing suave
+                    Positioned(
+                      bottom: 22,
                       left: 24,
                       right: 24,
                       child: Center(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 320),
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.12),
-                                  end: Offset.zero,
-                                ).animate(CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutCubic,
-                                )),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: Container(
-                            key: ValueKey(sanctuary.dialogue),
-                            constraints: const BoxConstraints(maxWidth: 340),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 13),
-                            decoration: BoxDecoration(
+                        child: AnimatedSize(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 340),
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.12),
+                                    end: Offset.zero,
+                                  ).animate(CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutCubic,
+                                  )),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: LevGlassSurface(
+                              key: ValueKey(sanctuary.dialogue),
+                              constraints: const BoxConstraints(maxWidth: 340),
+                              borderRadius: LevTheme.cardRadius,
+                              blurSigma: 14,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 13),
                               color: Color.lerp(
-                                Colors.white.withValues(alpha: 0.94),
-                                LevTheme.levDarkSurface.withValues(alpha: 0.94),
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? LevTheme.levDarkSurface.withValues(alpha: 0.88)
+                                    : Colors.white.withValues(alpha: 0.88),
+                                LevTheme.levDarkSurface.withValues(alpha: 0.90),
                                 sleepVal,
                               ),
-                              borderRadius: LevTheme.cardRadius,
-                              border: Border.all(
-                                color: Color.lerp(LevTheme.levBorder, LevTheme.levDarkBorder, sleepVal)!,
-                                width: 1.0,
+                              borderColor: Color.lerp(
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? LevTheme.levDarkBorder
+                                    : Colors.white.withValues(alpha: 0.78),
+                                LevTheme.levDarkBorder,
+                                sleepVal,
                               ),
-                              boxShadow: LevTheme.softShadow,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _getDialogueIcon(sanctuary.emotion, sanctuary.isPetting),
-                                  size: 18,
-                                  color: _getDialogueIconColor(sanctuary.emotion, sanctuary.isPetting),
-                                ),
-                                const SizedBox(width: 10),
-                                Flexible(
-                                  child: Text(
-                                    sanctuary.dialogue,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: Color.lerp(
-                                        LevTheme.levTextDark,
-                                        LevTheme.levDarkText,
-                                        sleepVal,
-                                      ),
-                                      height: 1.35,
-                                    ),
-                                    textAlign: TextAlign.left,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _getDialogueIcon(sanctuary.emotion, sanctuary.isPetting),
+                                    size: 18,
+                                    color: _getDialogueIconColor(sanctuary.emotion, sanctuary.isPetting),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 10),
+                                  Flexible(
+                                    child: Text(
+                                      sanctuary.dialogue,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color.lerp(
+                                          Theme.of(context).brightness == Brightness.dark
+                                              ? LevTheme.levDarkText
+                                              : LevTheme.levTextDark,
+                                          LevTheme.levDarkText,
+                                          sleepVal,
+                                        ),
+                                        height: 1.38,
+                                      ),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -878,29 +952,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ),
 
-            // --- BARRA DE ACCIONES CON ICONOS Y MICRO-ANIMACIONES ---
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: [
-                    _buildPillAction(
-                      icon: Icons.phone_android_rounded,
-                      label: 'Soltar Móvil',
-                      accentColor: LevTheme.levMatchaDark,
-                      isActive: false,
-                      sleepProgress: sleepVal,
-                      onTap: () {
-                        HapticsHelper.selection();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const PhoneDownScreen(),
-                          ),
-                        );
-                      },
-                    ),
+            // --- BARRA DE ACCIONES CON ICONOS, FADE LATERAL Y MICRO-ANIMACIONES ---
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 14),
+              child: ShaderMask(
+                shaderCallback: (Rect bounds) {
+                  return const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Colors.transparent,
+                      Colors.white,
+                      Colors.white,
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, 0.04, 0.96, 1.0],
+                  ).createShader(bounds);
+                },
+                blendMode: BlendMode.dstIn,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: [
+                      _buildPillAction(
+                        icon: Icons.phone_android_rounded,
+                        label: 'Soltar Móvil',
+                        accentColor: LevTheme.levMatchaDark,
+                        isActive: false,
+                        sleepProgress: sleepVal,
+                        onTap: () {
+                          HapticsHelper.selection();
+                          Navigator.of(context).push(
+                            LevPageRoute(
+                              builder: (_) => const PhoneDownScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     const SizedBox(width: 8),
                     _buildPillAction(
                       icon: Icons.air_rounded,
@@ -1008,6 +1098,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ],
                 ),
               ),
+              ),
             ),
           ],
         ),
@@ -1081,14 +1172,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final baseIcon = isDarkTheme ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
     final targetIcon = LevTheme.levMatchaNight;
 
-    return InkWell(
-      onTap: () {
-        HapticsHelper.light();
-        onTap();
-      },
-      borderRadius: LevTheme.pillRadius,
+    return LevBounceTap(
+      onTap: onTap,
+      pressedScale: 0.93,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isActive
@@ -1106,12 +1195,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isActive
-                  ? Colors.white
-                  : Color.lerp(baseIcon, targetIcon, sleepProgress),
+            AnimatedScale(
+              scale: isActive ? 1.12 : 1.0,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutBack,
+              child: Icon(
+                icon,
+                size: 16,
+                color: isActive
+                    ? Colors.white
+                    : Color.lerp(baseIcon, targetIcon, sleepProgress),
+              ),
             ),
             const SizedBox(width: 7),
             Text(
@@ -1149,35 +1243,26 @@ class _HeaderIconBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
-    final baseBg = isDarkTheme ? LevTheme.levDarkSurface : Colors.white;
-    final targetBg = LevTheme.levDarkSurface;
-    final baseBorder = isDarkTheme ? LevTheme.levDarkBorder : LevTheme.levBorder;
-    final targetBorder = LevTheme.levDarkBorder;
     final baseText = isDarkTheme ? LevTheme.levDarkText : LevTheme.levTextDark;
     final targetText = LevTheme.levDarkText;
 
-    return IconButton(
-      tooltip: tooltip,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-      splashRadius: 18,
-      icon: Container(
-        padding: const EdgeInsets.all(7),
-        decoration: BoxDecoration(
-          color: Color.lerp(baseBg, targetBg, sleepProgress),
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: Color.lerp(baseBorder, targetBorder, sleepProgress)!,
+    return Tooltip(
+      message: tooltip,
+      child: LevBounceTap(
+        onTap: onTap,
+        pressedScale: 0.85,
+        child: SizedBox(
+          width: 30,
+          height: 28,
+          child: Center(
+            child: Icon(
+              icon,
+              size: 16,
+              color: iconColor ?? Color.lerp(baseText, targetText, sleepProgress),
+            ),
           ),
-          boxShadow: LevTheme.softShadow,
-        ),
-        child: Icon(
-          icon,
-          size: 15,
-          color: iconColor ?? Color.lerp(baseText, targetText, sleepProgress),
         ),
       ),
-      onPressed: onTap,
     );
   }
 }

@@ -2,7 +2,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 
-/// Pintor vectorial especializado para los ornamentos y atributos de las 8 etapas evolutivas de Lev.
+/// Pintor vectorial especializado para los ornamentos y animaciones únicas
+/// de las 6 etapas reales de Lev:
+/// Semilla → Germinando → Brote → Capullo → Lev → Espíritu del Bosque.
 class LevStageOrnamentsPainter {
   const LevStageOrnamentsPainter._();
 
@@ -20,86 +22,72 @@ class LevStageOrnamentsPainter {
 
     switch (growthStage) {
       case LevGrowthStage.seed:
-        final nubPulse = sin(cycle * (effectiveIsPetting ? 6.0 : 3.0)) * 2.0;
-        final nubPaint = Paint()
-          ..color = (effectiveIsPetting ? const Color(0xFFFFD54F) : const Color(0xFF80E2BF))
-              .withValues(alpha: effectiveIsPetting ? 0.95 : 0.85);
-        canvas.drawCircle(Offset(0, -66 - nubPulse), effectiveIsPetting ? 7.0 : 5.5, nubPaint);
+        // 1. Semilla pura sin ornamentos arriba; al acariciar emite un pulso cálido en la punta
+        if (effectiveIsPetting) {
+          final pulse = (sin(cycle * 6.0) + 1.0) * 0.5;
+          final shimmerPaint = Paint()
+            ..color = const Color(0xFFFFE082).withValues(alpha: 0.45 + pulse * 0.35)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+          canvas.drawCircle(const Offset(10, -44), 6.0 + pulse * 4.0, shimmerPaint);
+        }
+        break;
+
+      case LevGrowthStage.germinating:
+        // 2. Germinando: tallo curvo fino con 2 hojitas asimétricas recién nacidas
+        _drawGerminatingSprout(
+          canvas,
+          cycle,
+          effectiveIsPetting: effectiveIsPetting,
+          touchX: touchX,
+          touchY: touchY,
+        );
         break;
 
       case LevGrowthStage.sprout:
-        _drawSproutDewdrops(
-          canvas,
-          cycle,
-          effectiveIsPetting: effectiveIsPetting,
-          touchX: touchX,
-          isFingerActive: isFingerActive,
-        );
-        break;
-
-      case LevGrowthStage.seedling:
-        _drawSeedlingAntenna(
+        // 3. Brote: tallo erguido con 2 hojitas simétricas redondeadas que aletean
+        _drawSproutTwinLeaves(
           canvas,
           cycle,
           effectiveIsPetting: effectiveIsPetting,
           touchX: touchX,
           touchY: touchY,
-          isFingerActive: isFingerActive,
         );
         break;
 
-      case LevGrowthStage.youngPlant:
-        _drawYoungPlantEars(
+      case LevGrowthStage.bud:
+        // 4. Capullo: antena curva verde con orbe dorado brillante arriba
+        _drawGoldenStamen(
           canvas,
           cycle,
+          baseOffset: const Offset(2.0, -84.0),
+          stemHeight: 34.0,
+          curveX: 14.0,
+          orbRadius: 5.5,
           effectiveIsPetting: effectiveIsPetting,
           touchX: touchX,
-          isFingerActive: isFingerActive,
+          touchY: touchY,
+          isTallLev: false,
         );
         break;
 
-      case LevGrowthStage.vibrantPlant:
-        _drawSwirlingPetals(
+      case LevGrowthStage.lev:
+        // 5. Lev icónico: antena S-curva esbelta con esfera dorada luminosa
+        _drawGoldenStamen(
           canvas,
-          t,
+          cycle,
+          baseOffset: const Offset(6.0, -94.0),
+          stemHeight: 40.0,
+          curveX: 8.0,
+          orbRadius: 5.2,
           effectiveIsPetting: effectiveIsPetting,
           touchX: touchX,
           touchY: touchY,
-          isFingerActive: isFingerActive,
-        );
-        break;
-
-      case LevGrowthStage.youngTree:
-        _drawResonantForeheadGem(
-          canvas,
-          t,
-          effectiveIsPetting: effectiveIsPetting,
-          touchX: touchX,
-          touchY: touchY,
-          isFingerActive: isFingerActive,
-        );
-        break;
-
-      case LevGrowthStage.adultTree:
-        _drawFloralCirclet(
-          canvas,
-          t,
-          effectiveIsPetting: effectiveIsPetting,
-          touchX: touchX,
-          touchY: touchY,
-          isFingerActive: isFingerActive,
-        );
-        _drawCanopyLightMotes(
-          canvas,
-          t,
-          effectiveIsPetting: effectiveIsPetting,
-          touchX: touchX,
-          touchY: touchY,
-          isFingerActive: isFingerActive,
+          isTallLev: true,
         );
         break;
 
       case LevGrowthStage.forestSpirit:
+        // 6. Espíritu del Bosque: forma madura celestial (2ª foto)
         _drawDivineCrown(
           canvas,
           t,
@@ -118,206 +106,215 @@ class LevStageOrnamentsPainter {
     }
   }
 
-  static void _drawSproutDewdrops(
-    Canvas canvas,
-    double cycle, {
-    required bool effectiveIsPetting,
-    required double touchX,
-    required bool isFingerActive,
-  }) {
-    final speed = effectiveIsPetting ? 12.0 : 3.0;
-    final glint = (sin(cycle * speed) + 1.0) * 0.5;
-    final dewdropPaint = Paint()
-      ..color = Colors.white.withValues(alpha: effectiveIsPetting ? 0.95 : (0.55 + glint * 0.40))
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1);
-
-    final shiftX = touchX * 4.0;
-    final tremble = effectiveIsPetting ? sin(cycle * 16.0) * 1.8 : 0.0;
-
-    canvas.drawCircle(Offset(-42 + shiftX, 38 + tremble), effectiveIsPetting ? 4.5 : 3.5, dewdropPaint);
-    canvas.drawCircle(Offset(42 + shiftX, 38 - tremble), effectiveIsPetting ? 4.5 : 3.5, dewdropPaint);
-
-    // Salpicaduras de micro-rocío si se acaricia
-    if (effectiveIsPetting) {
-      final sprayPaint = Paint()
-        ..color = const Color(0xFFE0F7FA).withValues(alpha: 0.70)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
-      for (int i = 0; i < 4; i++) {
-        final a = (cycle * 2.0 + i * (pi / 2));
-        canvas.drawCircle(Offset(-42 + cos(a) * 7.0, 38 + sin(a) * 7.0), 1.5, sprayPaint);
-        canvas.drawCircle(Offset(42 + cos(a) * 7.0, 38 + sin(a) * 7.0), 1.5, sprayPaint);
-      }
-    }
-  }
-
-  static void _drawSeedlingAntenna(
+  /// Etapa 2 (Germinando): tallito curvo emergiendo del ápice con dos hojitas asimétricas.
+  static void _drawGerminatingSprout(
     Canvas canvas,
     double cycle, {
     required bool effectiveIsPetting,
     required double touchX,
     required double touchY,
-    required bool isFingerActive,
   }) {
-    final bob = sin(cycle * (effectiveIsPetting ? 5.0 : 2.0)) * 3.5;
-    // La antena apunta dinámicamente en dirección al dedo
-    final targetBendX = (touchX * 18.0).clamp(-22.0, 22.0);
-    final targetBendY = (touchY * 8.0).clamp(-12.0, 12.0);
+    final sway = sin(cycle * (effectiveIsPetting ? 6.0 : 1.0) + 0.3) * (effectiveIsPetting ? 6.5 : 3.0);
+    final leanX = (touchX * 10.0).clamp(-12.0, 12.0);
+    final stretchY = (touchY * 4.0).clamp(-6.0, 4.0);
 
-    // Pirueta en bucle cuando está siendo acariciado
-    final petAcrobatics = effectiveIsPetting ? sin(cycle * 8.0) * 12.0 : 0.0;
+    const base = Offset(4.0, -56.0);
+    final tip = Offset(base.dx + 4.0 + sway * 0.6 + leanX * 0.5, base.dy - 24.0 + stretchY);
 
-    final tipX = 2.0 + targetBendX + petAcrobatics;
-    final tipY = -125.0 + bob + targetBendY;
+    final stemPath = Path()
+      ..moveTo(base.dx, base.dy)
+      ..quadraticBezierTo(
+        base.dx - 4.0 + leanX * 0.3,
+        base.dy - 14.0,
+        tip.dx,
+        tip.dy,
+      );
 
-    final antennaPath = Path()
-      ..moveTo(0, -96)
+    final stemPaint = Paint()
+      ..color = const Color(0xFF4CAF8F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(stemPath, stemPaint);
+
+    // Hojita izquierda (más baja y redondeada)
+    final flutter = effectiveIsPetting ? sin(cycle * 10.0) * 0.18 : sin(cycle + 0.5) * 0.06;
+    canvas.save();
+    canvas.translate(tip.dx - 1.0, tip.dy + 2.0);
+    canvas.rotate(-0.55 + flutter);
+    _drawMiniLeaf(canvas, width: 17.0, height: 10.0, isLeft: true);
+    canvas.restore();
+
+    // Hojita derecha (un poco más alta y erguida, asimétrica fiel a la referencia)
+    canvas.save();
+    canvas.translate(tip.dx + 1.0, tip.dy);
+    canvas.rotate(0.42 - flutter * 1.15);
+    _drawMiniLeaf(canvas, width: 19.0, height: 11.0, isLeft: false);
+    canvas.restore();
+
+    // Destellos de rocío al acariciar
+    if (effectiveIsPetting) {
+      final dewPaint = Paint()
+        ..color = const Color(0xFFFFF59D).withValues(alpha: 0.85)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+      canvas.drawCircle(Offset(tip.dx - 14, tip.dy - 8), 2.5, dewPaint);
+      canvas.drawCircle(Offset(tip.dx + 16, tip.dy - 12), 2.2, dewPaint);
+    }
+  }
+
+  /// Etapa 3 (Brote): tallo vertical con dos hojitas simétricas redondeadas que rebotan.
+  static void _drawSproutTwinLeaves(
+    Canvas canvas,
+    double cycle, {
+    required bool effectiveIsPetting,
+    required double touchX,
+    required double touchY,
+  }) {
+    final bob = sin(cycle * (effectiveIsPetting ? 6.0 : 2.0)) * (effectiveIsPetting ? 4.5 : 2.4);
+    final leanX = (touchX * 12.0).clamp(-14.0, 14.0);
+    final stretchY = (touchY * 4.0).clamp(-6.0, 4.0);
+
+    const base = Offset(0.0, -72.0);
+    final tip = Offset(base.dx + leanX * 0.45, base.dy - 24.0 + bob + stretchY);
+
+    final stemPath = Path()
+      ..moveTo(base.dx, base.dy)
+      ..quadraticBezierTo(
+        base.dx + leanX * 0.2,
+        base.dy - 12.0,
+        tip.dx,
+        tip.dy,
+      );
+
+    final stemPaint = Paint()
+      ..color = const Color(0xFF42A88A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(stemPath, stemPaint);
+
+    final flap = effectiveIsPetting
+        ? sin(cycle * 12.0) * 0.24
+        : sin(cycle * 2.0 + 0.4) * 0.08;
+
+    // Hoja izquierda simétrica
+    canvas.save();
+    canvas.translate(tip.dx, tip.dy);
+    canvas.rotate(-0.48 - flap + leanX * 0.015);
+    _drawMiniLeaf(canvas, width: 24.0, height: 15.0, isLeft: true);
+    canvas.restore();
+
+    // Hoja derecha simétrica
+    canvas.save();
+    canvas.translate(tip.dx, tip.dy);
+    canvas.rotate(0.48 + flap + leanX * 0.015);
+    _drawMiniLeaf(canvas, width: 24.0, height: 15.0, isLeft: false);
+    canvas.restore();
+  }
+
+  /// Dibuja una hojita botánica redondeada con degradado menta-esmeralda.
+  static void _drawMiniLeaf(
+    Canvas canvas, {
+    required double width,
+    required double height,
+    required bool isLeft,
+  }) {
+    final sign = isLeft ? -1.0 : 1.0;
+    final w = width * sign;
+    final h = height;
+
+    final path = Path()
+      ..moveTo(0, 0)
+      ..cubicTo(w * 0.25, -h * 0.85, w * 0.90, -h * 0.70, w, -h * 0.15)
+      ..cubicTo(w * 0.88, h * 0.55, w * 0.25, h * 0.45, 0, 0)
+      ..close();
+
+    final rect = Rect.fromCenter(center: Offset(w * 0.5, -h * 0.1), width: width, height: height * 1.4);
+    final paint = Paint()
+      ..shader = LinearGradient(
+        begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
+        end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
+        colors: const [Color(0xFF2D8C70), Color(0xFF68CAAE)],
+      ).createShader(rect);
+
+    canvas.drawPath(path, paint);
+  }
+
+  /// Etapas 4 (Capullo) y 5 (Lev): antena curva verde coronada por un orbe dorado luminoso.
+  static void _drawGoldenStamen(
+    Canvas canvas,
+    double cycle, {
+    required Offset baseOffset,
+    required double stemHeight,
+    required double curveX,
+    required double orbRadius,
+    required bool effectiveIsPetting,
+    required double touchX,
+    required double touchY,
+    required bool isTallLev,
+  }) {
+    final swaySpeed = effectiveIsPetting ? 6.0 : (isTallLev ? 1.0 : 2.0);
+    final sway = sin(cycle * swaySpeed + (isTallLev ? 0.4 : 0.0)) * (effectiveIsPetting ? 8.0 : 3.2);
+    final targetBendX = (touchX * 16.0).clamp(-20.0, 20.0);
+    final targetBendY = (touchY * 6.0).clamp(-10.0, 8.0);
+
+    final tipX = baseOffset.dx + curveX + sway + targetBendX * 0.65;
+    final tipY = baseOffset.dy - stemHeight + targetBendY * 0.5;
+
+    final stemPath = Path()
+      ..moveTo(baseOffset.dx, baseOffset.dy)
       ..cubicTo(
-        -4 + targetBendX * 0.4,
-        -108,
-        6 + targetBendX * 0.7,
-        -118 + bob + targetBendY * 0.5,
+        baseOffset.dx - (isTallLev ? 6.0 : 2.0) + targetBendX * 0.25,
+        baseOffset.dy - stemHeight * 0.45,
+        baseOffset.dx + curveX * 0.85 + sway * 0.6 + targetBendX * 0.45,
+        baseOffset.dy - stemHeight * 0.80,
         tipX,
         tipY,
       );
 
-    final antennaPaint = Paint()
-      ..color = effectiveIsPetting ? const Color(0xFF69F0AE) : const Color(0xFF80E2BF)
+    final stemPaint = Paint()
+      ..color = effectiveIsPetting ? const Color(0xFF5CE0B3) : const Color(0xFF53BA9C)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = effectiveIsPetting ? 2.8 : 2.4
+      ..strokeWidth = isTallLev ? 3.0 : 3.4
       ..strokeCap = StrokeCap.round;
-    canvas.drawPath(antennaPath, antennaPaint);
+    canvas.drawPath(stemPath, stemPaint);
 
-    final pearlPaint = Paint()
-      ..color = effectiveIsPetting ? const Color(0xFFFFEB3B) : const Color(0xFFFFF59D);
-    canvas.drawCircle(Offset(tipX, tipY), effectiveIsPetting ? 5.0 : 3.5, pearlPaint);
+    // Halo suave del orbe dorado
+    final pulse = (sin(cycle * (effectiveIsPetting ? 5.0 : 2.0)) + 1.0) * 0.5;
+    final haloPaint = Paint()
+      ..color = const Color(0xFFFFE082).withValues(alpha: effectiveIsPetting ? 0.65 : (0.35 + pulse * 0.20))
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+    canvas.drawCircle(Offset(tipX, tipY), orbRadius * (effectiveIsPetting ? 2.1 : 1.65), haloPaint);
 
-    // Chispas de alegría estelar al acariciar
+    // Orbe dorado luminoso
+    final orbPaint = Paint()
+      ..color = effectiveIsPetting ? const Color(0xFFFFEB3B) : const Color(0xFFFFE57F);
+    canvas.drawCircle(Offset(tipX, tipY), orbRadius + (effectiveIsPetting ? 1.0 : 0.0), orbPaint);
+
+    // Brillo interior blanco suave
+    canvas.drawCircle(
+      Offset(tipX - orbRadius * 0.25, tipY - orbRadius * 0.25),
+      orbRadius * 0.35,
+      Paint()..color = Colors.white.withValues(alpha: 0.85),
+    );
+
+    // Chispas solares delicadas al acariciar
     if (effectiveIsPetting) {
       final sparkPaint = Paint()
         ..color = const Color(0xFFFFF59D).withValues(alpha: 0.85)
-        ..strokeWidth = 1.4
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke;
       for (int i = 0; i < 4; i++) {
-        final a = (cycle * 3.0 + i * (pi / 2));
-        final px = tipX + cos(a) * 9.0;
-        final py = tipY + sin(a) * 9.0;
-        canvas.drawLine(Offset(tipX, tipY), Offset(px, py), sparkPaint);
+        final a = (cycle * 2.0 + i * (pi / 2));
+        final px = tipX + cos(a) * (orbRadius + 7.0);
+        final py = tipY + sin(a) * (orbRadius + 7.0);
+        canvas.drawLine(
+          Offset(tipX + cos(a) * (orbRadius + 2.0), tipY + sin(a) * (orbRadius + 2.0)),
+          Offset(px, py),
+          sparkPaint,
+        );
       }
-    }
-  }
-
-  static void _drawYoungPlantEars(
-    Canvas canvas,
-    double cycle, {
-    required bool effectiveIsPetting,
-    required double touchX,
-    required bool isFingerActive,
-  }) {
-    // La oreja más cercana se asoma curiosa hacia la dirección táctil
-    final earBias = (touchX * 0.25).clamp(-0.35, 0.35);
-    // Si se acaricia, ambas orejitas aletean en un ronroneo cadencioso
-    final purrFlutter = effectiveIsPetting ? sin(cycle * 10.0) * 0.16 : 0.0;
-    final twitch = sin(cycle * 4.0).abs() * 0.08;
-
-    final earPaint = Paint()
-      ..color = effectiveIsPetting
-          ? const Color(0xFF4DB6AC).withValues(alpha: 0.95)
-          : const Color(0xFF45A586).withValues(alpha: 0.85);
-
-    canvas.save();
-    canvas.translate(-14, -86);
-    canvas.rotate(-0.45 - twitch + earBias + purrFlutter);
-    canvas.drawOval(const Rect.fromLTWH(-10, -6, 12, 8), earPaint);
-    canvas.restore();
-
-    canvas.save();
-    canvas.translate(14, -86);
-    canvas.rotate(0.45 + twitch + earBias - purrFlutter);
-    canvas.drawOval(const Rect.fromLTWH(-2, -6, 12, 8), earPaint);
-    canvas.restore();
-  }
-
-  static void _drawSwirlingPetals(
-    Canvas canvas,
-    double t, {
-    required bool effectiveIsPetting,
-    required double touchX,
-    required double touchY,
-    required bool isFingerActive,
-  }) {
-    final petalPaint = Paint()
-      ..color = (effectiveIsPetting ? const Color(0xFFFF80AB) : const Color(0xFFFFC1D1))
-          .withValues(alpha: effectiveIsPetting ? 0.95 : 0.80);
-
-    final speedMult = effectiveIsPetting ? 1.8 : 1.0;
-    final attractX = touchX * 42.0;
-    final attractY = touchY * 28.0;
-
-    for (int i = 0; i < 6; i++) {
-      final p = ((t * speedMult) + (i / 6.0)) % 1.0;
-      final angle = p * 2 * pi;
-      final radius = (effectiveIsPetting ? 68.0 : 55.0) + sin(p * 4 * pi) * 16.0;
-      final px = cos(angle) * radius + attractX * 0.45;
-      final py = -20.0 + sin(angle) * (radius * 0.5) + (p * 20.0 - 10.0) + attractY * 0.45;
-
-      canvas.save();
-      canvas.translate(px, py);
-      canvas.rotate(angle * 2.0);
-      canvas.drawOval(const Rect.fromLTWH(-4, -2.5, 8, 5), petalPaint);
-      canvas.restore();
-    }
-  }
-
-  static void _drawResonantForeheadGem(
-    Canvas canvas,
-    double t, {
-    required bool effectiveIsPetting,
-    required double touchX,
-    required double touchY,
-    required bool isFingerActive,
-  }) {
-    final cycle = t * 2 * pi;
-    final pulseSpeed = effectiveIsPetting ? 5.0 : 2.5;
-    final pulse = (sin(cycle * pulseSpeed) + 1.0) * 0.5;
-
-    final ringPaint = Paint()
-      ..color = (effectiveIsPetting ? const Color(0xFFFFC107) : const Color(0xFFFFD54F))
-          .withValues(alpha: (effectiveIsPetting ? 0.55 : 0.35) * (1.0 - pulse))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = effectiveIsPetting ? 2.2 : 1.5;
-
-    final targetShift = Offset(touchX * 10.0, touchY * 6.0);
-    canvas.drawCircle(const Offset(0, -52) + targetShift * 0.4, 8.0 + pulse * 14.0, ringPaint);
-
-    final gemPaint = Paint()
-      ..color = effectiveIsPetting ? const Color(0xFFFFB300) : const Color(0xFFFFCA28)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, effectiveIsPetting ? 4 : 2);
-    canvas.drawCircle(const Offset(0, -52), effectiveIsPetting ? 5.8 : 4.5, gemPaint);
-    canvas.drawCircle(const Offset(-1, -53), 1.8, Paint()..color = Colors.white);
-  }
-
-  static void _drawCanopyLightMotes(
-    Canvas canvas,
-    double t, {
-    required bool effectiveIsPetting,
-    required double touchX,
-    required double touchY,
-    required bool isFingerActive,
-  }) {
-    final count = effectiveIsPetting ? 9 : 7;
-    final attractX = touchX * 42.0;
-    final attractY = touchY * 30.0;
-
-    for (int i = 0; i < count; i++) {
-      final phase = (t + (i * (1.0 / count))) % 1.0;
-      final angle = (i * (2 * pi / count)) + (phase * pi);
-      final mx = cos(angle) * (50.0 + sin(phase * 2 * pi) * 20.0) + attractX * 0.35;
-      final my = -60.0 + sin(angle) * 35.0 + attractY * 0.35;
-      final alpha = sin(phase * pi) * (effectiveIsPetting ? 0.95 : 0.75);
-      final motePaint = Paint()
-        ..color = (effectiveIsPetting ? const Color(0xFFB9F6CA) : const Color(0xFFC8E6C9)).withValues(alpha: alpha)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-      canvas.drawCircle(Offset(mx, my), effectiveIsPetting ? 4.0 : 3.0, motePaint);
     }
   }
 
@@ -349,30 +346,6 @@ class LevStageOrnamentsPainter {
         Rect.fromCenter(center: const Offset(0, -35) + shift, width: 110, height: 65),
         ringPaint,
       );
-    }
-  }
-
-  static void _drawFloralCirclet(
-    Canvas canvas,
-    double t, {
-    required bool effectiveIsPetting,
-    required double touchX,
-    required double touchY,
-    required bool isFingerActive,
-  }) {
-    final circletPaint = Paint()
-      ..color = (effectiveIsPetting ? const Color(0xFF69F0AE) : const Color(0xFF80E2BF))
-          .withValues(alpha: effectiveIsPetting ? 0.95 : 0.75);
-
-    final speed = effectiveIsPetting ? 2.2 : 0.5;
-    final tiltX = touchX * 8.0;
-    final tiltY = touchY * 5.0;
-
-    for (int i = 0; i < 7; i++) {
-      final angle = (i * (2 * pi / 7)) + (t * speed);
-      final px = cos(angle) * 32.0 + tiltX;
-      final py = -70.0 + sin(angle) * 8.0 + tiltY;
-      canvas.drawCircle(Offset(px, py), effectiveIsPetting ? 4.2 : 3.2, circletPaint);
     }
   }
 

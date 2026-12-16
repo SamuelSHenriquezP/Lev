@@ -11,14 +11,12 @@ class EvolutionStagesTab extends StatelessWidget {
   final VoidCallback onStateChanged;
 
   static const List<Map<String, dynamic>> stagesInfo = [
-    {'stage': LevGrowthStage.seed, 'name': 'Semilla', 'xp': 0, 'desc': 'Bulbo dorado que descansa.'},
-    {'stage': LevGrowthStage.sprout, 'name': 'Brote', 'xp': 50, 'desc': 'Primeras hojitas tiernas.'},
-    {'stage': LevGrowthStage.seedling, 'name': 'Plántula', 'xp': 100, 'desc': 'Hojas medianas con cáliz.'},
-    {'stage': LevGrowthStage.youngPlant, 'name': 'Planta Joven', 'xp': 200, 'desc': 'Alas canónicas completas.'},
-    {'stage': LevGrowthStage.vibrantPlant, 'name': 'Planta Vibrante', 'xp': 350, 'desc': 'Flores en floración.'},
-    {'stage': LevGrowthStage.youngTree, 'name': 'Árbol Juvenil', 'xp': 550, 'desc': '4 alas con nervaduras.'},
-    {'stage': LevGrowthStage.adultTree, 'name': 'Árbol Adulto', 'xp': 800, 'desc': 'Corona y halo místico.'},
-    {'stage': LevGrowthStage.forestSpirit, 'name': 'Espíritu', 'xp': 1200, 'desc': 'Deidad guardiana del bosque.'},
+    {'stage': LevGrowthStage.seed, 'name': 'Semilla', 'xp': 0, 'desc': 'Semilla luminosa en reposo.'},
+    {'stage': LevGrowthStage.germinating, 'name': 'Germinando', 'xp': 50, 'desc': 'Fisura de luz y primer brote.'},
+    {'stage': LevGrowthStage.sprout, 'name': 'Brote', 'xp': 120, 'desc': 'Despierta su rostro sereno.'},
+    {'stage': LevGrowthStage.bud, 'name': 'Capullo', 'xp': 250, 'desc': 'Antena dorada y 4 pétalos.'},
+    {'stage': LevGrowthStage.lev, 'name': 'Lev', 'xp': 450, 'desc': 'Forma icónica en plenitud.'},
+    {'stage': LevGrowthStage.forestSpirit, 'name': 'Espíritu', 'xp': 800, 'desc': 'Forma madura celestial.'},
   ];
 
   const EvolutionStagesTab({

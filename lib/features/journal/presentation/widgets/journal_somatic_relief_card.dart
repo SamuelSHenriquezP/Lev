@@ -18,13 +18,16 @@ class SomaticReliefCard extends StatelessWidget {
     final samePct = total > 0 ? (same / total * 100).round() : 0;
     final tensePct = total > 0 ? (tense / total * 100).round() : 0;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeAccent = isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark;
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: LevTheme.levBorder),
-        boxShadow: LevTheme.softShadow,
+        color: isDark ? LevTheme.levDarkSurface : Colors.white,
+        borderRadius: LevTheme.cardRadius,
+        border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,10 +41,12 @@ class SomaticReliefCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: LevTheme.levMatchaLight,
+                        color: isDark
+                            ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                            : LevTheme.levMatchaLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.spa_rounded, size: 20, color: LevTheme.levMatchaDark),
+                      child: Icon(Icons.spa_rounded, size: 20, color: activeAccent),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -53,14 +58,14 @@ class SomaticReliefCard extends StatelessWidget {
                             style: GoogleFonts.quicksand(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: LevTheme.levTextDark,
+                              color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                             ),
                           ),
                           Text(
                             'Eficacia en tu sistema nervioso',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
-                              color: LevTheme.levTextMuted,
+                              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -75,16 +80,16 @@ class SomaticReliefCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: LevTheme.levCream,
+                  color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
                   borderRadius: LevTheme.pillRadius,
-                  border: Border.all(color: LevTheme.levBorder),
+                  border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
                 ),
                 child: Text(
                   '$total registros',
                   style: GoogleFonts.quicksand(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: LevTheme.levTextDark,
+                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                   ),
                 ),
               ),
@@ -96,19 +101,19 @@ class SomaticReliefCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF8F5),
+                color: isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFFAF8F5),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 18, color: LevTheme.levMatchaDark),
+                  Icon(Icons.info_outline_rounded, size: 18, color: activeAccent),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Al terminar tu próxima pausa, indica cómo siente tu cuerpo para construir tu mapa de regulación somática.',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: LevTheme.levTextDark,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                         height: 1.35,
                       ),
                     ),

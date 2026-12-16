@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
+import 'package:lev/core/widgets/lev_motion.dart';
 import 'package:lev/features/sanctuary/domain/sanctuary_state.dart';
 import 'package:lev/features/sanctuary/presentation/controllers/sanctuary_controller.dart';
+import 'package:lev/features/sanctuary/presentation/widgets/living_seed_spirit_painter.dart';
+import 'package:lev/features/sanctuary/presentation/widgets/painters/lev_accessory_painter.dart';
+import 'package:lev/features/sanctuary/presentation/widgets/painters/sanctuary_decor_painter.dart';
 
-/// Pantalla dedicada de la Tienda y Armario de Lev.
-/// Permite adquirir decoraciones botánicas para el hábitat y vestir a Lev con accesorios.
+/// Pantalla moderna de Tienda & Armario de Lev.
+/// Incluye vista previa en vivo de Lev, progreso de colección, filtros organizados
+/// y tarjetas botánicas contemporáneas con micro-interacciones táctiles.
 class SanctuaryShopScreen extends ConsumerStatefulWidget {
   const SanctuaryShopScreen({super.key});
 
@@ -16,7 +21,7 @@ class SanctuaryShopScreen extends ConsumerStatefulWidget {
 }
 
 enum _ShopTab {
-  all('Todos', Icons.auto_awesome_mosaic_rounded),
+  all('Todos', Icons.grid_view_rounded),
   wardrobe('Armario', Icons.checkroom_rounded),
   nature('Jardín', Icons.park_rounded),
   furniture('Muebles', Icons.chair_rounded),
@@ -28,8 +33,25 @@ enum _ShopTab {
   const _ShopTab(this.label, this.icon);
 }
 
-class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
+class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
+    with SingleTickerProviderStateMixin {
   _ShopTab _selectedTab = _ShopTab.all;
+  late final AnimationController _previewController;
+
+  @override
+  void initState() {
+    super.initState();
+    _previewController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _previewController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +62,12 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
 
     final accessories = LevAccessory.values.where((a) => a != LevAccessory.none).toList();
     final decorItems = SanctuaryDecorItem.values;
+    final filteredDecor = _filterDecorItems(decorItems, _selectedTab);
+
+    final totalCollectibles = accessories.length + decorItems.length;
+    final unlockedCount =
+        sanctuary.unlockedAccessories.where((a) => a != LevAccessory.none).length +
+            sanctuary.unlockedDecors.length;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -47,174 +75,156 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            // Cabecera estilizada
+            // --- 1. CABECERA LIMPIA + BALANCE DE GOTAS ---
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Tienda & Armario',
-                              style: GoogleFonts.quicksand(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.onSurface,
-                              ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Tienda & Armario',
+                            style: GoogleFonts.quicksand(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onSurface,
+                              letterSpacing: -0.3,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Viste a Lev y personaliza tu santuario',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        // Contador de Gotas de Cuidado
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF132A3A)
-                                : const Color(0xFFE1F5FE),
-                            borderRadius: LevTheme.pillRadius,
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF1E88E5).withValues(alpha: 0.5)
-                                  : const Color(0xFF81D4FA),
-                              width: 1.2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0288D1).withValues(alpha: isDark ? 0.2 : 0.12),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.water_drop_rounded,
-                                size: 18,
-                                color: Color(0xFF0288D1),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                '${sanctuary.careDrops}',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: isDark ? const Color(0xFF64B5F6) : const Color(0xFF0277BD),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Gotas',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF0288D1),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Píldoras de Categorías
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        children: _ShopTab.values.map((tab) {
-                          final isSelected = _selectedTab == tab;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: InkWell(
-                              onTap: () {
-                                HapticsHelper.selection();
-                                setState(() => _selectedTab = tab);
-                              },
-                              borderRadius: LevTheme.pillRadius,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                                      : (isDark ? LevTheme.levDarkSurfaceVariant : Colors.white),
-                                  borderRadius: LevTheme.pillRadius,
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? Colors.transparent
-                                        : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      tab.icon,
-                                      size: 15,
-                                      color: isSelected
-                                          ? (isDark ? LevTheme.levDarkBg : Colors.white)
-                                          : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      tab.label,
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12.5,
-                                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                        color: isSelected
-                                            ? (isDark ? LevTheme.levDarkBg : Colors.white)
-                                            : (isDark ? LevTheme.levDarkText : LevTheme.levTextDark),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Viste a Lev y personaliza tu santuario',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                             ),
-                          );
-                        }).toList(),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    _buildDropsBadge(sanctuary.careDrops, isDark),
                   ],
                 ),
               ),
             ),
 
-            // Contenido dinámico según categoría
+            // --- 2. TARJETA HERO: VISTA PREVIA EN VIVO DE LEV + COLECCIÓN ---
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                child: LevStaggeredEntrance(
+                  index: 0,
+                  child: _buildLivePreviewHero(
+                    sanctuary: sanctuary,
+                    unlockedCount: unlockedCount,
+                    totalCollectibles: totalCollectibles,
+                    isDark: isDark,
+                    theme: theme,
+                  ),
+                ),
+              ),
+            ),
+
+            // --- 3. BARRA DE FILTROS CON FADE LATERAL ---
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 18),
+                child: ShaderMask(
+                  shaderCallback: (bounds) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Colors.transparent,
+                      Colors.white,
+                      Colors.white,
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, 0.03, 0.96, 1.0],
+                  ).createShader(bounds),
+                  blendMode: BlendMode.dstIn,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: _ShopTab.values.map((tab) {
+                        final isSelected = _selectedTab == tab;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: LevBounceTap(
+                            useSelectionHaptic: true,
+                            pressedScale: 0.93,
+                            onTap: () => setState(() => _selectedTab = tab),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 240),
+                              curve: Curves.easeOutCubic,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                                    : (isDark ? LevTheme.levDarkSurface : Colors.white),
+                                borderRadius: LevTheme.pillRadius,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? Colors.transparent
+                                      : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+                                ),
+                                boxShadow: isSelected
+                                    ? LevTheme.glowShadow
+                                    : (isDark ? null : LevTheme.softShadow),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    tab.icon,
+                                    size: 15,
+                                    color: isSelected
+                                        ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                                        : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    tab.label,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12.5,
+                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                      color: isSelected
+                                          ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                                          : (isDark ? LevTheme.levDarkText : LevTheme.levTextDark),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // --- 4. SECCIÓN: ARMARIO DE LEV (ACCESORIOS) ---
             if (_selectedTab == _ShopTab.wardrobe || _selectedTab == _ShopTab.all) ...[
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.checkroom_rounded, size: 18, color: LevTheme.levPeachDark),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Armario de Lev (Accesorios)',
-                        style: GoogleFonts.quicksand(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _buildSectionHeader(
+                  icon: Icons.checkroom_rounded,
+                  iconBg: isDark
+                      ? LevTheme.levPeachNight.withValues(alpha: 0.18)
+                      : LevTheme.levPeach.withValues(alpha: 0.22),
+                  iconColor: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
+                  title: 'Armario de Lev (Accesorios)',
+                  countLabel: '${accessories.length} estilos',
+                  isDark: isDark,
+                  theme: theme,
                 ),
               ),
               SliverPadding(
@@ -222,9 +232,9 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.86,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    childAspectRatio: 0.78,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
@@ -233,27 +243,133 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
                       final isEquipped = sanctuary.activeAccessory == item;
                       final canAfford = sanctuary.careDrops >= item.dropCost;
 
-                      return _buildAccessoryCard(
-                        context: context,
-                        item: item,
+                      return LevStaggeredEntrance(
+                        index: index,
+                        baseDelay: const Duration(milliseconds: 35),
+                        child: _buildModernShopCard(
+                          icon: item.icon,
+                          previewWidget: CustomPaint(
+                            size: const Size(84, 72),
+                            painter: _AccessoryThumbnailPainter(item),
+                          ),
+                          name: item.name,
+                          description: item.description,
+                          dropCost: item.dropCost,
+                          isUnlocked: isUnlocked,
+                          isActive: isEquipped,
+                          canAfford: canAfford,
+                          activeBadgeText: 'Puesto',
+                          activeButtonText: 'Quitar',
+                          unlockedButtonText: 'Poner',
+                          stageTint: isDark
+                              ? LevTheme.levPeachNight.withValues(alpha: 0.14)
+                              : const Color(0xFFFDF3EE),
+                          accentColor: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
+                          isDark: isDark,
+                          theme: theme,
+                          onAction: () async {
+                            if (isUnlocked) {
+                              await controller.equipAccessory(item);
+                              if (mounted) _previewController.forward(from: 0.0);
+                            } else {
+                              if (!canAfford) {
+                                _showInsufficientDrops(context, item.dropCost - sanctuary.careDrops);
+                                return;
+                              }
+                              final ok = await controller.unlockAccessory(item);
+                              if (ok && mounted) _previewController.forward(from: 0.0);
+                              if (ok && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    behavior: SnackBarBehavior.floating,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                    content: Text('¡Equipaste "${item.name}" en Lev! 🌿'),
+                                    backgroundColor: LevTheme.levMatchaDark,
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                      );
+                    },
+                    childCount: accessories.length,
+                  ),
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            ],
+
+            // --- 5. SECCIÓN: ELEMENTOS DEL SANTUARIO ---
+            if (_selectedTab != _ShopTab.wardrobe) ...[
+              SliverToBoxAdapter(
+                child: _buildSectionHeader(
+                  icon: Icons.yard_rounded,
+                  iconBg: isDark
+                      ? LevTheme.levMatchaNight.withValues(alpha: 0.18)
+                      : LevTheme.levMatchaLight,
+                  iconColor: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                  title: _selectedTab == _ShopTab.all
+                      ? 'Elementos del Santuario'
+                      : 'Santuario · ${_selectedTab.label}',
+                  countLabel: '${filteredDecor.length} objetos',
+                  isDark: isDark,
+                  theme: theme,
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    childAspectRatio: 0.78,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final item = filteredDecor[index];
+                      final isUnlocked = sanctuary.unlockedDecors.contains(item);
+                      final isActive = sanctuary.activeDecors.contains(item);
+                      final canAfford = sanctuary.careDrops >= item.dropCost;
+
+                      return _buildModernShopCard(
+                        icon: item.icon,
+                        previewWidget: CustomPaint(
+                          size: const Size(96, 76),
+                          painter: _DecorThumbnailPainter(item),
+                        ),
+                        name: item.name,
+                        description: item.description,
+                        dropCost: item.dropCost,
                         isUnlocked: isUnlocked,
-                        isEquipped: isEquipped,
+                        isActive: isActive,
                         canAfford: canAfford,
+                        activeBadgeText: 'Activo',
+                        activeButtonText: 'Guardar',
+                        unlockedButtonText: 'Colocar',
+                        stageTint: isDark
+                            ? LevTheme.levMatchaNight.withValues(alpha: 0.12)
+                            : const Color(0xFFF1F7F1),
+                        accentColor: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                         isDark: isDark,
                         theme: theme,
                         onAction: () async {
                           if (isUnlocked) {
-                            await controller.equipAccessory(item);
+                            await controller.toggleDecor(item);
                           } else {
                             if (!canAfford) {
                               _showInsufficientDrops(context, item.dropCost - sanctuary.careDrops);
                               return;
                             }
-                            final ok = await controller.unlockAccessory(item);
+                            final ok = await controller.unlockDecor(item);
                             if (ok && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('¡Equipaste "${item.name}" en Lev! 🌿'),
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  content: Text('¡Desbloqueaste "${item.name}" para tu santuario! ✨'),
                                   backgroundColor: LevTheme.levMatchaDark,
                                   duration: const Duration(seconds: 2),
                                 ),
@@ -263,43 +379,478 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
                         },
                       );
                     },
-                    childCount: accessories.length,
+                    childCount: filteredDecor.length,
                   ),
                 ),
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
-            ],
+              const SliverToBoxAdapter(child: SizedBox(height: 110)),
+            ] else
+              const SliverToBoxAdapter(child: SizedBox(height: 110)),
+          ],
+        ),
+      ),
+    );
+  }
 
-            if (_selectedTab != _ShopTab.wardrobe) ...[
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.yard_rounded, size: 18, color: LevTheme.levMatchaDark),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Elementos del Santuario',
+  Widget _buildDropsBadge(int careDrops, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF132C3D), Color(0xFF18384D)]
+              : const [Color(0xFFE3F4FE), Color(0xFFD0ECFC)],
+        ),
+        borderRadius: LevTheme.pillRadius,
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF3898EC).withValues(alpha: 0.45)
+              : const Color(0xFF81D4FA),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0288D1).withValues(alpha: isDark ? 0.22 : 0.12),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.water_drop_rounded,
+            size: 17,
+            color: Color(0xFF0288D1),
+          ),
+          const SizedBox(width: 5),
+          LevAnimatedNumber(
+            value: careDrops,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: isDark ? const Color(0xFF64B5F6) : const Color(0xFF0277BD),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            'Gotas',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF0288D1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLivePreviewHero({
+    required SanctuaryState sanctuary,
+    required int unlockedCount,
+    required int totalCollectibles,
+    required bool isDark,
+    required ThemeData theme,
+  }) {
+    final collectionProgress =
+        totalCollectibles > 0 ? (unlockedCount / totalCollectibles).clamp(0.0, 1.0) : 0.0;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [const Color(0xFF1A2E28), const Color(0xFF13221D)]
+              : [const Color(0xFFF3F8F1), const Color(0xFFFCF9F2)],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: isDark
+              ? LevTheme.levMatchaNight.withValues(alpha: 0.22)
+              : LevTheme.levMatcha.withValues(alpha: 0.24),
+        ),
+        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+      ),
+      child: Row(
+        children: [
+          // Vista previa viva de Lev con su accesorio actual
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? LevTheme.levDarkBg.withValues(alpha: 0.65)
+                  : Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: isDark ? LevTheme.levDarkBorder : Colors.white,
+              ),
+            ),
+            child: AnimatedBuilder(
+              animation: _previewController,
+              builder: (context, _) => CustomPaint(
+                painter: LivingSeedSpiritPainter(
+                  animationValue: _previewController.value,
+                  emotion: LevEmotion.peaceful,
+                  isPetting: false,
+                  growthStage: sanctuary.growthStage,
+                  activeAccessory: sanctuary.activeAccessory,
+                  sizeScale: 0.36,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                            : LevTheme.levMatchaLight,
+                        borderRadius: LevTheme.pillRadius,
+                      ),
+                      child: Text(
+                        sanctuary.stageName,
                         style: GoogleFonts.quicksand(
-                          fontSize: 16,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
+                          color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                         ),
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: 6),
+                    if (sanctuary.activeAccessory != LevAccessory.none)
+                      Flexible(
+                        child: Text(
+                          '· ${sanctuary.activeAccessory.name}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Tu Colección Botánica',
+                  style: GoogleFonts.quicksand(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: collectionProgress,
+                    minHeight: 6,
+                    backgroundColor: isDark
+                        ? LevTheme.levDarkSurfaceVariant
+                        : LevTheme.levMatchaLight,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '$unlockedCount de $totalCollectibles desbloqueados · ${sanctuary.activeDecors.length} en el santuario',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader({
+    required IconData icon,
+    required Color iconBg,
+    required Color iconColor,
+    required String title,
+    required String countLabel,
+    required bool isDark,
+    required ThemeData theme,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 16, color: iconColor),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              title,
+              style: GoogleFonts.quicksand(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
               ),
-              _buildDecorGrid(
-                context: context,
-                sanctuary: sanctuary,
-                controller: controller,
-                decorItems: _filterDecorItems(decorItems, _selectedTab),
-                isDark: isDark,
-                theme: theme,
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF2EFEA),
+              borderRadius: LevTheme.pillRadius,
+            ),
+            child: Text(
+              countLabel,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 80)),
-            ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModernShopCard({
+    required IconData icon,
+    Widget? previewWidget,
+    required String name,
+    required String description,
+    required int dropCost,
+    required bool isUnlocked,
+    required bool isActive,
+    required bool canAfford,
+    required String activeBadgeText,
+    required String activeButtonText,
+    required String unlockedButtonText,
+    required Color stageTint,
+    required Color accentColor,
+    required bool isDark,
+    required ThemeData theme,
+    required VoidCallback onAction,
+  }) {
+    final activeBorderColor = isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha;
+
+    return LevBounceTap(
+      onTap: onAction,
+      pressedScale: 0.96,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isDark ? LevTheme.levDarkSurface : Colors.white,
+          borderRadius: LevTheme.cardRadius,
+          border: Border.all(
+            color: isActive
+                ? activeBorderColor
+                : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+            width: isActive ? 1.8 : 1.0,
+          ),
+          boxShadow: isActive
+              ? LevTheme.glowShadow
+              : (isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Escenario visual superior de la tarjeta con miniatura ilustrada real
+            Container(
+              height: 82,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 0.95,
+                  colors: isActive
+                      ? [
+                          isDark
+                              ? LevTheme.levMatchaNight.withValues(alpha: 0.24)
+                              : const Color(0xFFE7F3E5),
+                          isDark
+                              ? LevTheme.levMatchaNight.withValues(alpha: 0.10)
+                              : LevTheme.levMatchaLight,
+                        ]
+                      : [
+                          isDark ? LevTheme.levDarkSurfaceVariant : Colors.white.withValues(alpha: 0.85),
+                          stageTint,
+                        ],
+                ),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Stack(
+                children: [
+                  Center(
+                    child: previewWidget ??
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? LevTheme.levDarkSurface.withValues(alpha: 0.75)
+                                : Colors.white.withValues(alpha: 0.88),
+                            shape: BoxShape.circle,
+                            boxShadow: LevTheme.softShadow,
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 22,
+                            color: isActive ? activeBorderColor : accentColor,
+                          ),
+                        ),
+                  ),
+                  // Badge superior derecho (Estado o Precio)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: isActive
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: activeBorderColor,
+                              borderRadius: LevTheme.pillRadius,
+                            ),
+                            child: Text(
+                              activeBadgeText,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? LevTheme.levDarkBg : Colors.white,
+                              ),
+                            ),
+                          )
+                        : !isUnlocked
+                            ? Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? LevTheme.levDarkSurface.withValues(alpha: 0.90)
+                                      : Colors.white.withValues(alpha: 0.92),
+                                  borderRadius: LevTheme.pillRadius,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.water_drop_rounded,
+                                      size: 11,
+                                      color: Color(0xFF0288D1),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      '$dropCost',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: isDark
+                                            ? const Color(0xFF64B5F6)
+                                            : const Color(0xFF0277BD),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? LevTheme.levDarkSurface.withValues(alpha: 0.85)
+                                      : Colors.white.withValues(alpha: 0.90),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.check_rounded,
+                                  size: 12,
+                                  color: activeBorderColor,
+                                ),
+                              ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              name,
+              style: GoogleFonts.quicksand(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 3),
+            Text(
+              description,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                height: 1.3,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const Spacer(),
+            // Botón de acción moderno en cápsula
+            Container(
+              width: double.infinity,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isActive
+                    ? (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF0ECE6))
+                    : isUnlocked
+                        ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
+                        : canAfford
+                            ? const Color(0xFF0288D1)
+                            : (isDark ? Colors.white10 : const Color(0xFFECEFF1)),
+                borderRadius: LevTheme.pillRadius,
+              ),
+              child: Text(
+                isActive
+                    ? activeButtonText
+                    : isUnlocked
+                        ? unlockedButtonText
+                        : canAfford
+                            ? 'Desbloquear'
+                            : 'Faltan Gotas',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: isActive
+                      ? (isDark ? LevTheme.levDarkText : LevTheme.levTextDark)
+                      : isUnlocked
+                          ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                          : canAfford
+                              ? Colors.white
+                              : (isDark ? Colors.white38 : LevTheme.levTextMuted),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -323,342 +874,12 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
     }
   }
 
-  Widget _buildAccessoryCard({
-    required BuildContext context,
-    required LevAccessory item,
-    required bool isUnlocked,
-    required bool isEquipped,
-    required bool canAfford,
-    required bool isDark,
-    required ThemeData theme,
-    required VoidCallback onAction,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? LevTheme.levDarkSurface : Colors.white,
-        borderRadius: LevTheme.cardRadius,
-        border: Border.all(
-          color: isEquipped
-              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-              : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-          width: isEquipped ? 2 : 1,
-        ),
-        boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: isEquipped
-                      ? (isDark ? LevTheme.levMatchaNight.withValues(alpha: 0.2) : LevTheme.levMatchaLight)
-                      : (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF7F5F0)),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  item.icon,
-                  size: 20,
-                  color: isEquipped
-                      ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
-                      : (isDark ? LevTheme.levPeachNight : LevTheme.levPeachDark),
-                ),
-              ),
-              if (isEquipped)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
-                    borderRadius: LevTheme.pillRadius,
-                  ),
-                  child: Text(
-                    'Puesto',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? LevTheme.levDarkBg : Colors.white,
-                    ),
-                  ),
-                )
-              else if (!isUnlocked)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.water_drop_rounded, size: 12, color: Color(0xFF0288D1)),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${item.dropCost}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0288D1),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            item.name,
-            style: GoogleFonts.quicksand(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: theme.colorScheme.onSurface,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            item.description,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11,
-              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
-              height: 1.25,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            height: 32,
-            child: ElevatedButton(
-              onPressed: onAction,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isEquipped
-                    ? (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFEDE8E1))
-                    : isUnlocked
-                        ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                        : canAfford
-                            ? const Color(0xFF0288D1)
-                            : (isDark ? Colors.white12 : const Color(0xFFCFD8DC)),
-                foregroundColor: isEquipped
-                    ? (isDark ? LevTheme.levDarkText : LevTheme.levTextDark)
-                    : isUnlocked
-                        ? (isDark ? LevTheme.levDarkBg : Colors.white)
-                        : canAfford
-                            ? Colors.white
-                            : (isDark ? Colors.white38 : LevTheme.levTextMuted),
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              child: Text(
-                isEquipped
-                    ? 'Quitar'
-                    : isUnlocked
-                        ? 'Poner'
-                        : canAfford
-                            ? 'Desbloquear'
-                            : 'Faltan Gotas',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDecorGrid({
-    required BuildContext context,
-    required SanctuaryState sanctuary,
-    required SanctuaryController controller,
-    required List<SanctuaryDecorItem> decorItems,
-    required bool isDark,
-    required ThemeData theme,
-  }) {
-    return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.86,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final item = decorItems[index];
-            final isUnlocked = sanctuary.unlockedDecors.contains(item);
-            final isActive = sanctuary.activeDecors.contains(item);
-            final canAfford = sanctuary.careDrops >= item.dropCost;
-
-            return Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? LevTheme.levDarkSurface : Colors.white,
-                borderRadius: LevTheme.cardRadius,
-                border: Border.all(
-                  color: isActive
-                      ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                      : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-                  width: isActive ? 2 : 1,
-                ),
-                boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? (isDark ? LevTheme.levMatchaNight.withValues(alpha: 0.2) : LevTheme.levMatchaLight)
-                              : (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFF7F5F0)),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          item.icon,
-                          size: 20,
-                          color: isActive
-                              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
-                              : (isDark ? LevTheme.levSkyNight : LevTheme.levMatchaDark),
-                        ),
-                      ),
-                      if (isActive)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
-                            borderRadius: LevTheme.pillRadius,
-                          ),
-                          child: Text(
-                            'Activo',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: isDark ? LevTheme.levDarkBg : Colors.white,
-                            ),
-                          ),
-                        )
-                      else if (!isUnlocked)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.water_drop_rounded, size: 12, color: Color(0xFF0288D1)),
-                            const SizedBox(width: 2),
-                            Text(
-                              '${item.dropCost}',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0288D1),
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Text(
-                    item.name,
-                    style: GoogleFonts.quicksand(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    item.description,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
-                      height: 1.25,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Spacer(),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 32,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        if (isUnlocked) {
-                          await controller.toggleDecor(item);
-                        } else {
-                          if (!canAfford) {
-                            _showInsufficientDrops(context, item.dropCost - sanctuary.careDrops);
-                            return;
-                          }
-                          final ok = await controller.unlockDecor(item);
-                          if (ok && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('¡Desbloqueaste "${item.name}" para tu santuario! ✨'),
-                                backgroundColor: LevTheme.levMatchaDark,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isActive
-                            ? (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFEDE8E1))
-                            : isUnlocked
-                                ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                                : canAfford
-                                    ? const Color(0xFF0288D1)
-                                    : (isDark ? Colors.white12 : const Color(0xFFCFD8DC)),
-                        foregroundColor: isActive
-                            ? (isDark ? LevTheme.levDarkText : LevTheme.levTextDark)
-                            : isUnlocked
-                                ? (isDark ? LevTheme.levDarkBg : Colors.white)
-                                : canAfford
-                                    ? Colors.white
-                                    : (isDark ? Colors.white38 : LevTheme.levTextMuted),
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      child: Text(
-                        isActive
-                            ? 'Guardar'
-                            : isUnlocked
-                                ? 'Colocar'
-                                : canAfford
-                                    ? 'Desbloquear'
-                                    : 'Faltan Gotas',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-          childCount: decorItems.length,
-        ),
-      ),
-    );
-  }
-
   void _showInsufficientDrops(BuildContext context, int missing) {
     HapticsHelper.light();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         content: Text('Te faltan $missing gotas. ¡Completa un microhábito para obtenerlas! 💧'),
         backgroundColor: const Color(0xFF0288D1),
         duration: const Duration(seconds: 3),
@@ -667,3 +888,32 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen> {
   }
 }
 
+class _AccessoryThumbnailPainter extends CustomPainter {
+  final LevAccessory accessory;
+
+  const _AccessoryThumbnailPainter(this.accessory);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    LevAccessoryPainter.drawPreview(canvas, size, accessory);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AccessoryThumbnailPainter oldDelegate) =>
+      oldDelegate.accessory != accessory;
+}
+
+class _DecorThumbnailPainter extends CustomPainter {
+  final SanctuaryDecorItem item;
+
+  const _DecorThumbnailPainter(this.item);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    SanctuaryDecorPainter.drawPreview(canvas, size, item);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DecorThumbnailPainter oldDelegate) =>
+      oldDelegate.item != item;
+}

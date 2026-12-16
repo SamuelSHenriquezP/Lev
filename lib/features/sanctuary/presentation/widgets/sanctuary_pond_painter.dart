@@ -38,6 +38,7 @@ class SanctuaryPondPainter extends CustomPainter {
   final double? tiredProgress;
   final double? celebrateProgress;
   final double? prayProgress;
+  final double evolutionProgress;
   final SanctuaryWeather weather;
   final bool isWatering;
 
@@ -48,7 +49,7 @@ class SanctuaryPondPainter extends CustomPainter {
     required this.bloomingFlowers,
     required this.careDrops,
     required this.isPetting,
-    this.growthStage = LevGrowthStage.youngPlant,
+    this.growthStage = LevGrowthStage.lev,
     this.growthFactor = 0.0,
     this.activeDecors = const {},
     this.decorPositions = const {},
@@ -70,6 +71,7 @@ class SanctuaryPondPainter extends CustomPainter {
     this.tiredProgress,
     this.celebrateProgress,
     this.prayProgress,
+    this.evolutionProgress = 0.0,
   });
 
   @override
@@ -355,7 +357,7 @@ class SanctuaryPondPainter extends CustomPainter {
 
     for (var i = 0; i < stars.length; i++) {
       final s = stars[i];
-      final twinkle = (sin(animationValue * 2 * pi * (1.2 + i * 0.3) + i * 0.9) + 1.0) * 0.5;
+      final twinkle = (sin(animationValue * 2 * pi * (1 + (i % 3)) + i * 0.9) + 1.0) * 0.5;
       final starAlpha = (0.20 + 0.65 * twinkle) * opacity;
       final starRadius = 1.1 + 0.9 * twinkle;
       final starPaint = Paint()
@@ -373,25 +375,19 @@ class SanctuaryPondPainter extends CustomPainter {
     var baseShadowWidth = 115.0;
     switch (growthStage) {
       case LevGrowthStage.seed:
-        baseShadowWidth = 75.0;
+        baseShadowWidth = 58.0;
+        break;
+      case LevGrowthStage.germinating:
+        baseShadowWidth = 76.0;
         break;
       case LevGrowthStage.sprout:
-        baseShadowWidth = 88.0;
+        baseShadowWidth = 94.0;
         break;
-      case LevGrowthStage.seedling:
-        baseShadowWidth = 100.0;
+      case LevGrowthStage.bud:
+        baseShadowWidth = 116.0;
         break;
-      case LevGrowthStage.youngPlant:
-        baseShadowWidth = 115.0;
-        break;
-      case LevGrowthStage.vibrantPlant:
-        baseShadowWidth = 125.0;
-        break;
-      case LevGrowthStage.youngTree:
-        baseShadowWidth = 135.0;
-        break;
-      case LevGrowthStage.adultTree:
-        baseShadowWidth = 145.0;
+      case LevGrowthStage.lev:
+        baseShadowWidth = 138.0;
         break;
       case LevGrowthStage.forestSpirit:
         baseShadowWidth = 160.0;
@@ -409,6 +405,19 @@ class SanctuaryPondPainter extends CustomPainter {
         jumpShadowAlpha = 0.40;
       } else {
         jumpShadowScale = 1.10; // Impacto
+      }
+    }
+
+    // Reacción orgánica de la sombra durante la metamorfosis de crecimiento
+    if (evolutionProgress > 0.0 && evolutionProgress < 1.0) {
+      if (evolutionProgress < 0.35) {
+        final p1 = Curves.easeInOutCubic.transform(evolutionProgress / 0.35);
+        jumpShadowScale *= (1.0 + 0.16 * p1);
+      } else {
+        final p2 = (evolutionProgress - 0.35) / 0.65;
+        final lift = sin(p2 * pi) * exp(-2.0 * p2);
+        jumpShadowScale *= (1.0 - 0.22 * lift);
+        jumpShadowAlpha *= (1.0 - 0.30 * lift);
       }
     }
 
@@ -431,6 +440,22 @@ class SanctuaryPondPainter extends CustomPainter {
       ),
       shadowPaint,
     );
+
+    // Resplandor dorado en el suelo durante el pico de la metamorfosis
+    if (evolutionProgress > 0.25 && evolutionProgress < 0.80) {
+      final pGlow = sin(((evolutionProgress - 0.25) / 0.55).clamp(0.0, 1.0) * pi);
+      final floorGlowPaint = Paint()
+        ..color = const Color(0xFFFFE082).withValues(alpha: (0.28 * pGlow).clamp(0.0, 0.35))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(size.width * 0.5, size.height * 0.86),
+          width: shadowWidth * (1.2 + 0.35 * pGlow),
+          height: 28.0,
+        ),
+        floorGlowPaint,
+      );
+    }
   }
 
   /// Dibuja a Lev con escala protagónica y parámetros de transición suaves
@@ -457,6 +482,7 @@ class SanctuaryPondPainter extends CustomPainter {
       tiredProgress: tiredProgress,
       celebrateProgress: celebrateProgress,
       prayProgress: prayProgress,
+      evolutionProgress: evolutionProgress,
     );
     spiritPainter.paint(canvas, size);
   }
@@ -487,7 +513,7 @@ class SanctuaryPondPainter extends CustomPainter {
     final sparkPaint = Paint()..style = PaintingStyle.fill;
     for (int p = 0; p < 5; p++) {
       final pAngle = (p * 2.0 * pi / 5.0) + animationValue * 3.5;
-      final pDist = 14.0 + sin(animationValue * 5.0 + p) * 8.0;
+      final pDist = 14.0 + sin(animationValue * 4 * pi + p) * 8.0;
       final px = touchPos.dx + cos(pAngle) * pDist;
       final py = touchPos.dy + sin(pAngle) * pDist;
       sparkPaint.color = const Color(0xFF80E2BF).withValues(alpha: 0.55);
@@ -503,7 +529,7 @@ class SanctuaryPondPainter extends CustomPainter {
 
     for (int i = 0; i < 3; i++) {
       final angle = (i * 0.65) - 0.65;
-      final distance = 50.0 + (i * 22.0) + (sin(animationValue * pi) * 15);
+      final distance = 50.0 + (i * 22.0) + (sin(animationValue * 2 * pi) * 15);
       final pX = centerX + sin(angle) * distance;
       final pY = centerY - 45 - cos(angle) * distance;
 
@@ -581,6 +607,7 @@ class SanctuaryPondPainter extends CustomPainter {
         oldDelegate.tiredProgress != tiredProgress ||
         oldDelegate.celebrateProgress != celebrateProgress ||
         oldDelegate.prayProgress != prayProgress ||
+        oldDelegate.evolutionProgress != evolutionProgress ||
         oldDelegate.weather != weather ||
         oldDelegate.isWatering != isWatering;
   }

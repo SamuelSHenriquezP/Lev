@@ -66,6 +66,174 @@ enum LevAccessory {
     description: 'Laurel dorado botánico para celebrar tu constancia.',
     icon: Icons.military_tech_rounded,
     dropCost: 16,
+  ),
+  mushroomHat(
+    id: 'mushroom_hat',
+    name: 'Sombrerito Hongo',
+    description: 'Sombrero esponjoso de honguito del bosque con lunares crema.',
+    icon: Icons.forest_rounded,
+    dropCost: 14,
+  ),
+  cozyGlasses(
+    id: 'cozy_glasses',
+    name: 'Lentes Sabios',
+    description: 'Lentes redonditos dorados para leer y observar con calma.',
+    icon: Icons.visibility_rounded,
+    dropCost: 14,
+  ),
+  leafCape(
+    id: 'leaf_cape',
+    name: 'Capita de Bosque',
+    description: 'Capa cálida de hoja con broche de bellota dorada.',
+    icon: Icons.shield_moon_rounded,
+    dropCost: 18,
+  ),
+  starlightHalo(
+    id: 'starlight_halo',
+    name: 'Halo de Estrellas',
+    description: 'Estrellitas doradas y lunita flotando en paz sobre Lev.',
+    icon: Icons.auto_awesome_rounded,
+    dropCost: 22,
+  ),
+  strawHat(
+    id: 'straw_hat',
+    name: 'Sombrero de Paja',
+    description: 'Sombrero pirata tejido con cinta carmesí para grandes aventuras.',
+    icon: Icons.sailing_rounded,
+    dropCost: 18,
+  ),
+  heroTunicCap(
+    id: 'hero_tunic_cap',
+    name: 'Gorro de Héroe',
+    description: 'Gorro verde aventurero acompañado de una hadita luminosa.',
+    icon: Icons.explore_rounded,
+    dropCost: 16,
+  ),
+  ninjaHeadband(
+    id: 'ninja_headband',
+    name: 'Banda de la Hoja',
+    description: 'Cinta ninja con placa grabada de hoja y lazos al viento.',
+    icon: Icons.air_rounded,
+    dropCost: 16,
+  ),
+  forestLeafHat(
+    id: 'forest_leaf_hat',
+    name: 'Hoja de Lluvia',
+    description: 'Gran hoja de espíritu del bosque con rocío brillante.',
+    icon: Icons.umbrella_rounded,
+    dropCost: 14,
+  ),
+  pixelShades(
+    id: 'pixel_shades',
+    name: 'Gafas 8-Bit',
+    description: 'Lentes pixelados retro con destello arcade de confianza.',
+    icon: Icons.videogame_asset_rounded,
+    dropCost: 16,
+  ),
+  trainerCap(
+    id: 'trainer_cap',
+    name: 'Gorra Entrenador',
+    description: 'Gorra clásica roja y blanca lista para atrapar buenos hábitos.',
+    icon: Icons.catching_pokemon_rounded,
+    dropCost: 16,
+  ),
+  wizardHat(
+    id: 'wizard_hat',
+    name: 'Sombrero Mágico',
+    description: 'Sombrero estrellado de hechicero para momentos de calma mística.',
+    icon: Icons.auto_fix_high_rounded,
+    dropCost: 18,
+  ),
+  witchBow(
+    id: 'witch_bow',
+    name: 'Lazo de Brujita',
+    description: 'Gran lazo carmesí inspirado en vuelos suaves sobre la ciudad.',
+    icon: Icons.card_giftcard_rounded,
+    dropCost: 14,
+  ),
+  houseScarf(
+    id: 'house_scarf',
+    name: 'Bufanda Mágica',
+    description: 'Bufanda tejida a rayas vino y oro de escuela de magia.',
+    icon: Icons.school_rounded,
+    dropCost: 16,
+  ),
+  electricEars(
+    id: 'electric_ears',
+    name: 'Orejitas Rayo',
+    description: 'Orejitas amarillas con puntas oscuras llenas de chispa.',
+    icon: Icons.bolt_rounded,
+    dropCost: 18,
+  ),
+  spiritMask(
+    id: 'spirit_mask',
+    name: 'Máscara Kitsune',
+    description: 'Máscara tradicional de espíritu zorro llevada de lado.',
+    icon: Icons.theater_comedy_rounded,
+    dropCost: 20,
+  ),
+  plumberCap(
+    id: 'plumber_cap',
+    name: 'Gorra "L" de Lev',
+    description: 'Gorra retro roja con emblema verde de Lev para saltar alto.',
+    icon: Icons.sports_esports_rounded,
+    dropCost: 16,
+  ),
+  princessCrown(
+    id: 'princess_crown',
+    name: 'Corona Real',
+    description: 'Pequeña corona dorada con gemas rosadas y celestes.',
+    icon: Icons.workspace_premium_rounded,
+    dropCost: 20,
+  ),
+  gamerHeadset(
+    id: 'gamer_headset',
+    name: 'Audífonos Lo-Fi',
+    description: 'Audífonos acolchados con notas musicales para concentrarse.',
+    icon: Icons.headphones_rounded,
+    dropCost: 18,
+  ),
+  explorerBeret(
+    id: 'explorer_beret',
+    name: 'Boina de Artista',
+    description: 'Boina suave acogedora para días creativos y tranquilos.',
+    icon: Icons.palette_rounded,
+    dropCost: 14,
+  ),
+  astroHelmet(
+    id: 'astro_helmet',
+    name: 'Casco Espacial',
+    description: 'Burbuja espacial translúcida con mini planeta orbitando.',
+    icon: Icons.rocket_launch_rounded,
+    dropCost: 22,
+  ),
+  catEars(
+    id: 'cat_ears',
+    name: 'Orejitas de Gato',
+    description: 'Orejitas acolchadas que se mueven cuando acaricias a Lev.',
+    icon: Icons.pets_rounded,
+    dropCost: 14,
+  ),
+  frogHood(
+    id: 'frog_hood',
+    name: 'Gorrito de Rana',
+    description: 'Gorrito verde matcha con dos ojitos de ranita curiosa.',
+    icon: Icons.sentiment_very_satisfied_rounded,
+    dropCost: 16,
+  ),
+  flowerCrown(
+    id: 'flower_crown',
+    name: 'Corona de Flores',
+    description: 'Guirnalda tejida con margaritas, cerezos y botones de oro.',
+    icon: Icons.filter_vintage_rounded,
+    dropCost: 16,
+  ),
+  dapperBowtie(
+    id: 'dapper_bowtie',
+    name: 'Corbatín de Gala',
+    description: 'Elegante corbatín coral con nudo dorado bajo la sonrisa.',
+    icon: Icons.checkroom_rounded,
+    dropCost: 12,
   );
 
   final String id;
@@ -337,18 +505,15 @@ enum SanctuaryWeather {
   }
 }
 
-/// Etapa de crecimiento de Lev (0-7) basada en la experiencia botánica acumulada (XP).
-/// Las Gotas de Cuidado son el recurso táctil para desbloquear el entorno,
-/// mientras que la Experiencia (XP) refleja tu constancia y maduración interior.
+/// Las 6 etapas reales de crecimiento de Lev basadas en la experiencia botánica acumulada (XP).
+/// Semilla → Germinando → Brote → Capullo → Lev → Espíritu del Bosque.
 enum LevGrowthStage {
-  seed,        // 0: Semilla (0-49 XP) — solo bulbo, sin hojas
-  sprout,      // 1: Brote (50-99 XP) — hojas muy pequeñas
-  seedling,    // 2: Plántula (100-199 XP) — hojas medianas, cara aparece
-  youngPlant,  // 3: Planta Joven (200-349 XP) — hojas completas
-  vibrantPlant,// 4: Planta Vibrante (350-549 XP) — flores en puntas de hojas
-  youngTree,   // 5: Árbol Juvenil (550-799 XP) — hojas más grandes, aura mayor
-  adultTree,   // 6: Árbol Adulto (800-1199 XP) — copa frondosa, partículas
-  forestSpirit,// 7: Espíritu del Bosque (1200+ XP) — forma final, máximo resplandor
+  seed,        // 0: Semilla (0-49 XP) — pequeña semilla gota luminosa en reposo
+  germinating, // 1: Germinando (50-119 XP) — fisura dorada y tallito curvo con 2 hojitas
+  sprout,      // 2: Brote (120-249 XP) — despierta su rostro, brote simétrico arriba y 2 hojas en base
+  bud,         // 3: Capullo (250-449 XP) — antena curva con orbe dorado y 4 hojas de loto en la base
+  lev,         // 4: Lev (450-799 XP) — forma icónica completa con alas amplias y antena dorada
+  forestSpirit,// 5: Espíritu del Bosque (800+ XP) — forma más madura celestial con corona y alas triples
 }
 
 class SanctuaryState {
@@ -409,12 +574,10 @@ class SanctuaryState {
   /// Calcula la etapa de crecimiento según los puntos de experiencia acumulados.
   LevGrowthStage get growthStage {
     if (experiencePoints < 50) return LevGrowthStage.seed;
-    if (experiencePoints < 100) return LevGrowthStage.sprout;
-    if (experiencePoints < 200) return LevGrowthStage.seedling;
-    if (experiencePoints < 350) return LevGrowthStage.youngPlant;
-    if (experiencePoints < 550) return LevGrowthStage.vibrantPlant;
-    if (experiencePoints < 800) return LevGrowthStage.youngTree;
-    if (experiencePoints < 1200) return LevGrowthStage.adultTree;
+    if (experiencePoints < 120) return LevGrowthStage.germinating;
+    if (experiencePoints < 250) return LevGrowthStage.sprout;
+    if (experiencePoints < 450) return LevGrowthStage.bud;
+    if (experiencePoints < 800) return LevGrowthStage.lev;
     return LevGrowthStage.forestSpirit;
   }
 
@@ -423,18 +586,14 @@ class SanctuaryState {
     switch (growthStage) {
       case LevGrowthStage.seed:
         return (experiencePoints / 49.0).clamp(0.0, 1.0);
+      case LevGrowthStage.germinating:
+        return ((experiencePoints - 50) / 69.0).clamp(0.0, 1.0);
       case LevGrowthStage.sprout:
-        return ((experiencePoints - 50) / 49.0).clamp(0.0, 1.0);
-      case LevGrowthStage.seedling:
-        return ((experiencePoints - 100) / 99.0).clamp(0.0, 1.0);
-      case LevGrowthStage.youngPlant:
-        return ((experiencePoints - 200) / 149.0).clamp(0.0, 1.0);
-      case LevGrowthStage.vibrantPlant:
-        return ((experiencePoints - 350) / 199.0).clamp(0.0, 1.0);
-      case LevGrowthStage.youngTree:
-        return ((experiencePoints - 550) / 249.0).clamp(0.0, 1.0);
-      case LevGrowthStage.adultTree:
-        return ((experiencePoints - 800) / 399.0).clamp(0.0, 1.0);
+        return ((experiencePoints - 120) / 129.0).clamp(0.0, 1.0);
+      case LevGrowthStage.bud:
+        return ((experiencePoints - 250) / 199.0).clamp(0.0, 1.0);
+      case LevGrowthStage.lev:
+        return ((experiencePoints - 450) / 349.0).clamp(0.0, 1.0);
       case LevGrowthStage.forestSpirit:
         return 1.0;
     }
@@ -443,25 +602,21 @@ class SanctuaryState {
   int get currentStageMinXp {
     switch (growthStage) {
       case LevGrowthStage.seed: return 0;
-      case LevGrowthStage.sprout: return 50;
-      case LevGrowthStage.seedling: return 100;
-      case LevGrowthStage.youngPlant: return 200;
-      case LevGrowthStage.vibrantPlant: return 350;
-      case LevGrowthStage.youngTree: return 550;
-      case LevGrowthStage.adultTree: return 800;
-      case LevGrowthStage.forestSpirit: return 1200;
+      case LevGrowthStage.germinating: return 50;
+      case LevGrowthStage.sprout: return 120;
+      case LevGrowthStage.bud: return 250;
+      case LevGrowthStage.lev: return 450;
+      case LevGrowthStage.forestSpirit: return 800;
     }
   }
 
   int? get nextStageMinXp {
     switch (growthStage) {
       case LevGrowthStage.seed: return 50;
-      case LevGrowthStage.sprout: return 100;
-      case LevGrowthStage.seedling: return 200;
-      case LevGrowthStage.youngPlant: return 350;
-      case LevGrowthStage.vibrantPlant: return 550;
-      case LevGrowthStage.youngTree: return 800;
-      case LevGrowthStage.adultTree: return 1200;
+      case LevGrowthStage.germinating: return 120;
+      case LevGrowthStage.sprout: return 250;
+      case LevGrowthStage.bud: return 450;
+      case LevGrowthStage.lev: return 800;
       case LevGrowthStage.forestSpirit: return null;
     }
   }
@@ -483,12 +638,10 @@ class SanctuaryState {
   String get stageName {
     switch (growthStage) {
       case LevGrowthStage.seed: return 'Semilla';
-      case LevGrowthStage.sprout: return 'Brote de Paz';
-      case LevGrowthStage.seedling: return 'Plántula de Luz';
-      case LevGrowthStage.youngPlant: return 'Planta Joven';
-      case LevGrowthStage.vibrantPlant: return 'Planta Vibrante';
-      case LevGrowthStage.youngTree: return 'Árbol Juvenil';
-      case LevGrowthStage.adultTree: return 'Árbol Sabio';
+      case LevGrowthStage.germinating: return 'Germinando';
+      case LevGrowthStage.sprout: return 'Brote';
+      case LevGrowthStage.bud: return 'Capullo';
+      case LevGrowthStage.lev: return 'Lev';
       case LevGrowthStage.forestSpirit: return 'Espíritu del Bosque';
     }
   }
@@ -498,12 +651,10 @@ class SanctuaryState {
   String get stageIcon {
     switch (growthStage) {
       case LevGrowthStage.seed: return '🌰';
-      case LevGrowthStage.sprout: return '🌱';
-      case LevGrowthStage.seedling: return '🌿';
-      case LevGrowthStage.youngPlant: return '🍃';
-      case LevGrowthStage.vibrantPlant: return '🌺';
-      case LevGrowthStage.youngTree: return '🌳';
-      case LevGrowthStage.adultTree: return '🌲';
+      case LevGrowthStage.germinating: return '🌱';
+      case LevGrowthStage.sprout: return '🌿';
+      case LevGrowthStage.bud: return '🪷';
+      case LevGrowthStage.lev: return '🍃';
       case LevGrowthStage.forestSpirit: return '✨';
     }
   }
@@ -511,12 +662,10 @@ class SanctuaryState {
   IconData get stageMaterialIcon {
     switch (growthStage) {
       case LevGrowthStage.seed: return Icons.radio_button_unchecked_rounded;
+      case LevGrowthStage.germinating: return Icons.grass_rounded;
       case LevGrowthStage.sprout: return Icons.spa_rounded;
-      case LevGrowthStage.seedling: return Icons.eco_rounded;
-      case LevGrowthStage.youngPlant: return Icons.park_outlined;
-      case LevGrowthStage.vibrantPlant: return Icons.local_florist_rounded;
-      case LevGrowthStage.youngTree: return Icons.forest_outlined;
-      case LevGrowthStage.adultTree: return Icons.forest_rounded;
+      case LevGrowthStage.bud: return Icons.local_florist_rounded;
+      case LevGrowthStage.lev: return Icons.eco_rounded;
       case LevGrowthStage.forestSpirit: return Icons.auto_awesome_rounded;
     }
   }

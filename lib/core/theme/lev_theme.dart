@@ -67,26 +67,28 @@ class LevTheme {
   static final BorderRadius sheetRadius = BorderRadius.circular(32);
   static final BorderRadius pillRadius = BorderRadius.circular(999);
 
-  /// Paleta pastel suave y relajante para cada categoría emocional
+  /// Paleta pastel botánica suave y coherente con el Cozy Botanical System de Lev
   static Color getEmotionBgColor(String category) {
-    if (category.contains('Doomscrolling')) return const Color(0xFFEDF5F1);
-    if (category.contains('Ansiedad')) return const Color(0xFFE8F2F8);
-    if (category.contains('Tristeza')) return const Color(0xFFFDF0EA);
-    if (category.contains('Frustración')) return const Color(0xFFFDF5E6);
-    if (category.contains('Insomnio')) return const Color(0xFFF0ECF8);
-    if (category.contains('Culpa')) return const Color(0xFFF6EBF4);
-    if (category.contains('Bloqueo')) return const Color(0xFFEFF5E9);
-    return const Color(0xFFF4F1EC);
+    if (category.contains('Doomscrolling')) return levMatchaLight;
+    if (category.contains('Ansiedad')) return const Color(0xFFE7F3F7); // Tinte suave de levSky
+    if (category.contains('Tristeza')) return const Color(0xFFFCF0EB); // Tinte suave de levPeach
+    if (category.contains('Frustración')) return const Color(0xFFFAF3E6); // Crema cálida botánica
+    if (category.contains('Insomnio')) return const Color(0xFFF0EBF8); // Tinte suave de levLavanda
+    if (category.contains('Culpa')) return const Color(0xFFF7EEF5); // Rosa lavanda suave
+    if (category.contains('Bloqueo')) return const Color(0xFFEDF4E8); // Matcha claro orgánico
+    if (category.contains('Oración') || category.contains('Fe')) return const Color(0xFFFAF6E8); // Luz cálida suave
+    return levMatchaLight;
   }
 
   static Color getEmotionAccentColor(String category) {
-    if (category.contains('Doomscrolling')) return const Color(0xFF3F7F68);
-    if (category.contains('Ansiedad')) return const Color(0xFF2C6D91);
-    if (category.contains('Tristeza')) return const Color(0xFFC8684A);
-    if (category.contains('Frustración')) return const Color(0xFFA57328);
-    if (category.contains('Insomnio')) return const Color(0xFF5A4579);
-    if (category.contains('Culpa')) return const Color(0xFF7E3E6C);
-    if (category.contains('Bloqueo')) return const Color(0xFF4C7533);
+    if (category.contains('Doomscrolling')) return levMatchaDark;
+    if (category.contains('Ansiedad')) return const Color(0xFF4D7F8E); // Azul botánico suave (derivado de levSky)
+    if (category.contains('Tristeza')) return const Color(0xFFC87963); // Terracota suave (derivado de levPeach)
+    if (category.contains('Frustración')) return const Color(0xFF9F7A46); // Ocre cálido suave
+    if (category.contains('Insomnio')) return const Color(0xFF6B5D8A); // Lavanda profundo suave
+    if (category.contains('Culpa')) return const Color(0xFF8A5E7A); // Malva botánico suave
+    if (category.contains('Bloqueo')) return levMatchaDark;
+    if (category.contains('Oración') || category.contains('Fe')) return const Color(0xFF9E8242); // Dorado botánico suave
     return levMatchaDark;
   }
 
