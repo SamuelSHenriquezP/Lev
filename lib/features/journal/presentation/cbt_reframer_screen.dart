@@ -175,28 +175,37 @@ class _CbtReframerScreenState extends ConsumerState<CbtReframerScreen> {
   Widget _buildStepIndicator(int stepIndex, String title) {
     final isActive = _currentStep == stepIndex;
     final isDone = _currentStep > stepIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Expanded(
       child: Container(
-        height: 36,
-        decoration: BoxDecoration(
+        height: 38,
+        decoration: LevTheme.storybookPill(
+          isDark,
           color: isActive
-              ? LevTheme.levMatcha
-              : (isDone ? LevTheme.levMatchaLight : Colors.white),
-          borderRadius: LevTheme.pillRadius,
-          border: Border.all(
-            color: isActive ? LevTheme.levMatcha : LevTheme.levBorder,
-          ),
+              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+              : (isDone
+                  ? (isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight)
+                  : null),
+          borderColor: isActive
+              ? (isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A))
+              : null,
+          ledgeColor: isActive
+              ? (isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37))
+              : null,
+          radius: 12,
         ),
         child: Center(
           child: Text(
             title,
-            style: TextStyle(fontFamily: 'PlusJakartaSans', 
+            style: TextStyle(fontFamily: 'Quicksand', 
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: isActive
-                  ? Colors.white
-                  : (isDone ? LevTheme.levMatchaDark : LevTheme.levTextMuted),
+                  ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                  : (isDone
+                      ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                      : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted)),
             ),
           ),
         ),

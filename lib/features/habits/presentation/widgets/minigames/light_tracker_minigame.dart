@@ -143,7 +143,7 @@ class _LightTrackerMinigameState extends State<LightTrackerMinigame>
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(20),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   _canvasSize = Size(constraints.maxWidth, constraints.maxHeight);

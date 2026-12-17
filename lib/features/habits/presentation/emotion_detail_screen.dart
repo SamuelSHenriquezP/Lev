@@ -227,50 +227,71 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: theme.colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          widget.categoryName.split('/').first.trim(),
-          style: TextStyle(fontFamily: 'Quicksand', 
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 6, 20, 40),
+      body: Container(
+        decoration: BoxDecoration(gradient: LevTheme.storybookBackdrop(isDark)),
+        child: SafeArea(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- 1. TARJETA DIRECTA DE CONEXIÓN + ACCIÓN INMEDIATA ---
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: isDark
-                        ? [LevTheme.levDarkSurface, LevTheme.levDarkSurfaceVariant]
-                        : [bgColor, LevTheme.levCream],
-                  ),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: isDark
-                        ? LevTheme.levDarkBorder
-                        : LevTheme.levMatcha.withValues(alpha: 0.18),
-                  ),
-                  boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(
+                  children: [
+                    LevBounceTap(
+                      useSelectionHaptic: true,
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: LevTheme.storybookPill(isDark, radius: 13),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 18,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        widget.categoryName.split('/').first.trim(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Quicksand',
+                          fontSize: 19.5,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 42),
+                  ],
                 ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 36),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // --- 1. TARJETA DIRECTA DE CONEXIÓN + ACCIÓN INMEDIATA ---
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: isDark
+                                ? [LevTheme.levDarkSurface, LevTheme.levDarkSurfaceVariant]
+                                : [bgColor, LevTheme.levPaper],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+                            width: 1.8,
+                          ),
+                          boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
+                        ),
                 child: Column(
                   children: [
                     Align(
@@ -556,6 +577,10 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
             ],
           ),
         ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -574,14 +599,7 @@ class _EmotionDetailScreenState extends ConsumerState<EmotionDetailScreen>
       pressedScale: 0.97,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(
-          color: isDark ? LevTheme.levDarkSurface : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder,
-          ),
-          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
-        ),
+        decoration: LevTheme.storybookCard(isDark, radius: 16),
         child: Row(
           children: [
             Container(

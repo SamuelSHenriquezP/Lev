@@ -320,21 +320,29 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
 
           const SizedBox(height: 16),
-          // Tip interactivo
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.touch_app_rounded, size: 14, color: LevTheme.levMatchaDark),
-              const SizedBox(width: 4),
-              Text(
-                'Toca a Lev para su latido • ¡Triple toque para SOS Ansiedad!',
-                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                  fontSize: 11.5,
-                  color: LevTheme.levMatchaDark,
-                  fontWeight: FontWeight.w600,
+          // Tip interactivo en pastilla Storybook 3D (sin desborde horizontal)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: LevTheme.storybookPill(isDark, radius: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.touch_app_rounded, size: 14, color: LevTheme.levMatchaDark),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Toca o acaricia a Lev para sentir su latido',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Quicksand',
+                      fontSize: 12,
+                      color: isDark ? LevTheme.levDarkText : LevTheme.levMatchaDark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -349,7 +357,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
           const SizedBox(height: 12),
           Text(
-            'Un espíritu botánico que habita en tu santuario personal. Acarícialo con calma o da un triple toque rápido si sientes ansiedad para recibir un rescate somático inmediato.',
+            'Un espíritu botánico que habita en tu santuario personal. Acarícialo con calma y acompáñalo con pausas conscientes de 60 segundos cada día.',
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: 'PlusJakartaSans', 
               fontSize: 14.5,

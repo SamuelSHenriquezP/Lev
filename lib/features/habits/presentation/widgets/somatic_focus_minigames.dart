@@ -79,13 +79,14 @@ class _SomaticMinigamesContainerState extends State<SomaticMinigamesContainer> {
           ),
           const SizedBox(height: 14),
 
-          // Pestañas de las 4 herramientas somáticas esenciales
+          // Pestañas de las 4 herramientas somáticas esenciales (sin recorte de sombra 3D)
           SizedBox(
-            height: 40,
+            height: 50,
             child: ListView(
               scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
               children: [
                 _buildGameTab(0, 'Burbujas', Icons.bubble_chart_rounded),
                 const SizedBox(width: 8),
@@ -97,7 +98,7 @@ class _SomaticMinigamesContainerState extends State<SomaticMinigamesContainer> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Área interactiva del anclaje activo
           Expanded(
@@ -112,32 +113,49 @@ class _SomaticMinigamesContainerState extends State<SomaticMinigamesContainer> {
             ),
           ),
 
-          // Invitación activa a soltar la pantalla y volver a la vida real
+          // Invitación activa a soltar la pantalla y volver a la vida real (botón 3D táctil)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  HapticsHelper.medium();
-                  Navigator.of(context).pop();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LevTheme.levMatcha,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  elevation: 0,
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+            child: LevBounceTap(
+              useSelectionHaptic: true,
+              onTap: () {
+                HapticsHelper.medium();
+                Navigator.of(context).pop();
+              },
+              child: Container(
+                width: double.infinity,
+                height: 50,
+                decoration: LevTheme.storybookPill(
+                  isDark,
+                  color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                  borderColor: isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A),
+                  ledgeColor: isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37),
+                  radius: 15,
                 ),
-                icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-                label: Text(
-                  'Ya me siento en calma, soltar teléfono 🌿',
-                  style: TextStyle(fontFamily: 'Quicksand', 
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 18,
+                      color: isDark ? LevTheme.levDarkBg : Colors.white,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Ya me siento en calma, soltar teléfono 🌿',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Quicksand',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? LevTheme.levDarkBg : Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -163,19 +181,18 @@ class _SomaticMinigamesContainerState extends State<SomaticMinigamesContainer> {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: LevTheme.storybookPill(
+          isDark,
           color: isSelected
-              ? (isDark ? LevTheme.levMatcha : LevTheme.levMatchaDark)
-              : (isDark ? LevTheme.levDarkSurface : Colors.white),
-          borderRadius: LevTheme.pillRadius,
-          border: Border.all(
-            color: isSelected
-                ? (isDark ? LevTheme.levMatcha : LevTheme.levMatchaDark)
-                : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-          ),
-          boxShadow: isSelected
-              ? LevTheme.glowShadow
-              : (isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow),
+              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+              : null,
+          borderColor: isSelected
+              ? (isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A))
+              : null,
+          ledgeColor: isSelected
+              ? (isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37))
+              : null,
+          radius: 13,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

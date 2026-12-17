@@ -202,199 +202,322 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
               showCelebration: _triggerPetals,
               child: Scaffold(
                 backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-            onPressed: () => Navigator.of(context).pop(),
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LevTheme.storybookBackdrop(isDark),
           ),
-          title: Text(
-            'Pausa Consciente',
-            style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, fontSize: 18),
-          ),
-          centerTitle: true,
-          actions: [
-            IconButton(
-              tooltip: 'Ambiente sonoro',
-              icon: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: audioState.isPlaying ? LevTheme.levMatcha : LevTheme.levMatchaLight,
-                ),
-                child: Icon(
-                  audioState.isPlaying ? Icons.volume_up_rounded : Icons.music_note_rounded,
-                  size: 18,
-                  color: audioState.isPlaying ? Colors.white : LevTheme.levMatchaDark,
-                ),
-              ),
-              onPressed: () => SanctuaryAudioDialog.show(context),
-            ),
-            IconButton(
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: _resetTimer,
-            ),
-            const SizedBox(width: 8),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              // Badge + título + toggle Ojos Cerrados
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: LevTheme.getEmotionBgColor(widget.habit.category),
-                        borderRadius: LevTheme.pillRadius,
-                      ),
-                      child: Text(
-                        widget.habit.category,
-                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: accentColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.habit.title,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontFamily: 'Quicksand', 
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    LevBounceTap(
-                      useSelectionHaptic: true,
-                      onTap: () => setState(() => _eyesClosedMode = true),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                              .withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                                .withValues(alpha: 0.35),
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Cabecera táctil Storybook 3D (mismo estilo que el Santuario)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                  child: Row(
+                    children: [
+                      LevBounceTap(
+                        useSelectionHaptic: true,
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: LevTheme.storybookPill(isDark, radius: 13),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 18,
+                            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.bedtime_outlined,
-                              size: 14,
-                              color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Cerrar Ojos / Dejar Móvil 📵',
-                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
-                              ),
-                            ),
-                          ],
+                      ),
+                      const Expanded(
+                        child: Text(
+                          'Pausa Consciente',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Quicksand',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 18.5,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Progreso de tiempo continuo a 60 FPS
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: AnimatedBuilder(
-                        animation: _progressController,
-                        builder: (context, _) {
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: _progressController.value,
-                              minHeight: 7,
-                              backgroundColor: isDark
-                                  ? LevTheme.levDarkSurfaceVariant
-                                  : LevTheme.levMatchaLight,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                isDark ? LevTheme.levMatchaNight : accentColor,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 44,
-                      child: Text(
-                        '$_remainingSeconds s',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(fontFamily: 'Quicksand', 
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      LevBounceTap(
+                        useSelectionHaptic: true,
+                        onTap: () => SanctuaryAudioDialog.show(context),
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: LevTheme.storybookPill(
+                            isDark,
+                            color: audioState.isPlaying
+                                ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                                : null,
+                            borderColor: audioState.isPlaying
+                                ? (isDark ? LevTheme.levMatchaNight : const Color(0xFF43613B))
+                                : null,
+                            ledgeColor: audioState.isPlaying
+                                ? (isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37))
+                                : null,
+                            radius: 13,
+                          ),
+                          child: Icon(
+                            audioState.isPlaying ? Icons.volume_up_rounded : Icons.music_note_rounded,
+                            size: 19,
+                            color: audioState.isPlaying
+                                ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                                : (isDark ? LevTheme.levDarkText : LevTheme.levMatchaDark),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Área principal: Presencia de Lev + Timeline unificado de pasos
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                  child: Column(
-                    children: [
-                      // Presencia visual zen de Lev o Guía de respiración
-                      _buildCompanionVisual(),
-                      const SizedBox(height: 14),
-                      // Pasos guiados y fundamento somático unificados
-                      _buildStepsTimeline(accentColor),
-                      const SizedBox(height: 12),
+                      const SizedBox(width: 8),
+                      LevBounceTap(
+                        useSelectionHaptic: true,
+                        onTap: _resetTimer,
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: LevTheme.storybookPill(isDark, radius: 13),
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            size: 20,
+                            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
-
-              // Controles
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _togglePlayPause,
-                        icon: Icon(_isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                        label: Text(_isRunning ? 'Pausar' : 'Continuar'),
+                // Badge + título + toggle Ojos Cerrados
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? accentColor.withValues(alpha: 0.16)
+                              : LevTheme.getEmotionBgColor(widget.habit.category),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: accentColor.withValues(alpha: isDark ? 0.35 : 0.32),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          widget.habit.category,
+                          style: TextStyle(
+                            fontFamily: 'Quicksand',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? LevTheme.levMatchaNight : accentColor,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _onFinish,
-                        icon: const Icon(Icons.check_rounded),
-                        label: const Text('Completar'),
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.habit.title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Quicksand',
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 10),
+                      LevBounceTap(
+                        useSelectionHaptic: true,
+                        onTap: () => setState(() => _eyesClosedMode = true),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: LevTheme.storybookPill(isDark, radius: 13),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                                      .withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                                child: Icon(
+                                  Icons.bedtime_outlined,
+                                  size: 13,
+                                  color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Cerrar Ojos / Dejar Móvil 📵',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'Quicksand',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+
+                // Progreso de tiempo continuo a 60 FPS en cápsula Storybook 3D
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: AnimatedBuilder(
+                          animation: _progressController,
+                          builder: (context, _) {
+                            return Container(
+                              height: 12,
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                color: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: LinearProgressIndicator(
+                                  value: _progressController.value,
+                                  backgroundColor: Colors.transparent,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    isDark ? LevTheme.levMatchaNight : accentColor,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: LevTheme.storybookPill(isDark, radius: 11),
+                        child: Text(
+                          '$_remainingSeconds s',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Quicksand',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Área principal: Presencia de Lev + Timeline unificado de pasos
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                    child: Column(
+                      children: [
+                        // Presencia visual zen de Lev o Guía de respiración
+                        _buildCompanionVisual(),
+                        const SizedBox(height: 14),
+                        // Pasos guiados y fundamento somático unificados
+                        _buildStepsTimeline(accentColor),
+                        const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Controles táctiles 3D Storybook (misma geometría y relieve que el Santuario)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: LevBounceTap(
+                          useSelectionHaptic: true,
+                          onTap: _togglePlayPause,
+                          child: Container(
+                            height: 52,
+                            decoration: LevTheme.storybookPill(isDark, radius: 15),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  _isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                  size: 20,
+                                  color: isDark ? LevTheme.levDarkText : LevTheme.levMatchaDark,
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  _isRunning ? 'Pausar' : 'Continuar',
+                                  style: TextStyle(
+                                    fontFamily: 'Quicksand',
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: LevBounceTap(
+                          useSelectionHaptic: true,
+                          onTap: _onFinish,
+                          child: Container(
+                            height: 52,
+                            decoration: LevTheme.storybookPill(
+                              isDark,
+                              color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                              borderColor: isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A),
+                              ledgeColor: isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37),
+                              radius: 15,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 20,
+                                  color: isDark ? LevTheme.levDarkBg : Colors.white,
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  'Completar',
+                                  style: TextStyle(
+                                    fontFamily: 'Quicksand',
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? LevTheme.levDarkBg : Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -589,12 +712,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-        decoration: BoxDecoration(
-          color: isDark ? LevTheme.levDarkSurface : Colors.white,
-          borderRadius: LevTheme.cardRadius,
-          border: Border.all(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-          boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
-        ),
+        decoration: LevTheme.storybookCard(isDark, radius: 18),
         child: Text(
           widget.habit.levIntro,
           textAlign: TextAlign.center,
@@ -612,18 +730,11 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
 
     return Column(
       children: [
-        // Tarjeta principal: SOLO el paso actual, espacioso y tranquilo
+        // Tarjeta principal: SOLO el paso actual, en estilo Storybook 3D
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-          decoration: BoxDecoration(
-            color: isDark ? LevTheme.levDarkSurface : Colors.white,
-            borderRadius: LevTheme.cardRadius,
-            border: Border.all(
-              color: accentColor.withValues(alpha: isDark ? 0.30 : 0.22),
-            ),
-            boxShadow: isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+          decoration: LevTheme.storybookCard(isDark, radius: 18),
           child: Column(
             children: [
               // Cabecera discreta: Pasos Guiados + indicador de paso

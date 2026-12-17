@@ -15,7 +15,10 @@ class LevTheme {
   static const Color levTextDark = Color(0xFF23332B); // Tinta bosque cálida (nunca negro ni gris frío)
   static const Color levTextMuted = Color(0xFF5D7066); // Gris salvia cálido para subtítulos y metadatos
   static const Color levCardWhite = Color(0xD9FFFFFF); // Blanco 85% opacidad para glassmorphism
-  static const Color levBorder = Color(0x1F23332B); // Borde orgánico cálido
+  static const Color levPaper = Color(0xFFFCFBF6); // Papel cálido oficial Storybook 3D
+  static const Color levPaperBorder = Color(0xFFB7CEAE); // Borde salvia firme oficial
+  static const Color levLedge = Color(0xFFC0D3BA); // Relieve sólido 3D inferior
+  static const Color levBorder = Color(0xFFC0D3BA); // Borde orgánico cálido unificado en toda la app
 
   // Paleta oficial nocturna (Circadiana / Dark Mode)
   static const Color levDarkBg = Color(0xFF0E1714); // Verde bosque profundo / obsidiana botánica
@@ -68,22 +71,68 @@ class LevTheme {
         ),
       ];
 
-  // Sombras difuminadas suaves (sin sombras negras duras)
-  static List<BoxShadow> get softShadow => [
-        const BoxShadow(
-          color: Color(0x0D2D3748),
-          blurRadius: 16,
-          offset: Offset(0, 6),
-        ),
-      ];
+  // Sombras táctiles unificadas en toda la app (relieve sólido Storybook 3D + halo suave)
+  static List<BoxShadow> get softShadow => tactileShadow;
 
-  static List<BoxShadow> get darkSoftShadow => [
-        const BoxShadow(
-          color: Color(0x33000000),
-          blurRadius: 16,
-          offset: Offset(0, 6),
-        ),
-      ];
+  static List<BoxShadow> get darkSoftShadow => darkTactileShadow;
+
+  /// Decoración estándar Storybook 3D para tarjetas y paneles en cualquier pantalla.
+  static BoxDecoration storybookCard(
+    bool isDark, {
+    Color? color,
+    Color? borderColor,
+    Color? ledgeColor,
+    double radius = 18,
+    double borderWidth = 1.8,
+  }) {
+    final bg = color ?? (isDark ? levDarkSurface : levPaper);
+    final border = borderColor ?? (isDark ? levDarkBorder : levPaperBorder);
+    final shadows = ledgeColor != null
+        ? tactileColorShadow(ledgeColor)
+        : (isDark ? darkTactileShadow : tactileShadow);
+    return BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: border, width: borderWidth),
+      boxShadow: shadows,
+    );
+  }
+
+  /// Decoración estándar Storybook 3D para botones/pastillas squircle.
+  static BoxDecoration storybookPill(
+    bool isDark, {
+    Color? color,
+    Color? borderColor,
+    Color? ledgeColor,
+    double radius = 14,
+  }) {
+    return storybookCard(
+      isDark,
+      color: color,
+      borderColor: borderColor,
+      ledgeColor: ledgeColor,
+      radius: radius,
+      borderWidth: 1.8,
+    );
+  }
+
+  /// Fondo ambiental sutil compartido (cielo cálido → pradera pastel) para pantallas inmersivas.
+  static LinearGradient storybookBackdrop(bool isDark) {
+    if (isDark) {
+      return const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF0E1714), Color(0xFF13221D), Color(0xFF162922)],
+        stops: [0.0, 0.58, 1.0],
+      );
+    }
+    return const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFFFFFCF3), Color(0xFFF7F4E8), Color(0xFFEAF2E7)],
+      stops: [0.0, 0.62, 1.0],
+    );
+  }
 
   static List<BoxShadow> get glowShadow => [
         BoxShadow(
@@ -308,21 +357,22 @@ class LevTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        fillColor: levPaper,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: levBorder),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: levPaperBorder, width: 1.8),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: levBorder),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: levPaperBorder, width: 1.8),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: levMatcha, width: 1.8),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: levMatchaDark, width: 2.0),
         ),
-        hintStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
+        hintStyle: const TextStyle(
+          fontFamily: 'PlusJakartaSans',
           color: levTextMuted,
           fontSize: 14,
         ),
@@ -434,8 +484,8 @@ class LevTheme {
         backgroundColor: levDarkSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.22), width: 1.2),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.28), width: 1.8),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -443,11 +493,11 @@ class LevTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.28), width: 1.4),
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.30), width: 1.8),
         ),
       ),
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
@@ -456,7 +506,7 @@ class LevTheme {
           fontWeight: FontWeight.w700,
           color: levDarkText,
         ),
-        iconTheme: const IconThemeData(color: levDarkText),
+        iconTheme: IconThemeData(color: levDarkText),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -465,8 +515,8 @@ class LevTheme {
           elevation: 0,
           minimumSize: const Size(0, 50),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          textStyle: TextStyle(fontFamily: 'Quicksand', 
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          textStyle: const TextStyle(fontFamily: 'Quicksand', 
             fontSize: 15.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
@@ -476,11 +526,11 @@ class LevTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: levMatchaNight,
-          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.65), width: 1.4),
+          side: BorderSide(color: levMatchaNight.withValues(alpha: 0.65), width: 1.6),
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          textStyle: TextStyle(fontFamily: 'Quicksand', 
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          textStyle: const TextStyle(fontFamily: 'Quicksand', 
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.15,

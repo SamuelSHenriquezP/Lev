@@ -399,36 +399,59 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
 
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF101915) : LevTheme.levCream,
-      appBar: AppBar(
-        title: Text(
-          'Soltar el Teléfono',
-          style: TextStyle(fontFamily: 'Quicksand', 
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      body: Container(
+        decoration: BoxDecoration(gradient: LevTheme.storybookBackdrop(isDark)),
+        child: SafeArea(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Banner introductorio clínico
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: LevTheme.levMatcha.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: LevTheme.levMatcha.withValues(alpha: 0.25),
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(
+                  children: [
+                    LevBounceTap(
+                      useSelectionHaptic: true,
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: LevTheme.storybookPill(isDark, radius: 13),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 18,
+                          color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                        ),
+                      ),
+                    ),
+                    const Expanded(
+                      child: Text(
+                        'Soltar el Teléfono',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Quicksand',
+                          fontSize: 19.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 42),
+                  ],
                 ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Banner introductorio clínico en estilo Storybook 3D
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: LevTheme.storybookCard(
+                          isDark,
+                          color: isDark ? LevTheme.levDarkSurface : const Color(0xFFF1F7EE),
+                          radius: 18,
+                        ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -486,22 +509,19 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
                       duration: const Duration(milliseconds: 240),
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
+                      decoration: LevTheme.storybookCard(
+                        isDark,
                         color: isSelected
-                            ? (isDark
-                                ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
-                                : LevTheme.levMatcha.withValues(alpha: 0.14))
-                            : (isDark ? LevTheme.levDarkSurface : Colors.white),
-                        borderRadius: LevTheme.cardRadius,
-                        border: Border.all(
-                          color: isSelected
-                              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                              : (isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
-                          width: isSelected ? 1.8 : 1.0,
-                        ),
-                        boxShadow: isSelected
-                            ? LevTheme.glowShadow
-                            : (isDark ? LevTheme.darkSoftShadow : LevTheme.softShadow),
+                            ? (isDark ? LevTheme.levDarkSurfaceVariant : const Color(0xFFEFF6EC))
+                            : null,
+                        borderColor: isSelected
+                            ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                            : null,
+                        ledgeColor: isSelected
+                            ? (isDark ? const Color(0xFF0A120F) : const Color(0xFF4F7245))
+                            : null,
+                        radius: 16,
+                        borderWidth: isSelected ? 2.0 : 1.8,
                       ),
                       child: Row(
                         children: [
@@ -580,28 +600,49 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
               }),
 
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: _startPreparation,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: LevTheme.levMatcha,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    elevation: 2,
+              LevBounceTap(
+                useSelectionHaptic: true,
+                onTap: _startPreparation,
+                child: Container(
+                  width: double.infinity,
+                  height: 54,
+                  decoration: LevTheme.storybookPill(
+                    isDark,
+                    color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                    borderColor: isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A),
+                    ledgeColor: isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37),
+                    radius: 16,
                   ),
-                  icon: const Icon(Icons.arrow_forward_rounded),
-                  label: Text(
-                    'Continuar hacia la desconexión',
-                    style: TextStyle(fontFamily: 'Quicksand', 
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 20,
+                        color: isDark ? LevTheme.levDarkBg : Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Continuar hacia la desconexión',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Quicksand',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? LevTheme.levDarkBg : Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
               ),
             ],
           ),

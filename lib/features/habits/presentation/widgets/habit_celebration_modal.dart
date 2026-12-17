@@ -71,27 +71,27 @@ class HabitCelebrationModalState extends ConsumerState<HabitCelebrationModal>
           width: min(size.width * 0.90, 400.0),
           constraints: BoxConstraints(maxHeight: size.height * 0.88),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAF8F5),
-            borderRadius: BorderRadius.circular(38),
+            color: LevTheme.levPaper,
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: LevTheme.levMatchaLight.withValues(alpha: 0.9),
-              width: 1.8,
+              color: LevTheme.levPaperBorder,
+              width: 2.0,
             ),
-            boxShadow: [
-              const BoxShadow(
-                color: Color(0x332D3748),
-                blurRadius: 36,
-                offset: Offset(0, 14),
+            boxShadow: const [
+              BoxShadow(
+                color: LevTheme.levLedge,
+                blurRadius: 0,
+                offset: Offset(0, 4.5),
               ),
-              const BoxShadow(
-                color: Color(0x22FFE082),
-                blurRadius: 40,
-                spreadRadius: 4,
+              BoxShadow(
+                color: Color(0x2823332B),
+                blurRadius: 24,
+                offset: Offset(0, 12),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(38),
+            borderRadius: BorderRadius.circular(20),
             child: Stack(
               children: [
                 // Overlay sutil de pétalos flotantes dentro del modal

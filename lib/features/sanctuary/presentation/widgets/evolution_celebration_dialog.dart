@@ -179,7 +179,7 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
               padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF14211D) : const Color(0xFFFFFDF8),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: isDark ? LevTheme.levMatchaNight.withValues(alpha: 0.45) : const Color(0xFFBDD4B5),
                   width: 2.2,
@@ -428,7 +428,7 @@ class _EvolutionCelebrationDialogState extends State<EvolutionCelebrationDialog>
           width: isCurrent ? 26 : 9,
           height: 9,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(14),
             color: isCurrent
                 ? LevTheme.levMatcha
                 : isReached

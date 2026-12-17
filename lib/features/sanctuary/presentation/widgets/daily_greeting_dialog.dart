@@ -62,21 +62,7 @@ class DailyGreetingDialog extends StatelessWidget {
         child: Container(
           width: MediaQuery.of(context).size.width * 0.86,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF162420) : Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: isDark ? const Color(0xFF2E483F) : LevTheme.levBorder,
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.12),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
+          decoration: LevTheme.storybookCard(isDark, radius: 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

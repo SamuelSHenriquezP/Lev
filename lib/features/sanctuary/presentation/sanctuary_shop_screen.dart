@@ -534,11 +534,11 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
               ? [const Color(0xFF1A2E28), const Color(0xFF13221D)]
               : [const Color(0xFFF3F8F1), const Color(0xFFFFFDF8)],
         ),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark
               ? LevTheme.levMatchaNight.withValues(alpha: 0.28)
-              : const Color(0xFFC5D8BE),
+              : LevTheme.levPaperBorder,
           width: 1.8,
         ),
         boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
@@ -557,7 +557,7 @@ class _SanctuaryShopScreenState extends ConsumerState<SanctuaryShopScreen>
                     ? [const Color(0xFF233D34), const Color(0xFF14241E)]
                     : [const Color(0xFFFFFCEB), const Color(0xFFEAF3E6)],
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isDark
                     ? LevTheme.levMatchaNight.withValues(alpha: 0.28)

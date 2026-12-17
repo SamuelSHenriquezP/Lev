@@ -81,64 +81,79 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
     return PinProtectionGate(
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
-        appBar: AppBar(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          titleSpacing: 16,
-          title: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isDark
-                      ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
-                      : LevTheme.levMatchaLight,
-                  border: Border.all(
-                    color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                        .withValues(alpha: 0.35),
-                    width: 1.5,
+        body: Container(
+          decoration: BoxDecoration(gradient: LevTheme.storybookBackdrop(isDark)),
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Cabecera táctil Storybook 3D
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                  child: Row(
+                    children: [
+                      if (Navigator.of(context).canPop()) ...[
+                        LevBounceTap(
+                          useSelectionHaptic: true,
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: LevTheme.storybookPill(isDark, radius: 13),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 18,
+                              color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: LevTheme.storybookPill(
+                          isDark,
+                          color: isDark
+                              ? LevTheme.levMatchaNight.withValues(alpha: 0.16)
+                              : LevTheme.levMatchaLight,
+                          radius: 12,
+                        ),
+                        child: Center(
+                          child: Icon(Icons.spa_rounded, color: activeAccent, size: 19),
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Espacio de Diálogo',
+                              style: TextStyle(
+                                fontFamily: 'Quicksand',
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                              ),
+                            ),
+                            Text(
+                              _getStatusSubtitle(sanctuaryState.emotion),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 11.5,
+                                color: activeAccent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Center(
-                  child: Icon(Icons.spa_rounded, color: activeAccent, size: 19),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Espacio de Diálogo',
-                      style: TextStyle(fontFamily: 'Quicksand', 
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
-                      ),
-                    ),
-                    Text(
-                      _getStatusSubtitle(sanctuaryState.emotion),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                        fontSize: 11.5,
-                        color: activeAccent,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
               // --- LISTA DE MENSAJES ESTILO TARJETAS ---
             Expanded(
               child: ListView.builder(
@@ -180,15 +195,15 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                 ),
               ),
 
-            // --- PÍLDORAS TÁCTILES DE RESPUESTA RÁPIDA ---
+            // --- PÍLDORAS TÁCTILES DE RESPUESTA RÁPIDA (sin recorte de sombra 3D) ---
             if (quickReplies.isNotEmpty)
-              Container(
-                height: 46,
-                margin: const EdgeInsets.only(top: 4, bottom: 6),
+              SizedBox(
+                height: 52,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
                   itemCount: quickReplies.length,
                   separatorBuilder: (context, index) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
@@ -200,16 +215,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                       child: Container(
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isDark ? LevTheme.levDarkSurface : Colors.white,
-                          borderRadius: LevTheme.pillRadius,
-                          border: Border.all(
-                            color: (isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha)
-                                .withValues(alpha: 0.45),
-                            width: 1.2,
-                          ),
-                          boxShadow: isDark ? null : LevTheme.softShadow,
-                        ),
+                        decoration: LevTheme.storybookPill(isDark, radius: 13),
                         child: Text(
                           reply,
                           style: TextStyle(fontFamily: 'PlusJakartaSans', 
@@ -224,15 +230,16 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                 ),
               ),
 
-            // --- BARRA DE ENTRADA DE TEXTO ---
+            // --- BARRA DE ENTRADA DE TEXTO STORYBOOK 3D ---
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               decoration: BoxDecoration(
-                color: isDark
-                    ? LevTheme.levDarkSurface.withValues(alpha: 0.94)
-                    : Colors.white.withValues(alpha: 0.94),
+                color: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
                 border: Border(
-                  top: BorderSide(color: isDark ? LevTheme.levDarkBorder : LevTheme.levBorder),
+                  top: BorderSide(
+                    color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+                    width: 1.6,
+                  ),
                 ),
               ),
               child: Row(
@@ -281,10 +288,12 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: BoxDecoration(
-                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatcha,
-                        shape: BoxShape.circle,
-                        boxShadow: LevTheme.glowShadow,
+                      decoration: LevTheme.storybookPill(
+                        isDark,
+                        color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                        borderColor: isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A),
+                        ledgeColor: isDark ? const Color(0xFF0A120F) : const Color(0xFF3E5B37),
+                        radius: 13,
                       ),
                       child: Icon(
                         Icons.arrow_upward_rounded,
@@ -298,6 +307,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
           ],
         ),
       ),
+        ),
     ));
   }
 

@@ -33,11 +33,11 @@ class LevGrowthCard extends StatelessWidget {
                   LevTheme.levMatchaDark.withValues(alpha: 0.08),
                 ],
               ),
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: theme.brightness == Brightness.dark
               ? LevTheme.levDarkBorder
-              : const Color(0xFFC5D8BE),
+              : LevTheme.levPaperBorder,
           width: 1.8,
         ),
         boxShadow: theme.brightness == Brightness.dark
@@ -55,14 +55,17 @@ class LevGrowthCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: theme.brightness == Brightness.dark
                       ? LevTheme.levDarkSurface
-                      : Colors.white,
-                  shape: BoxShape.circle,
+                      : LevTheme.levPaper,
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(
                     color: theme.brightness == Brightness.dark
                         ? LevTheme.levMatchaNight.withValues(alpha: 0.4)
-                        : LevTheme.levMatcha.withValues(alpha: 0.3),
+                        : LevTheme.levPaperBorder,
+                    width: 1.6,
                   ),
-                  boxShadow: LevTheme.softShadow,
+                  boxShadow: theme.brightness == Brightness.dark
+                      ? LevTheme.darkTactileShadow
+                      : LevTheme.tactileShadow,
                 ),
                 child: Icon(
                   sanctuary.stageMaterialIcon,

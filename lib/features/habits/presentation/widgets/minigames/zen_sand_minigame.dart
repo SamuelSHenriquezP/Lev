@@ -121,7 +121,7 @@ class _ZenSandMinigameState extends State<ZenSandMinigame>
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(20),
               child: GestureDetector(
                 onPanDown: (details) {
                   if (_sweepProgress >= 0) return;
@@ -150,7 +150,7 @@ class _ZenSandMinigameState extends State<ZenSandMinigame>
                       color: const Color(0xFFD8CCB8),
                       width: 2.0,
                     ),
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: CustomPaint(
                     painter: _ZenSandPainter(

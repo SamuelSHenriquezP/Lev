@@ -101,11 +101,11 @@ class _LivingHabitatCardState extends ConsumerState<LivingHabitatCard>
       width: double.infinity,
       height: 380,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: LevTheme.softShadow,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             // Lienzo interactivo del estanque con reactividad táctil continua y fluida

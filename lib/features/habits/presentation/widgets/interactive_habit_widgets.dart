@@ -330,7 +330,7 @@ class AudioGroundingCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: LevTheme.levMatcha.withValues(alpha: 0.3)),
         boxShadow: LevTheme.softShadow,
       ),
@@ -422,7 +422,7 @@ class PostureReleaseCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFD4A373).withValues(alpha: 0.35)),
         boxShadow: LevTheme.softShadow,
       ),
@@ -496,7 +496,7 @@ class SensoryAnchorCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFF5C85A0).withValues(alpha: 0.35)),
         boxShadow: LevTheme.softShadow,
       ),
@@ -596,7 +596,7 @@ class _BilateralTapWidgetState extends State<BilateralTapWidget>
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: LevTheme.levMatcha.withValues(alpha: 0.3)),
         boxShadow: LevTheme.softShadow,
       ),
@@ -700,7 +700,7 @@ class HoldPressureWidget extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE76F51).withValues(alpha: 0.3)),
         boxShadow: LevTheme.softShadow,
       ),
@@ -769,7 +769,7 @@ class SlideReleaseWidget extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE9C46A).withValues(alpha: 0.35)),
         boxShadow: LevTheme.softShadow,
       ),
@@ -838,7 +838,7 @@ class EyeTrackerWidget extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF16251F) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFF2A9D8F).withValues(alpha: 0.35)),
         boxShadow: LevTheme.softShadow,
       ),
