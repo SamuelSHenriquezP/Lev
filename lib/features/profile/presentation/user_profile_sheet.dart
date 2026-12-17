@@ -108,8 +108,14 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
     return Container(
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
-        color: isDark ? LevTheme.levDarkSurface : Colors.white,
+        color: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
         borderRadius: BorderRadius.vertical(top: LevTheme.sheetRadius.topLeft),
+        border: Border(
+          top: BorderSide(
+            color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+            width: 2.0,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x22000000),
@@ -146,9 +152,10 @@ class _UserProfileSheetState extends ConsumerState<UserProfileSheet> {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(
-                      color: LevTheme.levMatchaLight,
-                      shape: BoxShape.circle,
+                    decoration: LevTheme.storybookPill(
+                      isDark,
+                      color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight,
+                      radius: 13,
                     ),
                     alignment: Alignment.center,
                     child: Text(

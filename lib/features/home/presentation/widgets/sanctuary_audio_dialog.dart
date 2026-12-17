@@ -9,11 +9,16 @@ class SanctuaryAudioDialog extends ConsumerWidget {
 
   static void show(BuildContext context) {
     HapticsHelper.light();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: LevTheme.sheetRadius.topLeft),
+        side: BorderSide(
+          color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+          width: 2.0,
+        ),
       ),
       builder: (context) => const SanctuaryAudioDialog(),
     );
@@ -23,11 +28,12 @@ class SanctuaryAudioDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final audioState = ref.watch(sanctuaryAudioProvider);
     final audioNotifier = ref.read(sanctuaryAudioProvider.notifier);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final sounds = SanctuarySound.values.where((s) => s != SanctuarySound.none).toList();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,86 +43,96 @@ class SanctuaryAudioDialog extends ConsumerWidget {
               width: 44,
               height: 5,
               decoration: BoxDecoration(
-                color: LevTheme.levBorder,
+                color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: LevTheme.levMatchaLight,
+                decoration: LevTheme.storybookPill(
+                  isDark,
+                  color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight,
+                  radius: 13,
                 ),
-                child: const Icon(Icons.headphones_rounded, size: 22, color: LevTheme.levMatchaDark),
+                child: Icon(
+                  Icons.headphones_rounded,
+                  size: 21,
+                  color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Sonidos del Santuario',
-                    style: TextStyle(fontFamily: 'Quicksand', 
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: LevTheme.levTextDark,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sonidos del Santuario',
+                      style: TextStyle(fontFamily: 'Quicksand', 
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'Ambientes calmos para desconectar de las redes',
-                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                      fontSize: 12,
-                      color: LevTheme.levTextMuted,
+                    Text(
+                      'Ambientes calmos para desconectar de las redes',
+                      style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                        fontSize: 12,
+                        color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
-          // Lista de paisajes sonoros
+          // Lista de paisajes sonoros en estilo Storybook 3D
           ...sounds.map((sound) {
             final isCurrent = audioState.currentSound == sound && audioState.isPlaying;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Container(
-                decoration: BoxDecoration(
+                decoration: LevTheme.storybookCard(
+                  isDark,
                   color: isCurrent
-                      ? LevTheme.levMatchaLight
-                      : Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isCurrent ? LevTheme.levMatcha : LevTheme.levBorder,
-                    width: isCurrent ? 1.8 : 1.0,
-                  ),
+                      ? (isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight)
+                      : null,
+                  borderColor: isCurrent
+                      ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                      : null,
+                  ledgeColor: isCurrent
+                      ? (isDark ? const Color(0xFF0A120F) : const Color(0xFF4F7245))
+                      : null,
+                  radius: 16,
                 ),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  leading: Text(sound.emoji, style: const TextStyle(fontSize: 26)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                  leading: Text(sound.emoji, style: const TextStyle(fontSize: 25)),
                   title: Text(
                     sound.title,
                     style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: LevTheme.levTextDark,
+                      color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                     ),
                   ),
                   subtitle: Text(
                     sound.description,
                     style: TextStyle(fontFamily: 'PlusJakartaSans', 
                       fontSize: 11.5,
-                      color: LevTheme.levTextMuted,
+                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
                     ),
                   ),
                   trailing: IconButton(
                     icon: Icon(
                       isCurrent ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
-                      color: LevTheme.levMatcha,
+                      color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
                       size: 32,
                     ),
                     onPressed: () {

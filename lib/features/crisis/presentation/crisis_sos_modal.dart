@@ -12,12 +12,17 @@ class CrisisSosModal extends StatefulWidget {
 
   static void show(BuildContext context) {
     HapticsHelper.medium();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: LevTheme.sheetRadius.topLeft),
+        side: BorderSide(
+          color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+          width: 2.0,
+        ),
       ),
       builder: (context) => const CrisisSosModal(),
     );
@@ -82,18 +87,21 @@ class _CrisisSosModalState extends State<CrisisSosModal>
               ),
               const SizedBox(height: 20),
 
-              // Cabecera
+              // Cabecera Storybook 3D
               Row(
                 children: [
                   Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFFE76F51).withValues(alpha: 0.15),
+                    decoration: LevTheme.storybookPill(
+                      Theme.of(context).brightness == Brightness.dark,
+                      color: const Color(0xFFE76F51).withValues(alpha: 0.14),
+                      borderColor: const Color(0xFFE76F51).withValues(alpha: 0.45),
+                      ledgeColor: const Color(0xFFE76F51).withValues(alpha: 0.30),
+                      radius: 14,
                     ),
                     child: const Icon(Icons.emergency_rounded,
-                        color: Color(0xFFE76F51), size: 26),
+                        color: Color(0xFFE76F51), size: 25),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

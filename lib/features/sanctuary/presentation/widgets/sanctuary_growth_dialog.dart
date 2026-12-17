@@ -20,14 +20,17 @@ void showSanctuaryGrowthDialog(
   final controller = ref.read(sanctuaryProvider.notifier);
   int activeTab = initialTab; // 0 = Evolución (XP), 1 = Casa (Gotas), 2 = Armario, 3 = Cielo
 
+  final isDarkSheet = Theme.of(context).brightness == Brightness.dark;
   showModalBottomSheet(
     context: context,
-    backgroundColor: Theme.of(context).brightness == Brightness.dark
-        ? LevTheme.levDarkSurface
-        : Colors.white,
+    backgroundColor: isDarkSheet ? LevTheme.levDarkSurface : LevTheme.levPaper,
     isScrollControlled: true,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: LevTheme.sheetRadius.topLeft),
+      side: BorderSide(
+        color: isDarkSheet ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+        width: 2.0,
+      ),
     ),
     builder: (context) {
       return StatefulBuilder(

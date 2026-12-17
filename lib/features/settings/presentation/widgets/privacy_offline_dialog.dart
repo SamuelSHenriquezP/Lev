@@ -15,21 +15,33 @@ void showPrivacyOfflineDialog(BuildContext context) {
           final remindersConfig = LocalStorageService.getGentleReminders();
           final remindersEnabled = remindersConfig['enabled'] == true;
 
+          final isDark = Theme.of(context).brightness == Brightness.dark;
           return AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-            titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-            actionsPadding: const EdgeInsets.all(20),
+            backgroundColor: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: BorderSide(
+                color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+                width: 2.0,
+              ),
+            ),
+            titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 12),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+            actionsPadding: const EdgeInsets.all(18),
             title: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: LevTheme.levMatchaLight,
-                    shape: BoxShape.circle,
+                  padding: const EdgeInsets.all(9),
+                  decoration: LevTheme.storybookPill(
+                    isDark,
+                    color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight,
+                    radius: 12,
                   ),
-                  child: const Icon(Icons.shield_outlined, size: 22, color: LevTheme.levMatchaDark),
+                  child: Icon(
+                    Icons.shield_outlined,
+                    size: 20,
+                    color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -38,7 +50,7 @@ void showPrivacyOfflineDialog(BuildContext context) {
                     style: TextStyle(fontFamily: 'Quicksand', 
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: LevTheme.levTextDark,
+                      color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                     ),
                   ),
                 ),
@@ -71,16 +83,16 @@ void showPrivacyOfflineDialog(BuildContext context) {
                   const Divider(color: LevTheme.levBorder, height: 1),
                   const SizedBox(height: 14),
 
-                  // Tarjeta de Seguridad con PIN
+                  // Tarjeta de Seguridad con PIN en estilo Storybook 3D
                   Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFAF8F5),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isPinActive ? LevTheme.levMatchaDark : LevTheme.levBorder,
-                        width: isPinActive ? 1.5 : 1.0,
-                      ),
+                    padding: const EdgeInsets.all(13),
+                    decoration: LevTheme.storybookCard(
+                      isDark,
+                      color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+                      borderColor: isPinActive
+                          ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                          : null,
+                      radius: 16,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,13 +171,13 @@ void showPrivacyOfflineDialog(BuildContext context) {
                   ),
                   const SizedBox(height: 12),
 
-                  // Tarjeta de Recordatorios Gentilísimas
+                  // Tarjeta de Recordatorios Gentilísimas en estilo Storybook 3D
                   Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFAF8F5),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: LevTheme.levBorder),
+                    padding: const EdgeInsets.all(13),
+                    decoration: LevTheme.storybookCard(
+                      isDark,
+                      color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+                      radius: 16,
                     ),
                     child: Row(
                       children: [
