@@ -87,13 +87,14 @@ class LevStageOrnamentsPainter {
         break;
 
       case LevGrowthStage.forestSpirit:
-        // 6. Espíritu del Bosque: forma madura celestial (2ª foto)
-        _drawDivineCrown(
+        // 6. Espíritu del Bosque: evolución botánica 3D majestuosa (corona de hojas gemelas + estambre dorado)
+        _drawForestSpiritCrown(
           canvas,
-          t,
+          cycle,
           effectiveIsPetting: effectiveIsPetting,
+          touchX: touchX,
+          touchY: touchY,
         );
-        _drawSacredForeheadSpiral(canvas);
         _drawCelestialAuraRings(
           canvas,
           t,
@@ -212,7 +213,7 @@ class LevStageOrnamentsPainter {
     canvas.restore();
   }
 
-  /// Dibuja una hojita botánica redondeada con degradado menta-esmeralda.
+  /// Dibuja una hojita botánica redondeada con volumen 3D mate y oclusión en la base.
   static void _drawMiniLeaf(
     Canvas canvas, {
     required double width,
@@ -230,14 +231,38 @@ class LevStageOrnamentsPainter {
       ..close();
 
     final rect = Rect.fromCenter(center: Offset(w * 0.5, -h * 0.1), width: width, height: height * 1.4);
+
+    // Sombra suave detrás de la hojita
+    canvas.save();
+    canvas.translate(0, 1.8);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF124233).withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+    canvas.restore();
+
+    canvas.save();
+    canvas.clipPath(path);
     final paint = Paint()
       ..shader = LinearGradient(
-        begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
-        end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
-        colors: const [Color(0xFF2D8C70), Color(0xFF68CAAE)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [Color(0xFF6CD1B3), Color(0xFF2F9073), Color(0xFF195744)],
+        stops: const [0.0, 0.56, 1.0],
       ).createShader(rect);
-
     canvas.drawPath(path, paint);
+
+    // Oclusión suave en el nacimiento de la hojita
+    canvas.drawCircle(
+      Offset.zero,
+      h * 0.55,
+      Paint()
+        ..color = const Color(0xFF113E30).withValues(alpha: 0.32)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
+    canvas.restore();
   }
 
   /// Etapas 4 (Capullo) y 5 (Lev): antena curva verde coronada por un orbe dorado luminoso.
@@ -273,30 +298,42 @@ class LevStageOrnamentsPainter {
       );
 
     final stemPaint = Paint()
-      ..color = effectiveIsPetting ? const Color(0xFF5CE0B3) : const Color(0xFF53BA9C)
+      ..color = effectiveIsPetting ? const Color(0xFF42B892) : const Color(0xFF2E8B6E)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = isTallLev ? 3.0 : 3.4
+      ..strokeWidth = isTallLev ? 3.4 : 3.8
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(stemPath, stemPaint);
+
+    // Sutil volumen lateral en el tallo
+    canvas.drawPath(
+      stemPath,
+      Paint()
+        ..color = const Color(0xFF91E8CA).withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round,
+    );
 
     // Halo suave del orbe dorado
     final pulse = (sin(cycle * (effectiveIsPetting ? 5.0 : 2.0)) + 1.0) * 0.5;
     final haloPaint = Paint()
-      ..color = const Color(0xFFFFE082).withValues(alpha: effectiveIsPetting ? 0.65 : (0.35 + pulse * 0.20))
+      ..color = const Color(0xFFFFE082).withValues(alpha: effectiveIsPetting ? 0.58 : (0.30 + pulse * 0.18))
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
-    canvas.drawCircle(Offset(tipX, tipY), orbRadius * (effectiveIsPetting ? 2.1 : 1.65), haloPaint);
+    final finalRadius = orbRadius + (effectiveIsPetting ? 1.0 : 0.0);
+    final orbCenter = Offset(tipX, tipY);
+    canvas.drawCircle(orbCenter, finalRadius * (effectiveIsPetting ? 2.1 : 1.7), haloPaint);
 
-    // Orbe dorado luminoso
+    // Orbe dorado esculpido en 3D (esfera cálida mate con sombra inferior)
     final orbPaint = Paint()
-      ..color = effectiveIsPetting ? const Color(0xFFFFEB3B) : const Color(0xFFFFE57F);
-    canvas.drawCircle(Offset(tipX, tipY), orbRadius + (effectiveIsPetting ? 1.0 : 0.0), orbPaint);
-
-    // Brillo interior blanco suave
-    canvas.drawCircle(
-      Offset(tipX - orbRadius * 0.25, tipY - orbRadius * 0.25),
-      orbRadius * 0.35,
-      Paint()..color = Colors.white.withValues(alpha: 0.85),
-    );
+      ..shader = RadialGradient(
+        center: const Alignment(-0.35, -0.35),
+        radius: 0.95,
+        colors: effectiveIsPetting
+            ? const [Color(0xFFFFFDE7), Color(0xFFFFEB55), Color(0xFFD99A1E)]
+            : const [Color(0xFFFFF8CC), Color(0xFFFFDF6B), Color(0xFFD49622)],
+        stops: const [0.0, 0.52, 1.0],
+      ).createShader(Rect.fromCircle(center: orbCenter, radius: finalRadius));
+    canvas.drawCircle(orbCenter, finalRadius, orbPaint);
 
     // Chispas solares delicadas al acariciar
     if (effectiveIsPetting) {
@@ -349,46 +386,132 @@ class LevStageOrnamentsPainter {
     }
   }
 
-  static void _drawDivineCrown(
+  /// Etapa 6 (Espíritu del Bosque): flor botánica 3D en plena floración coronando la cabeza de Lev.
+  /// Pétalos crema-dorados esculpidos con sombreado suave mate sobre dos hojitas base y corazón dorado 3D.
+  static void _drawForestSpiritCrown(
     Canvas canvas,
-    double t, {
+    double cycle, {
     required bool effectiveIsPetting,
+    required double touchX,
+    required double touchY,
   }) {
-    final crestPath = Path();
-    final crestPulse = sin(t * 2 * pi * (effectiveIsPetting ? 3.0 : 1.0)) * (effectiveIsPetting ? 6.0 : 3.0);
+    final sway = sin(cycle * (effectiveIsPetting ? 4.0 : 1.0)) * (effectiveIsPetting ? 0.09 : 0.035);
+    final bloomScale = 1.0 + sin(cycle * 2.0) * 0.03 + (effectiveIsPetting ? 0.08 : 0.0);
+    final leanX = (touchX * 8.0).clamp(-10.0, 10.0);
+    final leanY = (touchY * 3.0).clamp(-4.0, 4.0);
 
-    crestPath.moveTo(0, -96);
-    crestPath.quadraticBezierTo(-12, -120 - crestPulse, -18, -135 - crestPulse);
-    crestPath.quadraticBezierTo(-8, -125, 0, -112);
-    crestPath.quadraticBezierTo(8, -125, 18, -135 - crestPulse);
-    crestPath.quadraticBezierTo(12, -120 - crestPulse, 0, -96);
-    crestPath.close();
+    canvas.save();
+    canvas.translate(6.0 + leanX * 0.45, -96.0 + leanY);
+    canvas.rotate(sway + leanX * 0.015);
+    canvas.scale(bloomScale, bloomScale);
 
-    final crestPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.bottomCenter,
-        end: Alignment.topCenter,
-        colors: [Color(0xFFFFD54F), Color(0xFFFFF9C4)],
-      ).createShader(const Rect.fromLTWH(-20, -140, 40, 50));
+    // 1. Halo cálido muy suave detrás de la flor
+    canvas.drawCircle(
+      const Offset(0, -10),
+      34,
+      Paint()
+        ..color = const Color(0xFFFFECA8).withValues(alpha: effectiveIsPetting ? 0.48 : 0.28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
 
-    canvas.drawPath(crestPath, crestPaint);
-  }
+    // 2. Dos hojitas esmeralda 3D acunando la base de la flor
+    canvas.save();
+    canvas.translate(-4, 2);
+    canvas.rotate(-0.42);
+    _drawMiniLeaf(canvas, width: 20.0, height: 11.0, isLeft: true);
+    canvas.restore();
 
-  static void _drawSacredForeheadSpiral(Canvas canvas) {
-    final spiralPaint = Paint()
-      ..color = const Color(0xFFFFD54F).withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
+    canvas.save();
+    canvas.translate(4, 2);
+    canvas.rotate(0.42);
+    _drawMiniLeaf(canvas, width: 20.0, height: 11.0, isLeft: false);
+    canvas.restore();
 
-    final path = Path();
-    path.moveTo(0, -32);
-    path.cubicTo(-4, -34, -4, -38, 0, -38);
-    path.cubicTo(4, -38, 4, -32, 0, -30);
-    canvas.drawPath(path, spiralPaint);
+    // 3. Flor 3D de 5 pétalos (2 traseros en sombra suave + 3 frontales iluminados)
+    void drawPetal(double angle, double length, double width, {required bool isBack}) {
+      canvas.save();
+      canvas.translate(0, -6);
+      canvas.rotate(angle);
+
+      final path = Path()
+        ..moveTo(0, 0)
+        ..cubicTo(-width * 0.72, -length * 0.36, -width * 0.58, -length * 0.94, 0, -length)
+        ..cubicTo(width * 0.58, -length * 0.94, width * 0.72, -length * 0.36, 0, 0)
+        ..close();
+
+      // Sombra suave bajo el pétalo
+      canvas.save();
+      canvas.translate(0, 2.0);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFF4F462A).withValues(alpha: isBack ? 0.16 : 0.12)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+      );
+      canvas.restore();
+
+      final rect = Rect.fromLTWH(-width, -length, width * 2, length);
+      canvas.save();
+      canvas.clipPath(path);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: isBack
+                ? const [Color(0xFFE0B46C), Color(0xFFF9E5B4), Color(0xFFFFF8E3)]
+                : const [Color(0xFFF3C87B), Color(0xFFFFF3CC), Color(0xFFFFFDF5)],
+            stops: const [0.0, 0.55, 1.0],
+          ).createShader(rect),
+      );
+      // Oclusión suave en el corazón de la flor
+      canvas.drawCircle(
+        Offset.zero,
+        width * 0.55,
+        Paint()
+          ..color = const Color(0xFFD19645).withValues(alpha: 0.32)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
+      );
+      canvas.restore();
+
+      canvas.restore();
+    }
+
+    // Pétalos traseros (izquierda-arriba y derecha-arriba)
+    drawPetal(-0.62, 26.0, 15.0, isBack: true);
+    drawPetal(0.62, 26.0, 15.0, isBack: true);
+
+    // Pétalo central erguido y 2 laterales frontales
+    drawPetal(0.0, 28.0, 16.5, isBack: false);
+    drawPetal(-1.18, 22.0, 14.0, isBack: false);
+    drawPetal(1.18, 22.0, 14.0, isBack: false);
+
+    // 4. Corazón dorado 3D de la flor (esfera cálida mate)
+    const centerOrb = Offset(0, -10);
+    canvas.drawCircle(
+      centerOrb + const Offset(0, 1.8),
+      7.2,
+      Paint()
+        ..color = const Color(0xFFA66F1B).withValues(alpha: 0.30)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
+    canvas.drawCircle(
+      centerOrb,
+      7.2,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.35, -0.35),
+          colors: [Color(0xFFFFF9D6), Color(0xFFFFD859), Color(0xFFCC8B1F)],
+          stops: [0.0, 0.55, 1.0],
+        ).createShader(Rect.fromCircle(center: centerOrb, radius: 7.2)),
+    );
+
+    canvas.restore();
   }
 
   static void drawForestSpiritOrbs(Canvas canvas, double t, {required bool inFront}) {
+    // Órbita elevada alrededor de la corona y hombros (nunca tapa el rostro ni la nariz de Lev)
     for (int i = 0; i < 3; i++) {
       final angle = (t * 2 * pi) + (i * (2 * pi / 3));
       final sinA = sin(angle);
@@ -397,17 +520,30 @@ class LevStageOrnamentsPainter {
       final isFront = sinA >= 0;
       if (isFront != inFront) continue;
 
-      final ox = cosA * 85.0;
-      final oy = -20.0 + sinA * 26.0;
-      final orbScale = 0.8 + (sinA + 1.0) * 0.25;
+      final ox = cosA * 92.0;
+      final oy = -64.0 + sinA * 18.0;
+      final orbScale = 0.78 + (sinA + 1.0) * 0.22;
+      final center = Offset(ox, oy);
 
-      final orbPaint = Paint()
-        ..color = const Color(0xFF80E2BF).withValues(alpha: 0.85)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-      canvas.drawCircle(Offset(ox, oy), 6.0 * orbScale, orbPaint);
+      canvas.drawCircle(
+        center,
+        9.0 * orbScale,
+        Paint()
+          ..color = const Color(0xFFFFE57F).withValues(alpha: 0.38)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      );
 
-      final corePaint = Paint()..color = Colors.white;
-      canvas.drawCircle(Offset(ox, oy), 3.0 * orbScale, corePaint);
+      final r = 4.2 * orbScale;
+      canvas.drawCircle(
+        center,
+        r,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(-0.35, -0.35),
+            colors: [Color(0xFFFFFDE7), Color(0xFFFFE680), Color(0xFF4BB596)],
+            stops: [0.0, 0.55, 1.0],
+          ).createShader(Rect.fromCircle(center: center, radius: r)),
+      );
     }
   }
 }

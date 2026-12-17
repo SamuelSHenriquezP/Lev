@@ -372,6 +372,19 @@ class LivingSeedSpiritPainter extends CustomPainter {
     final autoFitScale = (minDim / 270.0).clamp(0.20, 1.0);
     final totalScale = sizeScale * stageScaleMultiplier * autoFitScale;
 
+    // Factor de paralaje 2.5D suave al acariciar o seguir el dedo (-0.75 a +0.75)
+    final double yaw = (touchX * 0.65).clamp(-0.75, 0.75);
+
+    // Sombra de contacto en el suelo (independiente del salto para dar peso y flotación 3D real)
+    _drawGroundContactShadow(
+      canvas,
+      centerX: centerX + anxiousShakeX + taskShakeX + touchTranslateX,
+      centerY: centerY,
+      totalScale: totalScale,
+      floatOffsetY: finalFloatY - stageBaseFloatY,
+      yaw: yaw,
+    );
+
     canvas.save();
     canvas.translate(centerX + anxiousShakeX + taskShakeX + touchTranslateX, centerY + finalFloatY + anxiousShakeY);
     canvas.rotate(finalSway);
@@ -401,14 +414,14 @@ class LivingSeedSpiritPainter extends CustomPainter {
       isFingerActive: isFingerActive,
     );
 
-    // 3. Tallo / Base Inferior
-    _drawStemBase(canvas);
+    // 3. Tallo / Base Inferior con sombreado cilíndrico 3D
+    _drawStemBase(canvas, yaw: yaw);
 
-    // 4. Bulbo de Semilla / Cuerpo de Llama
-    _drawFlameBulb(canvas, t, effBreath, effAnxious);
+    // 4. Bulbo de Semilla / Cuerpo de Llama con volumen Clay 3D mate (sombras profundas + brillos suaves)
+    _drawFlameBulb(canvas, t, effBreath, effAnxious, yaw: yaw);
 
-    // 5. Cáliz Frontal / Sépalos de protección
-    _drawFrontCalyx(canvas, t);
+    // 5. Cáliz Frontal / Sépalos de protección con profundidad 3D
+    _drawFrontCalyx(canvas, t, yaw: yaw);
 
     // 6. Rostro de Lev con transición fluida entre expresiones y seguimiento de dedo
     _drawZenFace(
@@ -707,20 +720,11 @@ class LivingSeedSpiritPainter extends CustomPainter {
         break;
 
       case LevGrowthStage.forestSpirit:
-        // 6. Espíritu del Bosque: alas triples celestiales polifónicas con frecuencias enteras (3, 2, 1)
-        final fanOut = effectiveIsPetting ? 0.28 : 0.0;
-        final upperLeft = -0.68 - fanOut + sin(cycle * 3.0) * 0.075 + (touchY * 0.12);
-        final upperRight = 0.68 + fanOut - sin(cycle * 3.0) * 0.075 - (touchY * 0.12);
-
-        final midLeft = leftAngle - (fanOut * 0.4) + sin(cycle * 2.0 + 1.2) * 0.06;
-        final midRight = rightAngle + (fanOut * 0.4) - sin(cycle * 2.0 + 1.2) * 0.06;
-
-        final lowerLeft = -0.22 + (fanOut * 0.6) + sin(cycle + 2.4) * 0.05 - (touchY * 0.08);
-        final lowerRight = 0.22 - (fanOut * 0.6) - sin(cycle + 2.4) * 0.05 + (touchY * 0.08);
-
-        _drawSucculentPair(canvas, upperLeft, upperRight, const Size(90, 38), -44.0, hasVeins: true, celestialGlow: true);
-        _drawSucculentPair(canvas, midLeft, midRight, const Size(122, 50), 0.0, hasVeins: true, celestialGlow: true);
-        _drawSucculentPair(canvas, lowerLeft, lowerRight, const Size(68, 30), 38.0, hasVeins: true, celestialGlow: true);
+        // 6. Espíritu del Bosque: mismo par elegante de hojas principales (sin hojas sobrantes), más plenas y suaves
+        final spiritFlutter = effectiveIsPetting ? sin(cycle * 6.0) * 0.11 : sin(cycle * 2.0) * 0.045;
+        final spiritLeft = leftAngle + (touchX * 0.08) + spiritFlutter;
+        final spiritRight = rightAngle + (touchX * 0.08) - spiritFlutter;
+        _drawSucculentPair(canvas, spiritLeft, spiritRight, const Size(106, 45), 2.0);
         break;
     }
   }
@@ -842,14 +846,54 @@ class LivingSeedSpiritPainter extends CustomPainter {
       height: size.height,
     );
 
+    // Sombra proyectada firme detrás de cada hoja para dar profundidad 3D marcada
+    canvas.save();
+    canvas.translate(0, 4.2);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF103B2E).withValues(alpha: 0.24)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
+    );
+    canvas.restore();
+
+    canvas.save();
+    canvas.clipPath(path);
+
+    // Degradado base orgánico con contraste vertical 3D fuerte (lomo iluminado → vientre sombreado)
+    final deepShade = Color.lerp(baseColor, const Color(0xFF0A2E23), 0.56)!;
     final leafPaint = Paint()
       ..shader = LinearGradient(
-        begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
-        end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
-        colors: [baseColor, tipColor],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [tipColor, baseColor, deepShade],
+        stops: const [0.0, 0.50, 1.0],
       ).createShader(leafRect);
-
     canvas.drawPath(path, leafPaint);
+
+    // Faceta superior mate (cresta botánica 3D sin brillo plástico)
+    final upperFacet = Path()
+      ..moveTo(0, 0)
+      ..cubicTo(w * 0.30, -h * 0.60, w * 0.85, -h * 0.35, w, 0)
+      ..quadraticBezierTo(w * 0.48, -h * 0.06, 0, 0)
+      ..close();
+    canvas.drawPath(
+      upperFacet,
+      Paint()
+        ..color = const Color(0xFFA2EBD2).withValues(alpha: 0.20)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+
+    // Oclusión ambiental profunda donde la hoja nace del cuerpo de Lev
+    canvas.drawCircle(
+      Offset.zero,
+      h * 0.50,
+      Paint()
+        ..color = const Color(0xFF0B3025).withValues(alpha: 0.48)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.5),
+    );
+
+    canvas.restore();
 
     if (celestialGlow) {
       final glowPaint = Paint()
@@ -861,9 +905,9 @@ class LivingSeedSpiritPainter extends CustomPainter {
     }
 
     final highlightPaint = Paint()
-      ..color = const Color(0xFF74CEB2).withValues(alpha: 0.30)
+      ..color = const Color(0xFF74CEB2).withValues(alpha: 0.22)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 1.2;
     canvas.drawPath(path, highlightPaint);
 
     if (hasVeins) {
@@ -887,11 +931,174 @@ class LivingSeedSpiritPainter extends CustomPainter {
     }
   }
 
-  void _drawStemBase(Canvas canvas) {
+  void _drawGroundContactShadow(
+    Canvas canvas, {
+    required double centerX,
+    required double centerY,
+    required double totalScale,
+    required double floatOffsetY,
+    required double yaw,
+  }) {
+    final double baseY;
+    final double baseWidth;
+    switch (growthStage) {
+      case LevGrowthStage.seed:
+        baseY = 66.0;
+        baseWidth = 60.0;
+        break;
+      case LevGrowthStage.germinating:
+        baseY = 74.0;
+        baseWidth = 74.0;
+        break;
+      case LevGrowthStage.sprout:
+        baseY = 74.0;
+        baseWidth = 86.0;
+        break;
+      case LevGrowthStage.bud:
+        baseY = 82.0;
+        baseWidth = 98.0;
+        break;
+      case LevGrowthStage.lev:
+        baseY = 108.0;
+        baseWidth = 110.0;
+        break;
+      case LevGrowthStage.forestSpirit:
+        baseY = 114.0;
+        baseWidth = 122.0;
+        break;
+    }
+
+    // Al saltar hacia arriba (floatOffsetY negativo), la sombra se achica y aclara sutilmente
+    final liftFactor = (-floatOffsetY / 45.0).clamp(-0.15, 0.65);
+    final shadowScale = (1.0 - liftFactor * 0.28).clamp(0.65, 1.08);
+    final alphaFactor = (1.0 - liftFactor * 0.35).clamp(0.45, 1.0);
+
+    canvas.save();
+    canvas.translate(centerX - yaw * 4.5 * totalScale, centerY + baseY * totalScale);
+    canvas.scale(totalScale * shadowScale, totalScale * shadowScale);
+
+    // Halo exterior difuso
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: baseWidth * 1.26, height: 21),
+      Paint()
+        ..color = const Color(0xFF3E6C57).withValues(alpha: 0.13 * alphaFactor)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11),
+    );
+    // Núcleo firme de oclusión de contacto
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: baseWidth * 0.72, height: 10.5),
+      Paint()
+        ..color = const Color(0xFF1F493A).withValues(alpha: 0.22 * alphaFactor)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+    canvas.restore();
+  }
+
+  /// Aplica sombreado volumétrico "Matte Clay 3D" (sombras profundas + brillos suaves mate)
+  /// recortado con precisión dentro de la silueta de cada etapa.
+  void _applyClay3DVolumeOverlay(
+    Canvas canvas,
+    Path bulbPath, {
+    required double yaw,
+    bool hasFrontCalyxOcclusion = false,
+  }) {
+    final bounds = bulbPath.getBounds();
+
+    canvas.save();
+    canvas.clipPath(bulbPath);
+
+    // 1. Sombra de volumen esférico FUERTE (envuelve la curvatura derecha e inferior para un 3D rotundo)
+    final lightAlignX = -0.48 + yaw * 0.28;
+    const lightAlignY = -0.46;
+    canvas.drawRect(
+      bounds.inflate(4),
+      Paint()
+        ..shader = RadialGradient(
+          center: Alignment(lightAlignX, lightAlignY),
+          radius: 1.04,
+          stops: const [0.0, 0.44, 0.72, 1.0],
+          colors: [
+            Colors.transparent,
+            Colors.transparent,
+            const Color(0xFF175542).withValues(alpha: 0.28),
+            const Color(0xFF0D382B).withValues(alpha: 0.56),
+          ],
+        ).createShader(bounds),
+    );
+
+    // 1b. Calidez interior sutil en el hemisferio iluminado (sin lavar la sombra)
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(bounds.center.dx - bounds.width * 0.12, bounds.center.dy - bounds.height * 0.14),
+        width: bounds.width * 0.56,
+        height: bounds.height * 0.44,
+      ),
+      Paint()
+        ..color = const Color(0xFFFFF9D6).withValues(alpha: 0.20)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+    );
+
+    // 2. Luz de rebote suave desde la pradera (mantiene la sombra profunda viva y escultórica)
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(bounds.center.dx + bounds.width * 0.22, bounds.bottom - 5),
+        width: bounds.width * 0.72,
+        height: 24,
+      ),
+      Paint()
+        ..color = const Color(0xFFB5F0D6).withValues(alpha: 0.30)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+
+    // 3. Luz especular MATE muy suave (sin reflejo plástico)
+    final specX = bounds.center.dx - bounds.width * (0.20 - yaw * 0.12);
+    final specY = bounds.center.dy - bounds.height * 0.18;
+    canvas.save();
+    canvas.translate(specX, specY);
+    canvas.rotate(-0.40 + yaw * 0.18);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: bounds.width * 0.24, height: bounds.height * 0.13),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11),
+    );
+    canvas.restore();
+
+    // 4. Contorno luminoso interior sutil (fresnel suave)
+    canvas.drawPath(
+      bulbPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.5
+        ..color = const Color(0xFFFFFBE6).withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
+
+    // 5. Oclusión ambiental profunda donde se une el cáliz frontal
+    if (hasFrontCalyxOcclusion) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(yaw * 6.0, bounds.bottom - 10),
+          width: bounds.width * 0.56,
+          height: 28,
+        ),
+        Paint()
+          ..color = const Color(0xFF0E3B2D).withValues(alpha: 0.36)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.5),
+      );
+    }
+
+    canvas.restore();
+  }
+
+  void _drawStemBase(Canvas canvas, {double yaw = 0.0}) {
     // Solo Lev y Espíritu del Bosque tienen la hoja-raíz central inferior apuntando hacia abajo
     if (growthStage != LevGrowthStage.lev && growthStage != LevGrowthStage.forestSpirit) {
       return;
     }
+
+    canvas.save();
+    canvas.translate(yaw * 3.0, 0);
 
     final path = Path();
     path.moveTo(-10, 52);
@@ -901,20 +1108,33 @@ class LivingSeedSpiritPainter extends CustomPainter {
 
     final stemPaint = Paint()
       ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF226E56), Color(0xFF144B3A)],
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0xFF399476), Color(0xFF216C54), Color(0xFF103C2E)],
       ).createShader(const Rect.fromLTWH(-15, 50, 30, 50));
 
     canvas.drawPath(path, stemPaint);
+
+    // Sombra de contacto proyectada por el cuerpo sobre el nacimiento del tallo
+    canvas.save();
+    canvas.clipPath(path);
+    canvas.drawOval(
+      const Rect.fromLTWH(-14, 46, 28, 18),
+      Paint()
+        ..color = const Color(0xFF0C3025).withValues(alpha: 0.45)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    canvas.restore();
+
+    canvas.restore();
   }
 
-  void _drawFlameBulb(Canvas canvas, double t, double effBreath, double effAnxious) {
+  void _drawFlameBulb(Canvas canvas, double t, double effBreath, double effAnxious, {double yaw = 0.0}) {
     final bulbPath = Path();
 
     if (growthStage == LevGrowthStage.seed) {
       // 1. Semilla: gota-semilla pequeñita, cálida y ligeramente inclinada a la derecha (sin rostro)
-      const apex = Offset(10.0, -44.0);
+      final apex = Offset(10.0 + yaw * 5.0, -44.0);
       bulbPath.moveTo(apex.dx, apex.dy);
       bulbPath.cubicTo(18.0, -24.0, 34.0, -4.0, 30.0, 14.0);
       bulbPath.cubicTo(26.0, 30.0, 12.0, 36.0, -2.0, 36.0);
@@ -936,11 +1156,12 @@ class LivingSeedSpiritPainter extends CustomPainter {
       ).createShader(rect);
 
       canvas.drawPath(bulbPath, Paint()..shader = seedShader);
+      _applyClay3DVolumeOverlay(canvas, bulbPath, yaw: yaw);
 
       // Latido embrionario cálido en el núcleo de la semilla
       final heartbeat = (sin(t * 4 * pi) + 1.0) * 0.5;
       final heartGlow = Paint()
-        ..color = const Color(0xFFFFF5C0).withValues(alpha: 0.35 + heartbeat * 0.32)
+        ..color = const Color(0xFFFFF5C0).withValues(alpha: 0.28 + heartbeat * 0.24)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
       canvas.drawCircle(const Offset(2, 0), 13 + heartbeat * 4, heartGlow);
       return;
@@ -948,7 +1169,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
 
     if (growthStage == LevGrowthStage.germinating) {
       // 2. Germinando: gota-semilla un poco más llena con fisura curva luminosa (sin rostro todavía)
-      const apex = Offset(4.0, -58.0);
+      final apex = Offset(4.0 + yaw * 5.0, -58.0);
       bulbPath.moveTo(apex.dx, apex.dy);
       bulbPath.cubicTo(16.0, -34.0, 44.0, -8.0, 42.0, 16.0);
       bulbPath.cubicTo(40.0, 36.0, 20.0, 46.0, 0.0, 48.0);
@@ -970,16 +1191,17 @@ class LivingSeedSpiritPainter extends CustomPainter {
       ).createShader(rect);
 
       canvas.drawPath(bulbPath, Paint()..shader = germShader);
+      _applyClay3DVolumeOverlay(canvas, bulbPath, yaw: yaw);
 
       // Fisura luminosa curva de germinación descendiendo por el frente (2 ciclos exactos)
       final pulse = (sin(t * 4 * pi) + 1.0) * 0.5;
       final fissurePath = Path()
-        ..moveTo(4.0, -54.0)
-        ..cubicTo(-8.0, -28.0, -4.0, -2.0, 12.0, 22.0)
-        ..quadraticBezierTo(18.0, 32.0, 14.0, 42.0);
+        ..moveTo(4.0 + yaw * 5.0, -54.0)
+        ..cubicTo(-8.0 + yaw * 4.0, -28.0, -4.0 + yaw * 4.0, -2.0, 12.0 + yaw * 4.0, 22.0)
+        ..quadraticBezierTo(18.0 + yaw * 4.0, 32.0, 14.0 + yaw * 4.0, 42.0);
 
       final fissureGlow = Paint()
-        ..color = const Color(0xFFFFFBE6).withValues(alpha: 0.45 + pulse * 0.35)
+        ..color = const Color(0xFFFFFBE6).withValues(alpha: 0.42 + pulse * 0.30)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 6.5
         ..strokeCap = StrokeCap.round
@@ -999,7 +1221,7 @@ class LivingSeedSpiritPainter extends CustomPainter {
     final bool isSprout = growthStage == LevGrowthStage.sprout;
     final bool isBud = growthStage == LevGrowthStage.bud;
     final double apexY = isSprout ? -74.0 : (isBud ? -86.0 : -96.0);
-    final double apexX = isSprout ? 0.0 : (isBud ? 2.0 : 6.0);
+    final double apexX = (isSprout ? 0.0 : (isBud ? 2.0 : 6.0)) + yaw * 5.5;
     final double sideW = isSprout ? 48.0 : (isBud ? 53.0 : 56.0);
     final double baseY = isSprout ? 54.0 : (isBud ? 60.0 : 64.0);
 
@@ -1036,17 +1258,24 @@ class LivingSeedSpiritPainter extends CustomPainter {
     ).createShader(bulbRect);
 
     canvas.drawPath(bulbPath, Paint()..shader = bulbShader);
+    _applyClay3DVolumeOverlay(
+      canvas,
+      bulbPath,
+      yaw: yaw,
+      hasFrontCalyxOcclusion: !isSprout,
+    );
 
-    final breathingGlow = (sin(t * 2 * pi) + 1.0) * 0.5 * 0.35 * effBreath;
-    final finalFaceGlowAlpha = (0.45 + breathingGlow).clamp(0.20, 0.85);
-
-    final faceGlowPaint = Paint()
-      ..color = const Color(0xFFFFFBE8).withValues(alpha: finalFaceGlowAlpha)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22);
-    canvas.drawCircle(const Offset(0, -6), 34, faceGlowPaint);
+    // Resplandor sutil solo al respirar profundo (sin lavar el volumen 3D en reposo)
+    if (effBreath > 0.05) {
+      final breathingGlow = (sin(t * 2 * pi) + 1.0) * 0.5 * 0.26 * effBreath;
+      final faceGlowPaint = Paint()
+        ..color = const Color(0xFFFFFBE8).withValues(alpha: breathingGlow.clamp(0.0, 0.35))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
+      canvas.drawCircle(Offset(yaw * 8.0, -6), 30, faceGlowPaint);
+    }
   }
 
-  void _drawFrontCalyx(Canvas canvas, double t) {
+  void _drawFrontCalyx(Canvas canvas, double t, {double yaw = 0.0}) {
     // Semilla, Germinando y Brote no llevan sépalos frontales de cáliz; Capullo, Lev y Espíritu sí
     if (growthStage == LevGrowthStage.seed ||
         growthStage == LevGrowthStage.germinating ||
@@ -1054,10 +1283,14 @@ class LivingSeedSpiritPainter extends CustomPainter {
       return;
     }
 
+    canvas.save();
+    canvas.translate(yaw * 8.0, 0);
+
     final isBud = growthStage == LevGrowthStage.bud;
     final breathOpen = isBud ? sin(t * 2 * pi) * 2.5 : 0.0;
-    final sepalColor = const Color(0xFF86D5BC);
-    final sepalShade = const Color(0xFF3E987D);
+    final sepalColor = const Color(0xFF7FD5B9);
+    final sepalMid = const Color(0xFF338E72);
+    final sepalDeep = const Color(0xFF174F3E);
 
     final leftSepal = Path();
     leftSepal.moveTo(0, isBud ? 62 : 68);
@@ -1065,27 +1298,44 @@ class LivingSeedSpiritPainter extends CustomPainter {
     leftSepal.cubicTo(-14, isBud ? 34 : 40, -6, isBud ? 50 : 55, 0, isBud ? 62 : 68);
     leftSepal.close();
 
-    final leftPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.bottomCenter,
-        end: Alignment.topCenter,
-        colors: [sepalShade, sepalColor],
-      ).createShader(const Rect.fromLTWH(-30, 18, 30, 50));
-    canvas.drawPath(leftSepal, leftPaint);
-
     final rightSepal = Path();
     rightSepal.moveTo(0, isBud ? 62 : 68);
     rightSepal.cubicTo(12 + breathOpen, isBud ? 54 : 62, 26 + breathOpen, isBud ? 36 : 48, 22 + breathOpen, isBud ? 20 : 32);
     rightSepal.cubicTo(14, isBud ? 34 : 40, 6, isBud ? 50 : 55, 0, isBud ? 62 : 68);
     rightSepal.close();
 
+    // Sombra suave detrás de los sépalos para separarlos en 3D del abdomen
+    final sepalShadow = Paint()
+      ..color = const Color(0xFF114032).withValues(alpha: 0.24)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+    canvas.drawPath(leftSepal.shift(const Offset(-1, 2)), sepalShadow);
+    canvas.drawPath(rightSepal.shift(const Offset(1, 2)), sepalShadow);
+
+    final leftPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.bottomCenter,
+        end: Alignment.topCenter,
+        stops: const [0.0, 0.50, 1.0],
+        colors: [sepalDeep, sepalMid, sepalColor],
+      ).createShader(const Rect.fromLTWH(-30, 18, 30, 50));
+    canvas.drawPath(leftSepal, leftPaint);
+
     final rightPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
-        colors: [sepalShade, sepalColor],
+        stops: const [0.0, 0.50, 1.0],
+        colors: [sepalDeep, sepalMid, sepalColor],
       ).createShader(const Rect.fromLTWH(0, 18, 30, 50));
     canvas.drawPath(rightSepal, rightPaint);
+
+    // Borde sutil mate en los sépalos
+    final edgePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = const Color(0xFFBDF3E0).withValues(alpha: 0.24);
+    canvas.drawPath(leftSepal, edgePaint);
+    canvas.drawPath(rightSepal, edgePaint);
 
     if (growthStage == LevGrowthStage.forestSpirit) {
       final centerSepal = Path();
@@ -1095,9 +1345,15 @@ class LivingSeedSpiritPainter extends CustomPainter {
       centerSepal.close();
 
       final centerPaint = Paint()
-        ..color = const Color(0xFF70C5A9).withValues(alpha: 0.85);
+        ..shader = const LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [Color(0xFF1B5B47), Color(0xFF70C5A9)],
+        ).createShader(const Rect.fromLTWH(-10, 36, 20, 38));
       canvas.drawPath(centerSepal, centerPaint);
     }
+
+    canvas.restore();
   }
 
   void _drawZenFace(

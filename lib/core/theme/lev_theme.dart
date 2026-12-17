@@ -28,17 +28,17 @@ class LevTheme {
   static const Color levPeachNight = Color(0xFFFFAB91); // Acento cálido suave
   static const Color levSkyNight = Color(0xFF80CBC4); // Calma nocturna
 
-  // Sombras táctiles 3D "Storybook Botanical" (estilo único, divertido y presionable)
+  // Sombras táctiles 3D "Storybook Botanical" (contraste limpio y definido)
   static List<BoxShadow> get tactileShadow => const [
         BoxShadow(
-          color: Color(0xFFD6E2D1),
+          color: Color(0xFFC0D3BA),
           blurRadius: 0,
-          offset: Offset(0, 4),
+          offset: Offset(0, 3.5),
         ),
         BoxShadow(
-          color: Color(0x0D2D3748),
-          blurRadius: 12,
-          offset: Offset(0, 8),
+          color: Color(0x0F23332B),
+          blurRadius: 10,
+          offset: Offset(0, 7),
         ),
       ];
 
@@ -101,11 +101,11 @@ class LevTheme {
         ),
       ];
 
-  // Geometría estándar
-  static final BorderRadius cardRadius = BorderRadius.circular(24);
-  static final BorderRadius squareRadius = BorderRadius.circular(24);
-  static final BorderRadius sheetRadius = BorderRadius.circular(32);
-  static final BorderRadius pillRadius = BorderRadius.circular(999);
+  // Geometría estándar (squircle definido: más cuadrado y arquitectónico)
+  static final BorderRadius cardRadius = BorderRadius.circular(18);
+  static final BorderRadius squareRadius = BorderRadius.circular(18);
+  static final BorderRadius sheetRadius = BorderRadius.circular(24);
+  static final BorderRadius pillRadius = BorderRadius.circular(14);
 
   /// Paleta pastel botánica suave y coherente con el Cozy Botanical System de Lev
   static Color getEmotionBgColor(String category) {
@@ -228,7 +228,7 @@ class LevTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: cardRadius,
-          side: const BorderSide(color: Color(0xFFD2E0CC), width: 1.8),
+          side: const BorderSide(color: Color(0xFFC0D3BA), width: 1.8),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -236,8 +236,8 @@ class LevTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-          side: const BorderSide(color: Color(0xFFC4D7BC), width: 2.0),
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Color(0xFFB8CEB0), width: 2.0),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -245,8 +245,8 @@ class LevTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-          side: BorderSide(color: Color(0xFFC4D7BC), width: 2.0),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          side: BorderSide(color: Color(0xFFB8CEB0), width: 2.0),
         ),
       ),
       appBarTheme: const AppBarTheme(
@@ -269,7 +269,7 @@ class LevTheme {
           elevation: 0,
           minimumSize: const Size(0, 50),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           textStyle: const TextStyle(
             fontFamily: 'Quicksand',
             fontSize: 15.5,
@@ -285,7 +285,7 @@ class LevTheme {
           side: BorderSide(color: levMatcha.withValues(alpha: 0.55), width: 1.6),
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           textStyle: const TextStyle(
             fontFamily: 'Quicksand',
             fontSize: 14.5,

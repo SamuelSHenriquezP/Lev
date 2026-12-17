@@ -356,34 +356,34 @@ class SanctuaryPondPainter extends CustomPainter {
       cloudPaint,
     );
 
-    // 2. Colina botánica pastel suave detrás de la sombra de Lev
+    // 2. Colina botánica pastel luminosa y limpia (sin empastar el contraste de las tarjetas)
     final hillBackColor = Color.lerp(
-      const Color(0xFFE7F0E3),
+      const Color(0xFFEEF5EA),
       const Color(0xFF152620),
       nightWeight,
     )!;
     final hillFrontColor = Color.lerp(
-      const Color(0xFFDCEAD6),
+      const Color(0xFFE4EFE0),
       const Color(0xFF1A2F27),
       nightWeight,
     )!;
 
     final backHill = Path()
-      ..moveTo(0, rect.height * 0.78)
-      ..quadraticBezierTo(rect.width * 0.30, rect.height * 0.68, rect.width * 0.62, rect.height * 0.76)
-      ..quadraticBezierTo(rect.width * 0.85, rect.height * 0.81, rect.width, rect.height * 0.73)
+      ..moveTo(0, rect.height * 0.66)
+      ..quadraticBezierTo(rect.width * 0.30, rect.height * 0.58, rect.width * 0.62, rect.height * 0.64)
+      ..quadraticBezierTo(rect.width * 0.86, rect.height * 0.68, rect.width, rect.height * 0.62)
       ..lineTo(rect.width, rect.height)
       ..lineTo(0, rect.height)
       ..close();
-    canvas.drawPath(backHill, Paint()..color = hillBackColor.withValues(alpha: 0.65));
+    canvas.drawPath(backHill, Paint()..color = hillBackColor.withValues(alpha: 0.68));
 
     final frontHill = Path()
-      ..moveTo(0, rect.height * 0.84)
-      ..quadraticBezierTo(rect.width * 0.50, rect.height * 0.75, rect.width, rect.height * 0.84)
+      ..moveTo(0, rect.height * 0.72)
+      ..quadraticBezierTo(rect.width * 0.50, rect.height * 0.64, rect.width, rect.height * 0.72)
       ..lineTo(rect.width, rect.height)
       ..lineTo(0, rect.height)
       ..close();
-    canvas.drawPath(frontHill, Paint()..color = hillFrontColor.withValues(alpha: 0.75));
+    canvas.drawPath(frontHill, Paint()..color = hillFrontColor.withValues(alpha: 0.80));
 
     // 3. Pequeñas florecitas silvestres meciendo su cabecita en la pradera
     final stemPaint = Paint()
@@ -392,9 +392,9 @@ class SanctuaryPondPainter extends CustomPainter {
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
     final flowerSpots = [
-      (0.14, 0.86, const Color(0xFFF4A28C)),
-      (0.86, 0.85, const Color(0xFFFFE082)),
-      (0.24, 0.89, const Color(0xFFE2D9F3)),
+      (0.14, 0.70, const Color(0xFFF4A28C)),
+      (0.86, 0.69, const Color(0xFFFFE082)),
+      (0.24, 0.73, const Color(0xFFE2D9F3)),
     ];
     for (int i = 0; i < flowerSpots.length; i++) {
       final fx = rect.width * flowerSpots[i].$1;

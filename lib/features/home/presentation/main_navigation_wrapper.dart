@@ -3,7 +3,6 @@ import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
 import 'package:lev/core/widgets/lev_motion.dart';
-import 'package:lev/features/companion/presentation/lev_chat_bubble.dart';
 import 'package:lev/features/habits/presentation/habits_catalog_screen.dart';
 import 'package:lev/features/journal/presentation/journal_screen.dart';
 import 'package:lev/features/onboarding/presentation/onboarding_screen.dart';
@@ -72,36 +71,27 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper>
     ];
 
     final mainContent = Scaffold(
+      extendBody: true,
       backgroundColor: theme.scaffoldBackgroundColor,
-      body: Stack(
-        children: [
-          // Pantallas principales preservando estado con transición orgánica suave
-          AnimatedBuilder(
-            animation: _tabTransitionController,
-            builder: (context, child) {
-              final curved = Curves.easeOutCubic.transform(_tabTransitionController.value);
-              final direction = _currentIndex >= _previousIndex ? 1.0 : -1.0;
-              final slideX = (1.0 - curved) * 14.0 * direction;
-              final opacity = 0.72 + (0.28 * curved);
-              return Opacity(
-                opacity: opacity.clamp(0.0, 1.0),
-                child: Transform.translate(
-                  offset: Offset(slideX, 0),
-                  child: child,
-                ),
-              );
-            },
-            child: IndexedStack(
-              index: _currentIndex,
-              children: screens,
+      body: AnimatedBuilder(
+        animation: _tabTransitionController,
+        builder: (context, child) {
+          final curved = Curves.easeOutCubic.transform(_tabTransitionController.value);
+          final direction = _currentIndex >= _previousIndex ? 1.0 : -1.0;
+          final slideX = (1.0 - curved) * 14.0 * direction;
+          final opacity = 0.72 + (0.28 * curved);
+          return Opacity(
+            opacity: opacity.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset(slideX, 0),
+              child: child,
             ),
-          ),
-
-          // FAB de Lev (chat flotante) sobre todo
-          const Positioned.fill(
-            child: LevChatBubble(),
-          ),
-        ],
+          );
+        },
+        child: IndexedStack(
+          index: _currentIndex,
+          children: screens,
+        ),
       ),
       bottomNavigationBar: _buildBottomNav(theme),
     );
@@ -144,12 +134,12 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper>
           height: 70,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF15241F) : const Color(0xFFFFFDF8),
-            borderRadius: BorderRadius.circular(28),
+            color: isDark ? const Color(0xFF15241F) : const Color(0xFFFFFDF9),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isDark
                   ? LevTheme.levMatchaNight.withValues(alpha: 0.30)
-                  : const Color(0xFFC5D8BE),
+                  : const Color(0xFFB7CEAE),
               width: 2.0,
             ),
             boxShadow: isDark ? LevTheme.darkTactileShadow : LevTheme.tactileShadow,
@@ -203,7 +193,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper>
               ),
               decoration: BoxDecoration(
                 color: isSelected ? activeBg : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
