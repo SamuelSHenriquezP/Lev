@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lev/core/notifications/gentle_reminders_service.dart';
 import 'package:lev/core/storage/local_storage_service.dart';
 import 'package:lev/core/theme/lev_theme.dart';
 import 'package:lev/core/utils/haptics_helper.dart';
@@ -179,43 +181,200 @@ void showPrivacyOfflineDialog(BuildContext context) {
                       color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
                       radius: 16,
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.notifications_active_outlined, size: 18, color: LevTheme.levMatchaDark),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Pausas amables diarias',
-                                style: TextStyle(fontFamily: 'Quicksand', 
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.notifications_active_outlined,
+                              size: 18,
+                              color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Pausas amables diarias',
+                                    style: TextStyle(fontFamily: 'Quicksand', 
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Recordatorios suaves sin culpa',
+                                    style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                                      fontSize: 10.5,
+                                      color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch.adaptive(
+                              value: remindersEnabled,
+                              activeThumbColor: LevTheme.levMatcha,
+                              activeTrackColor: LevTheme.levMatchaLight,
+                              onChanged: (val) async {
+                                HapticsHelper.selection();
+                                final hour = (remindersConfig['hour'] as int?) ?? 20;
+                                await GentleRemindersService.applyConfig(
+                                  enabled: val,
+                                  hour: hour,
+                                );
+                                setDialogState(() {});
+                              },
+                            ),
+                          ],
+                        ),
+                        if (remindersEnabled) ...[
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [9, 14, 20].map((h) {
+                              final currentHour = (remindersConfig['hour'] as int?) ?? 20;
+                              final selected = currentHour == h;
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(right: h == 20 ? 0 : 6),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: () async {
+                                      HapticsHelper.selection();
+                                      await GentleRemindersService.applyConfig(
+                                        enabled: true,
+                                        hour: h,
+                                      );
+                                      setDialogState(() {});
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: selected
+                                            ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                                            : (isDark ? LevTheme.levDarkSurface : LevTheme.levPaper),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: selected
+                                              ? (isDark ? LevTheme.levMatchaNight : const Color(0xFF42613A))
+                                              : (isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder),
+                                          width: 1.4,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '${h.toString().padLeft(2, '0')}:00',
+                                        style: TextStyle(
+                                          fontFamily: 'Quicksand',
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: selected
+                                              ? (isDark ? LevTheme.levDarkBg : Colors.white)
+                                              : (isDark ? LevTheme.levDarkText : LevTheme.levTextDark),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Tarjeta de Copia de Seguridad Local (Exportar / Restaurar JSON)
+                  Container(
+                    padding: const EdgeInsets.all(13),
+                    decoration: LevTheme.storybookCard(
+                      isDark,
+                      color: isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levCream,
+                      radius: 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.save_alt_rounded,
+                              size: 18,
+                              color: isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Copia de seguridad local',
+                                style: TextStyle(
+                                  fontFamily: 'Quicksand',
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: LevTheme.levTextDark,
+                                  color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
                                 ),
                               ),
-                              Text(
-                                'Recordatorios suaves sin culpa',
-                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                  fontSize: 10.5,
-                                  color: LevTheme.levTextMuted,
-                                ),
-                              ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Guarda o restaura tus gotas, XP, diario y accesorios sin depender de la nube.',
+                          style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 11,
+                            color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+                            height: 1.32,
                           ),
                         ),
-                        Switch.adaptive(
-                          value: remindersEnabled,
-                          activeThumbColor: LevTheme.levMatcha,
-                          activeTrackColor: LevTheme.levMatchaLight,
-                          onChanged: (val) async {
-                            HapticsHelper.selection();
-                            final newConfig = Map<String, dynamic>.from(remindersConfig);
-                            newConfig['enabled'] = val;
-                            await LocalStorageService.saveGentleReminders(newConfig);
-                            setDialogState(() {});
-                          },
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () async {
+                                  HapticsHelper.selection();
+                                  final json = LocalStorageService.exportFullBackupJson();
+                                  await Clipboard.setData(ClipboardData(text: json));
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Respaldo copiado al portapapeles. Guárdalo en tus notas.'),
+                                        backgroundColor: LevTheme.levMatchaDark,
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  minimumSize: const Size(0, 34),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                                ),
+                                child: const Text(
+                                  'Copiar JSON',
+                                  style: TextStyle(fontFamily: 'Quicksand', fontSize: 11.5, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => _showRestoreBackupDialog(context),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  minimumSize: const Size(0, 34),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                                ),
+                                child: const Text(
+                                  'Restaurar',
+                                  style: TextStyle(fontFamily: 'Quicksand', fontSize: 11.5, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -373,5 +532,81 @@ Widget _buildPrivacyPoint({
         ),
       ),
     ],
+  );
+}
+
+void _showRestoreBackupDialog(BuildContext context) {
+  final controller = TextEditingController();
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
+  showDialog(
+    context: context,
+    builder: (dialogCtx) => AlertDialog(
+      backgroundColor: isDark ? LevTheme.levDarkSurface : LevTheme.levPaper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isDark ? LevTheme.levDarkBorder : LevTheme.levPaperBorder,
+          width: 2.0,
+        ),
+      ),
+      title: Text(
+        'Restaurar respaldo JSON',
+        style: TextStyle(
+          fontFamily: 'Quicksand',
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: isDark ? LevTheme.levDarkText : LevTheme.levTextDark,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Pega aquí tu texto de copia de seguridad para recuperar tus gotas, XP, diario y accesorios.',
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 12,
+              color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              hintText: '{"version": 1, ...}',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogCtx).pop(),
+          child: const Text('Cancelar'),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            final ok = await LocalStorageService.importFullBackupJson(controller.text.trim());
+            if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok
+                        ? '¡Respaldo restaurado! Reinicia la app para ver todos los datos.'
+                        : 'El formato JSON no es válido. Revisa el texto copiado.',
+                  ),
+                  backgroundColor: ok ? LevTheme.levMatchaDark : LevTheme.levPeachDark,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          },
+          child: const Text('Restaurar'),
+        ),
+      ],
+    ),
   );
 }
