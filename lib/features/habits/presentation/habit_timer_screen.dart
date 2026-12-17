@@ -32,6 +32,7 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
   Timer? _timer;
   bool _isRunning = true;
   bool _isCompleted = false;
+  bool _rewardClaimed = false;
   bool _triggerPetals = false;
   bool _eyesClosedMode = false;
   bool _showDetails = false;
@@ -131,10 +132,19 @@ class _HabitTimerScreenState extends ConsumerState<HabitTimerScreen>
   }
 
   void _onFinish() {
+    if (_rewardClaimed) return;
+    _rewardClaimed = true;
+    _timer?.cancel();
+    _progressController.stop();
     _progressController.value = 1.0;
     HapticsHelper.timerAlarm();
     ref.read(sanctuaryAudioProvider.notifier).playTimerAlarmSfx();
-    setState(() => _triggerPetals = true);
+    setState(() {
+      _remainingSeconds = 0;
+      _isRunning = false;
+      _isCompleted = true;
+      _triggerPetals = true;
+    });
     ref.read(sanctuaryProvider.notifier).onHabitCompleted(widget.habit.id);
     _showCompletionDialog();
   }

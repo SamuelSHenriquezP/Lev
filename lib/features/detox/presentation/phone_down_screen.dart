@@ -206,6 +206,7 @@ class _PhoneDownScreenState extends ConsumerState<PhoneDownScreen>
   }
 
   Future<void> _finishSession() async {
+    if (_phase == _SessionPhase.completed) return;
     setState(() {
       _secondsRemaining = 0;
       _phase = _SessionPhase.completed;

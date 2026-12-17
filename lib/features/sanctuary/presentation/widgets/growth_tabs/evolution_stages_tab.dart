@@ -13,9 +13,9 @@ class EvolutionStagesTab extends StatelessWidget {
     {'stage': LevGrowthStage.seed, 'name': 'Semilla', 'xp': 0, 'desc': 'Semilla luminosa en reposo.'},
     {'stage': LevGrowthStage.germinating, 'name': 'Germinando', 'xp': 50, 'desc': 'Fisura de luz y primer brote.'},
     {'stage': LevGrowthStage.sprout, 'name': 'Brote', 'xp': 120, 'desc': 'Despierta su rostro sereno.'},
-    {'stage': LevGrowthStage.bud, 'name': 'Capullo', 'xp': 250, 'desc': 'Antena dorada y 4 pétalos.'},
+    {'stage': LevGrowthStage.bud, 'name': 'Capullo', 'xp': 250, 'desc': 'Antena dorada y cáliz suave.'},
     {'stage': LevGrowthStage.lev, 'name': 'Lev', 'xp': 450, 'desc': 'Forma icónica en plenitud.'},
-    {'stage': LevGrowthStage.forestSpirit, 'name': 'Espíritu', 'xp': 800, 'desc': 'Forma madura celestial.'},
+    {'stage': LevGrowthStage.forestSpirit, 'name': 'Espíritu', 'xp': 800, 'desc': 'Flor botánica en plenitud.'},
   ];
 
   const EvolutionStagesTab({
@@ -28,86 +28,118 @@ class EvolutionStagesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nextXp = currentSanctuary.xpToNextStage;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Toca cualquier etapa para previsualizar su sprite o progresa ganando +25 XP por hábito.',
+          'Lev evoluciona de forma natural cuando completas pausas conscientes (+25 XP) y sesiones de Soltar el Teléfono.',
           style: TextStyle(fontFamily: 'PlusJakartaSans', 
             fontSize: 12.5,
-            color: LevTheme.levTextMuted,
+            color: isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted,
             height: 1.35,
           ),
         ),
         const SizedBox(height: 14),
         SizedBox(
-          height: 125,
+          height: 132,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            padding: const EdgeInsets.only(bottom: 6),
             physics: const BouncingScrollPhysics(),
             itemCount: stagesInfo.length,
             separatorBuilder: (context, index) => const SizedBox(width: 10),
             itemBuilder: (context, i) {
               final item = stagesInfo[i];
               final stage = item['stage'] as LevGrowthStage;
-              final isSelected = currentSanctuary.growthStage == stage;
               final minXp = item['xp'] as int;
+              final isCurrent = currentSanctuary.growthStage == stage;
+              final isUnlocked = currentSanctuary.experiencePoints >= minXp;
+              final missingXp = (minXp - currentSanctuary.experiencePoints).clamp(0, 9999);
 
               return InkWell(
                 onTap: () {
                   HapticsHelper.selection();
-                  controller.setExperiencePoints(minXp);
-                  onStateChanged();
+                  if (!isUnlocked) {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Faltan $missingXp XP para despertar a "${item['name']}". Completa pausas para crecer juntos.',
+                          style: const TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w600),
+                        ),
+                        backgroundColor: LevTheme.levMatchaDark,
+                        behavior: SnackBarBehavior.floating,
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  }
                 },
-                borderRadius: LevTheme.cardRadius,
+                borderRadius: BorderRadius.circular(16),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
-                  width: 108,
+                  width: 112,
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? LevTheme.levMatchaLight
-                        : const Color(0xFFFAF8F5),
-                    borderRadius: LevTheme.cardRadius,
-                    border: Border.all(
-                      color: isSelected
-                          ? LevTheme.levMatchaDark
-                          : LevTheme.levBorder,
-                      width: isSelected ? 2.0 : 1.0,
-                    ),
+                  decoration: LevTheme.storybookCard(
+                    isDark,
+                    color: isCurrent
+                        ? (isDark ? LevTheme.levDarkSurfaceVariant : LevTheme.levMatchaLight)
+                        : (isUnlocked
+                            ? (isDark ? LevTheme.levDarkSurface : LevTheme.levPaper)
+                            : (isDark ? const Color(0xFF131D1A) : const Color(0xFFF3F1EA))),
+                    borderColor: isCurrent
+                        ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                        : null,
+                    ledgeColor: isCurrent
+                        ? (isDark ? const Color(0xFF0A120F) : const Color(0xFF4F7245))
+                        : null,
+                    radius: 16,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        isSelected ? Icons.check_circle_rounded : Icons.eco_rounded,
+                        isCurrent
+                            ? Icons.check_circle_rounded
+                            : (isUnlocked ? Icons.eco_rounded : Icons.lock_outline_rounded),
                         size: 20,
-                        color: isSelected
-                            ? LevTheme.levMatchaDark
-                            : LevTheme.levTextMuted,
+                        color: isCurrent
+                            ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                            : (isUnlocked
+                                ? LevTheme.levMatcha
+                                : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted)),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 6),
                       Text(
                         item['name'] as String,
                         style: TextStyle(fontFamily: 'Quicksand', 
-                          fontSize: 12,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? LevTheme.levMatchaDark
-                              : LevTheme.levTextDark,
+                          color: isUnlocked
+                              ? (isDark ? LevTheme.levDarkText : LevTheme.levTextDark)
+                              : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted),
                         ),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
-                        '${item['xp']}+ XP',
+                        isCurrent
+                            ? 'Actual'
+                            : (isUnlocked ? '${item['xp']}+ XP' : 'Faltan $missingXp XP'),
                         style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                          fontSize: 10.5,
-                          color: LevTheme.levTextMuted,
+                          fontSize: 10.2,
+                          fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
+                          color: isCurrent
+                              ? (isDark ? LevTheme.levMatchaNight : LevTheme.levMatchaDark)
+                              : (isDark ? LevTheme.levDarkTextMuted : LevTheme.levTextMuted),
                         ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
